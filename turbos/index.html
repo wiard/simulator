@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turbo’s en sprinters · Simulator</title>
+<link rel="stylesheet" href="../style.css?v=3">
+<style>
+[hidden]{display:none!important}
+nav a[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:white}
+nav a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.check{display:flex;align-items:center;gap:8px;font-weight:500}
+.check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+#inputs .check{margin-top:12px}
+#costs,#strategy .grid,.stats{margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stats div{display:grid;align-content:start;gap:2px}
+.stats b{font-size:clamp(16px,1.8vw,22px);letter-spacing:-.03em;overflow-wrap:anywhere}
+.stats small{font-size:13px}
+#warning,.problem{color:#a5361e}
+#historyForm{margin-top:16px}
+#historyForm .check{margin-top:12px}
+#jumps{justify-content:flex-start;align-items:center;margin:14px 0}
+#jumps output{margin-left:auto;font-weight:600}
+#daily{max-height:390px}
+#daily th{position:sticky;top:0;background:#f4f7f4}
+#daily tr[aria-current]{background:var(--pale);font-weight:600}
+.aside .line strong{text-align:right;overflow-wrap:anywhere;max-width:60%}
+.aside .line span{font-size:14px}
+#numbers .line{padding:9px 0;border-bottom:1px solid var(--edge)}
+#strategy p,#compareText{line-height:1.6}
+#bars .track{height:10px}
+#bars .loss{background:#ad421e}
+#bars .line{margin:12px 0 0}
+#chart text{fill:var(--muted);font-size:12px}
+#chart .markLine{stroke:var(--accent);stroke-width:2;fill:none}
+#chart .stopLine{stroke:#ad421e;stroke-width:1.7;stroke-dasharray:6 4;fill:none}
+#chart .wick{stroke:#80aba0}
+#chart .knock{fill:#ad421e}
+.legend .stopKey{color:#ad421e}
+input:disabled{opacity:.63}
+@media(max-width:680px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #jumps output{width:100%;margin-left:0}
+  .aside .line strong{font-size:16px}
+  .hero{gap:4px}
+  .grid label{min-width:0}
+  #priceTable table,#comparison table,#priceTable tbody,#comparison tbody{display:block}
+  #priceTable thead,#comparison thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  #priceTable tr,#comparison tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;border-top:1px solid var(--edge);padding:11px 0}
+  #priceTable td,#comparison td{text-align:left;border:0;padding:0;white-space:normal;overflow-wrap:anywhere}
+  #priceTable td:first-child,#comparison td:first-child{grid-column:1/-1;font-weight:650;font-size:15px}
+  #priceTable td:not(:first-child)::before,#comparison td:not(:first-child)::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}
+  #priceTable td:nth-child(n+4),#comparison td:nth-child(n+8){font-weight:600}
+  #daily td:first-child,#daily th:first-child{position:sticky;left:0;background:#f4f7f4}
+  #daily th:first-child{z-index:1}
+  #daily tr[aria-current] td:first-child{background:var(--pale)}
+}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Simulators" style="margin:18px 0 0">
+<a href="../index.html">Aandelen</a>
+<a href="./index.html" aria-current="page"><strong>Turbo’s</strong></a>
+</nav>
+<header>
+<strong><span class="mark">T</span> Turbosimulator</strong>
+<label class="picker">Aandeel<select id="stock" aria-label="Kies een aandeel"></select></label>
+<span id="venue"></span>
+</header>
+<p id="loading" role="status">Koersen laden…</p>
+<p id="error" role="alert" hidden></p>
+<noscript>Schakel JavaScript in voor de simulator.</noscript>
+<div id="app" hidden>
+<section class="hero">
+<div><div class="over" id="asof"></div>
+<h1 id="title"></h1>
+<p>Turbo’s en sprinters. Dit is een simulatie, geen order.</p></div>
+<div class="quote"><small>Laatste slot · geen live koers</small><strong id="last"></strong></div>
+</section>
+<nav id="tabs" role="tablist" aria-label="Berekeningen">
+<a href="#voorbeeld" role="tab" id="tab-example" aria-controls="voorbeeld" aria-selected="true">Rekenvoorbeeld</a>
+<a href="#naspelen" role="tab" id="tab-day" aria-controls="naspelen" aria-selected="false">Beursdag naspelen</a>
+<a href="#vergelijken" role="tab" id="tab-compare" aria-controls="vergelijken" aria-selected="false">Strategieën vergelijken</a>
+</nav>
+<form id="inputs" novalidate>
+<div class="grid">
+<label>Koers aandeel (<span class="unit"></span>)<input id="spot" type="number" step="any" min=".000001" required></label>
+<label>Richting<select id="side"><option value="long">Long</option><option value="short">Short</option></select></label>
+<label>Financieringsniveau<input id="fn" type="number" step="any" min=".000001" required></label>
+<label>Stop-loss<input id="sl" type="number" step="any" min=".000001" required></label>
+<label>Ratio<input id="ratio" type="number" step="any" min=".000001" required></label>
+<label>Spread per product<input id="spread" type="number" min="0" step="any" required></label>
+<label>Positiegrootte<select id="size"><option value="qty">Aantal</option><option value="budget">Bedrag</option></select></label>
+<label><span id="sizeLabel">Aantal producten</span><input id="quantity" type="number" value="100" step="1" min="1" required></label>
+</div>
+<label class="check"><input id="linked" type="checkbox">Stop-loss = financieringsniveau</label>
+<details>
+<summary>Rente en orderkosten <span id="costlabel"></span></summary>
+<div class="grid" id="costs">
+<label>Rente per jaar (%)<input type="number" id="interest" value="3.5" step="any" min="-100" max="100" required></label>
+<label>Vast per order (<span class="unit"></span>)<input type="number" id="fee" value="5" min="0" step=".01" required></label>
+<label>Variabel per order (%)<input type="number" id="pct" value="0.05" min="0" max="99.99" step="any" required></label>
+<p>Een week telt 7 kalenderdagen, een maand 30. De rente zit in het financieringsniveau.</p>
+</div>
+</details>
+<p>De invoer is een voorbeeld. Productgegevens wijzigen dagelijks en verschillen per uitgever. Neem ze over van de productpagina. De spread kan bij de opening en bij beweeglijke koersen breder zijn.</p>
+</form>
+<p id="warning" role="alert" hidden></p>
+<div id="results">
+<section id="voorbeeld" role="tabpanel" aria-labelledby="tab-example">
+<div class="split">
+<article>
+<div class="over">01 &nbsp; / &nbsp; Rekenvoorbeeld</div>
+<h2 id="ticket"></h2>
+<div id="metrics" class="stats"></div>
+<div id="priceTable" class="scroll"></div>
+<p id="entryNote"></p>
+</article>
+<article class="aside">
+<div class="over">02 &nbsp; / &nbsp; Risico</div>
+<h2>Bij knock-out</h2>
+<div id="risk"></div>
+<p>Uitvoering op de stop-loss, zonder openingsgap. Bij een ongunstige opening kan de hele inleg in het product verloren gaan.</p>
+</article>
+</div>
+<div class="split">
+<article id="strategy">
+<div class="over">03 &nbsp; / &nbsp; Verkoop en terugkoop</div>
+<h2>Wanneer stap je opnieuw in?</h2>
+<div class="grid">
+<label class="span">Doelkoers aandeel<input id="goal" type="number" step="any" min=".000001" required></label>
+<label class="span"><span id="dipLabel">Terugval (%)</span><input id="dip" type="number" step="any" min=".0001" max="99.9999" value="1" required></label>
+</div>
+<div id="trade" aria-live="polite"></div>
+</article>
+<article><div class="over">04 &nbsp; / &nbsp; Aanhouden</div>
+<h2>Financieringskosten</h2>
+<div id="carry" class="scroll"></div>
+<p>Voor de hele positie bij gelijkblijvende koers, zolang het product bestaat. Een negatief bedrag betekent een opbrengst.</p>
+</article>
+</div>
+</section>
+<div id="historical" hidden>
+<form id="historyForm">
+<div class="grid">
+<label class="span">Instap op slot<select id="from"></select></label>
+<label class="span">Tot en met<select id="until"></select></label>
+</div>
+<label class="check"><input id="scale" type="checkbox" checked>Financieringsniveau en stop-loss evenredig aanpassen aan de instapkoers</label>
+<p id="baseline"></p>
+</form>
+<p class="problem" role="alert" id="historyError" hidden></p>
+<section id="naspelen" role="tabpanel" aria-labelledby="tab-day" hidden>
+<div class="split">
+<article>
+<div class="over">01 &nbsp; / &nbsp; Beursdag naspelen</div>
+<h2 id="replayTitle"></h2>
+<div id="chart"></div>
+<div class="legend"><span>━━ Slotkoers</span><span class="stopKey">┄┄ Stop-loss</span><small>Laag tot hoog per dag</small></div>
+<label class="timebar">Beursdag<input type="range" id="step" min="0" step="1"></label>
+<div id="jumps">
+<button type="button" id="prev">Vorige</button><button type="button" id="next">Volgende</button>
+<button type="button" id="jumpKO">Knock-out</button><button type="button" id="end">Einde</button>
+<output id="counter" for="step"></output>
+</div>
+<div class="stats" id="dayNumbers"></div>
+</article>
+<article class="aside"><div class="over">02 &nbsp; / &nbsp; Positie</div>
+<h2 id="dayStatus"></h2><div id="dayRisk"></div><p id="dayNote"></p></article>
+</div>
+<article class="block">
+<h2>Dag voor dag</h2>
+<div id="daily" class="scroll"></div>
+<p>Vanaf de beursdag na instap komt de opening eerst, daarna het dagdal bij long of de dagpiek bij short. Na een knock-out stopt het product en blijft de uitbetaling in geld staan.</p>
+</article>
+</section>
+<section id="vergelijken" role="tabpanel" aria-labelledby="tab-compare" hidden>
+<article class="block">
+<div class="over">01 &nbsp; / &nbsp; Strategieën vergelijken</div>
+<h2 id="compareTitle"></h2>
+<div class="grid">
+<label class="span">Krappe stop-loss · afstand (%)<input id="tight" type="number" step="any" min=".001" max="99.99" required value="4"></label>
+<label class="span">Ruime stop-loss · afstand (%)<input id="wide" type="number" step="any" min=".001" max="99.99" required value="12"></label>
+</div>
+<p id="compareText"></p>
+<p id="compareError" class="problem" role="alert" hidden></p>
+<div id="compareResults"><div id="comparison" class="scroll"></div><div id="bars"></div></div>
+</article>
+</section>
+</div>
+</div>
+<details class="block">
+<summary>Spelregels, kosten en bronnen</summary>
+<p>De prijs is het verschil tussen koers en financieringsniveau, gedeeld door de ratio. Voor short is het verschil omgekeerd. Kopen gebeurt tegen de laatprijs, verkopen tegen de biedprijs. De spread is het verschil tussen beide. Break-even geldt direct na instap, inclusief twee orders.</p>
+<p>De financiering verandert per kalenderdag met de jaarrente gedeeld door 365. Bij positieve rente stijgt het financieringsniveau bij long en daalt het bij short. De stop-loss blijft vast, behalve bij gekoppelde niveaus. Controleer altijd de voorwaarden van de uitgever.</p>
+<p>De restwaarde bij een knock-out is minimaal nul. Het model gebruikt het stopniveau of bij een gap de opening. Bij gekoppelde niveaus is de restwaarde nul. Het model rekent één aankooporder en geen afzonderlijke verkooporder bij uitbetaling. Werkelijke afwikkelingen kunnen afwijken.</p>
+<p>De vergelijking gebruikt fracties van het aandeel voor een gelijke inleg. Bij turbo’s blijven hele producten en eventueel ongebruikt geld over. Aandelen worden altijd long gehouden. De historische proef volgt één positie tot de knock-out of het slot van de periode. Belastingen, dividend, valutawissels en intradayhandel buiten de reguliere sessie zijn buiten beschouwing gelaten.</p>
+<p>Historische dagkoersen van <a id="source">Yahoo Finance</a>, uit dezelfde momentopname als de aandelensimulator. Alle bedragen volgen de noteringsvaluta. Bedragen worden alleen voor weergave afgerond.</p>
+</details>
+</div>
+</main>
+<script src="../markets.js"></script>
+<script src="turbo.js"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const text=(id,value)=>$(id).textContent=value
+const html=(id,value)=>$(id).innerHTML=value
+const read=id=>$(id).valueAsNumber
+const set=(id,n)=>$(id).value=Number(n.toFixed(7))
+const date=d=>d.split('-').reverse().join('-')
+const numberFormat=new Intl.NumberFormat('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2})
+const priceFormat=new Intl.NumberFormat('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:4})
+const num=n=>numberFormat.format(n)
+const cash=n=>unit+' '+num(Math.abs(n)<.005?0:n)
+const price=n=>unit+' '+priceFormat.format(n)
+const profit=n=>'<span class="'+(n<0?'minus':'plus')+'">'+cash(n)+'</span>'
+const lines=items=>items.map(([a,b])=>'<div class="line"><span>'+a+'</span><strong>'+b+'</strong></div>').join('')
+const stats=items=>items.map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')
+function table(headers,rows,labels=true){
+  return '<table><thead><tr>'+headers.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(row=>'<tr>'+row.map((value,i)=>(labels?'<td data-label="'+headers[i]+'">':'<td>')+value+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+let market,days,unit,tab,request=0,run=null
+const panels=['voorbeeld','naspelen','vergelijken']
+function product(){
+  return {side:$('side').value,spot:read('spot'),fn:read('fn'),sl:read('sl'),
+    linked:$('linked').checked,ratio:read('ratio'),spread:read('spread'),
+    rate:read('interest')/100,fee:read('fee'),pct:read('pct')/100}
+}
+const size=()=>({[$('size').value]:read('quantity')})
+
+function example(p,lot){
+  const stop=p.linked?p.fn:p.sl
+  const rest=Turbo.residual(p,stop)
+  text('ticket',lot.qty.toLocaleString('nl-NL')+' × '+price(lot.ask)+' · '+cash(lot.debit))
+  html('metrics',stats([
+    ['Productprijs',price(lot.mid)],['Biedprijs',price(lot.bid)],['Laatprijs',price(lot.ask)],
+    ['Hefboom',num(lot.leverage)+'×'],['Afstand tot stop',num(lot.distance*100)+'%'],
+    ['Break-even aandeel',lot.breakEven>0?price(lot.breakEven):'Onbereikbaar']
+  ]))
+  html('priceTable',table(['Mutatie','Koers aandeel','Product¹','Turbo netto','Aandeel netto'],
+    [-2,-1,1,2,3].map(pct=>{
+      const s=Turbo.scenario(p,lot,pct/100)
+      return [(pct>0?'+':'')+pct+'%',price(s.spot),s.hit?'KO · '+price(s.hit.residual):price(Turbo.quote(p,s.spot).mid),
+        profit(s.pnl),profit(s.stock.pnl)]
+    })))
+  text('entryNote','¹ Middenprijs of restwaarde bij knock-out (KO). Directe koersbeweging zonder gap. Resultaten na kosten bij een startbedrag van '+cash(lot.budget)+'. Onbelegd '+cash(lot.cash)+'.')
+  html('risk',lines([
+    ['Koers aandeel',price(stop)],['Restwaarde per product',price(rest)],
+    ['Totale uitbetaling',cash(rest*lot.qty)],['Verlies incl. kosten',cash(lot.debit-rest*lot.qty)],
+    ['Financiering · 30 dagen',cash(Turbo.holdingCost(p,lot.qty,30))]
+  ]))
+  html('carry',table(['Duur','Nieuw niveau','Kosten'],[[1,'Dag'],[7,'Week'],[30,'Maand']].map(([n,label])=>
+    [label,price(Turbo.after(p,n).fn),cash(Turbo.holdingCost(p,lot.qty,n))])))
+  try{
+    const t=Turbo.trade(p,lot,read('goal'),read('dip')/100)
+    html('trade','<div class="stats">'+stats([['Biedprijs bij doel',price(t.sale.perUnit)],
+      ['Na twee orders',profit(t.sale.pnl)],['Terugkoop bij',price(t.rebuy)]])+'</div><p>'+
+      (t.blocked?'De terugkoopkoers ligt op of voorbij de stop-loss. Het product zou dan al zijn beëindigd.':
+      'Terugkoop vanaf de volgende beursdag als het aandeel '+(p.side==='long'?'daalt':'stijgt')+' tot de berekende koers en het product nog bestaat.')+
+      ' De verkoopberekening gebruikt het huidige financieringsniveau.</p>')
+  }catch(e){html('trade','<p class="problem">'+e.message+'</p>')}
+}
+
+function drawChart(rows){
+  const visible=rows.slice(0,read('step')+1)
+  const w=Math.max(270,$('chart').clientWidth), n=rows.length
+  const values=visible.flatMap((r,i)=>i?[r.bar.l,r.bar.h,r.sl]:[r.bar.c,r.sl])
+  const low=Math.min(...values),high=Math.max(...values)
+  const x=i=>76+(w-86)*i/(n-1)
+  const y=v=>14+166*(high-v)/(high-low||1)
+  const label=(a,b,t,align='start')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+align+'">'+t+'</text>'
+  const grid=[low,(low+high)/2,high].map(v=>label(0,y(v)+4,price(v))+
+    '<path class="gridline" d="M76 '+y(v)+' H'+w+'"/>').join('')
+  const wicks=visible.map(({bar},i)=>i?'M'+x(i)+' '+y(bar.l)+'V'+y(bar.h):'').join(' ')
+  const series=(data,key,cls)=>'<polyline class="'+cls+'" points="'+data.map((r,i)=>x(i)+','+y(key(r))).join(' ')+'"/>'
+  const hit=visible.findIndex(r=>r.hit)
+  const stops=hit<0?visible:visible.slice(0,hit+1)
+  const dot=(i,v,cls)=>'<circle class="'+cls+'" cx="'+x(i)+'" cy="'+y(v)+'" r="4"/>'
+  html('chart','<svg role="img" aria-label="Slotkoers en stop-loss tot '+date(visible.at(-1).bar.d)+'" viewBox="0 0 '+w+' 212">'+
+    grid+'<path class="wick" d="'+wicks+'"/>'+series(visible,r=>r.bar.c,'markLine')+
+    series(stops,r=>r.sl,'stopLine')+dot(visible.length-1,visible.at(-1).bar.c,'')+
+    (hit>=0?dot(hit,visible[hit].hit.execution,'knock'):'')+
+    label(76,204,date(rows[0].bar.d))+label(w-5,204,date(rows.at(-1).bar.d),'end')+'</svg>')
+}
+
+function dayView(){
+  if(!run||tab!=='naspelen')return
+  const i=read('step'),r=run.rows[i],hit=r.hit
+  const stopped=hit && hit.d!==r.bar.d
+  const when=hit?date(hit.d):''
+  text('replayTitle',date(r.bar.d)+' · '+price(r.bar.c))
+  text('counter',i===0?'Instapdag':i+' van '+(run.rows.length-1)+' sessies')
+  $('step').setAttribute('aria-valuetext',date(r.bar.d))
+  $('prev').disabled=i===0
+  $('next').disabled=i===run.rows.length-1
+  $('jumpKO').disabled=!run.hit
+  html('dayNumbers',stats([['Opening',price(r.bar.o)],['Hoog',price(r.bar.h)],['Laag',price(r.bar.l)],
+    ['Slot',price(r.bar.c)],['Financieringsniveau',stopped?'—':price(r.fn)],['Stop-loss',stopped?'—':price(r.sl)]]))
+  text('dayStatus',hit?'Knock-out · '+when:i?'In positie':'Instap op slot')
+  html('dayRisk',lines([
+    ...(hit?[[hit.gap?'Gap bij opening':'Uitvoering',price(hit.execution)]]:[]),
+    [hit?'Restwaarde per stuk':'Biedprijs per stuk',price(r.perUnit)],
+    [hit?'Uitbetaling':'Netto bij verkoop',cash(r.proceeds)],
+    ['Resultaat incl. kosten',cash(r.pnl)],['Aandeel ter vergelijking',cash(r.stock.pnl)]
+  ]))
+  text('dayNote',hit?'De uitbetaling staat vast. Een later herstel verandert het resultaat van de turbo niet.':
+    'De waardering veronderstelt verkoop tegen het bod bij het slot. De financiering is al verwerkt in het niveau.')
+  drawChart(run.rows)
+  const body=$('daily').querySelector('tbody')
+  body.querySelector('[aria-current]')?.removeAttribute('aria-current')
+  const active=body.rows[i]
+  active.setAttribute('aria-current','true')
+  const box=$('daily').getBoundingClientRect(), row=active.getBoundingClientRect()
+  if(row.top<box.top+44 || row.bottom>box.bottom)$('daily').scrollTop+=row.top-box.top-box.height/2
+}
+
+function historyView(p,bars){
+  run=Turbo.replay(p,size(),bars)
+  $('step').max=run.rows.length-1
+  $('step').value=run.rows.length-1
+  html('daily',table(['Datum','Open','Hoog','Laag','Slot','Fin. niveau','Stop-loss','Bod / rest','Netto totaal¹','Status'],
+    run.rows.map(({bar,fn,sl,hit,perUnit,value},i)=>{
+      const stopped=hit&&hit.d!==bar.d
+      return [date(bar.d),price(bar.o),price(bar.h),price(bar.l),price(bar.c),stopped?'—':price(fn),
+        stopped?'—':price(sl),stopped?'—':price(perUnit),cash(value),
+        stopped?'Afgewikkeld':hit?(hit.gap?'KO · gap':'Knock-out'):i?'In positie':'Instap op slot']
+    }),false)+'<p>¹ Inclusief ongebruikt geld en na kosten. De kolom bod / rest toont het bedrag per product.</p>')
+  dayView()
+}
+
+function compareView(p,bars,budget){
+  text('compareTitle','Drie strategieën met '+cash(budget))
+  text('compareText','De afstanden zijn percentages van de historische instapkoers. Beide turbo’s houden dezelfde buffer tussen de stop-loss en het financieringsniveau. Ongebruikt geld blijft in het eindbedrag.')
+  try{
+    const c=Turbo.compare(p,budget,bars,read('tight')/100,read('wide')/100)
+    const cases=[['Aandeel',null,c.stock],['Krap',c.tight,c.tight.end],['Ruim',c.wide,c.wide.end]]
+    html('comparison',table(['Strategie','Aantal','Startniveau','Stop bij start','Hefboom','Knock-out','Eindwaarde','Resultaat','Rendement'],
+      cases.map(([name,variant,r])=>[name,variant?variant.lot.qty:num(r.qty),variant?price(variant.product.fn):'—',
+        variant?price(variant.product.sl):'—',variant?num(variant.lot.leverage)+'×':'1×',
+        variant?.hit?(variant.hit.gap?'Gap · ':'')+date(variant.hit.d):'—',
+        cash(r.value),profit(r.pnl),num(100*r.pnl/budget)+'%'])))
+    const max=Math.max(1,...cases.map(([,v,r])=>Math.abs(r.pnl)))
+    html('bars',cases.map(([name,v,r])=>lines([[name,profit(r.pnl)]])+
+      '<div class="track"><div class="'+(r.pnl<0?'loss':'')+'" style="width:'+100*Math.abs(r.pnl)/max+'%"></div></div>').join(''))
+    $('compareError').hidden=true
+    $('compareResults').hidden=false
+  }catch(e){
+    text('compareError',e.message)
+    $('compareError').hidden=false
+    $('compareResults').hidden=true
+  }
+}
+
+
+function render(){
+  if($('app').hidden)return
+  const p=product()
+  $('sl').disabled=p.linked
+  if(p.linked)$('sl').value=$('fn').value
+  text('dipLabel',p.side==='long'?'Terugval (%)':'Herstel na daling (%)')
+  text('costlabel',Number.isFinite(p.rate+p.fee+p.pct)?num(p.rate*100)+'% per jaar · '+cash(p.fee)+' + '+num(p.pct*100)+'% per order':'')
+  $('warning').hidden=true
+  let lot
+  try{
+    if(!$('inputs').checkValidity())throw Error('Controleer de gemarkeerde velden. Vul de koersen, kosten en een geldige positiegrootte in.')
+    lot=Turbo.open(p,size())
+  }catch(e){
+    $('results').hidden=true
+    text('warning',e.message)
+    $('warning').hidden=false
+    return
+  }
+  $('results').hidden=false
+  $('historical').hidden=tab==='voorbeeld'
+  $('voorbeeld').hidden=tab!=='voorbeeld'
+  if(tab==='voorbeeld')return example(p,lot)
+  $('naspelen').hidden=true
+  $('vergelijken').hidden=true
+  $('historyError').hidden=true
+  run=null
+  const bars=days.slice(+$('from').value,+$('until').value+1)
+  text('baseline','')
+  try{
+    if(bars.length<2)throw Error('Kies een einddatum na de instapdag.')
+    const entry=Turbo.rebase(p,bars[0].c,$('scale').checked)
+    const historicalLot=Turbo.open(entry,size())
+    text('baseline',date(bars[0].d)+' t/m '+date(bars.at(-1).d)+' · Instap '+price(entry.spot)+
+      ' · '+(entry.side==='long'?'Long':'Short')+' · Financieringsniveau '+price(entry.fn)+
+      ' · Stop-loss '+price(entry.sl)+' · Budget '+cash(historicalLot.budget)+
+      '. De proef start na het eerste slot en volgt één positie zonder tussentijdse winstneming.')
+    $(tab).hidden=false
+    if(tab==='naspelen')historyView(entry,bars)
+    else compareView(entry,bars,historicalLot.budget)
+  }catch(e){
+    $(tab).hidden=true
+    $('historyError').hidden=false
+    text('historyError',e.message+' Controleer de periode en de niveaus bij instap.')
+  }
+}
+
+const links=[...$('tabs').querySelectorAll('a')]
+function switchTab(id){
+  tab=panels.includes(id)?id:'voorbeeld'
+  for(const link of links){
+    const selected=link.getAttribute('aria-controls')===tab
+    link.setAttribute('aria-selected',String(selected))
+    link.tabIndex=selected?0:-1
+  }
+  render()
+}
+links.forEach((link,i)=>{
+  link.addEventListener('click',e=>{
+    e.preventDefault()
+    switchTab(panels[i])
+  })
+  link.addEventListener('keydown',e=>{
+    const next={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2,' ':i}[e.key]
+    if(next==null)return
+    e.preventDefault()
+    links[next].focus()
+    switchTab(panels[next])
+  })
+})
+function defaults(){
+  const k=$('side').value==='long'?1:-1
+  const spot=read('spot')
+  if(!(spot>0))return
+  set('fn',spot*(1-.15*k))
+  set('sl',spot*(1-.10*k))
+  set('goal',spot*(1+.015*k))
+}
+function sizing(){
+  const budget=$('size').value==='budget'
+  const input=$('quantity')
+  let next=budget?1000:100
+  try{
+    const previous=Turbo.open(product(),budget?{qty:read('quantity')}:{budget:read('quantity')})
+    next=budget?Math.ceil(previous.debit*100)/100:previous.qty
+  }catch{ /* Een ongeldige invoer wordt bij wisselen opnieuw ingesteld. */ }
+  input.min=budget?'.01':'1'
+  input.step=budget?'.01':'1'
+  input.value=next
+  text('sizeLabel',budget?'Inleg incl. kosten ('+market.currency+')':'Aantal producten')
+}
+for(const form of document.forms)form.addEventListener('submit',e=>e.preventDefault())
+document.addEventListener('input',e=>{
+  const id=e.target.id
+  if(id==='stock')return
+  if(id==='step')return dayView()
+  if(id==='side')defaults()
+  if(id==='size')sizing()
+  if(id==='linked'&&!$('linked').checked)set('sl',(read('spot')+read('fn'))/2)
+  render()
+})
+$('jumps').addEventListener('click',e=>{
+  if(!run||e.target.tagName!=='BUTTON')return
+  const i=read('step')
+  $('step').value={prev:i-1,next:i+1,end:run.rows.length-1,jumpKO:run.rows.findIndex(r=>r.hit)}[e.target.id]
+  dayView()
+})
+window.addEventListener('resize',()=>{if(tab==='naspelen'&&!$('naspelen').hidden&&run)drawChart(run.rows)})
+
+function load(item){
+  const token=++request
+  const symbol=item.symbol
+  $('app').hidden=true
+  $('loading').hidden=false
+  $('error').hidden=true
+  text('venue',item.exchange+' · '+item.currency)
+  function fail(){
+    if(token!==request)return
+    $('loading').hidden=true
+    $('error').hidden=false
+    text('error','De dagkoersen voor '+item.name+' ontbreken of zijn onvolledig. Alleen slotkoersen onderschatten het knock-outrisico.')
+  }
+  function ready(){
+    if(token!==request)return
+    const raw=stockData[symbol]
+    if(!raw||raw.length<2)return fail()
+    days=raw.map(([d,o,h,l,c])=>({d,o,h,l,c}))
+    if(days.some(b=>!(b.l>0&&b.l<=Math.min(b.o,b.c)&&b.h>=Math.max(b.o,b.c))))return fail()
+    market=item
+    unit=item.us?'$':'€'
+    const last=days.at(-1)
+    document.querySelectorAll('.unit').forEach(node=>node.textContent=market.currency)
+    text('title',item.name)
+    text('asof',symbol+' · '+date(last.d))
+    text('last',price(last.c))
+    $('source').href='https://finance.yahoo.com/quote/'+symbol+'/history/'
+    set('spot',last.c)
+    set('ratio',last.c>=200?10:1)
+    set('spread',last.c < 20 ? .01 : .02)
+    text('sizeLabel',$('size').value==='budget'?'Inleg incl. kosten ('+item.currency+')':'Aantal producten')
+    defaults()
+    const options=days.map((b,i)=>'<option value="'+i+'">'+date(b.d)+'</option>')
+    html('from',options.slice(0,-1).reverse().join(''))
+    html('until',options.slice(1).reverse().join(''))
+    $('from').value=Math.max(0,days.length-21)
+    $('until').value=days.length-1
+    $('loading').hidden=true
+    $('app').hidden=false
+    render()
+  }
+  if(stockData[symbol])return ready()
+  const script=document.createElement('script')
+  script.src='../prices/'+symbol+'.js?v=3'
+  script.onload=ready
+  script.onerror=fail
+  document.head.append(script)
+}
+for(const [us,label] of [[false,'AEX · EUR'],[true,'Nasdaq · USD']]){
+  const group=document.createElement('optgroup')
+  group.label=label
+  for(const item of instruments.filter(i=>i.us===us))group.append(new Option(item.name+' · '+item.symbol,item.symbol))
+  $('stock').append(group)
+}
+const selected=new URLSearchParams(location.search).get('aandeel')?.toUpperCase()
+$('stock').value=instruments.some(i=>i.symbol===selected)?selected:'ADYEN.AS'
+const loadSelection=()=>load(instruments.find(i=>i.symbol===$('stock').value))
+$('stock').addEventListener('change',loadSelection)
+switchTab(location.hash.slice(1))
+loadSelection()
+</script>
+</body>
+</html>
