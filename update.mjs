@@ -59,7 +59,11 @@ function build(m){
     if(!sessions.has(d))sessions.set(d,{ny:null,bars:[]})
     const s=sessions.get(d)
     if(ny.format(t*1000)==='09:30'&&!holidays.has(d))s.ny=s.bars.length
-    s.bars.push({time,p:bar(intra.indicators.quote[0],i)})
+    const p=bar(intra.indicators.quote[0],i)
+    // The daily feed can round at half a cent. Do not trade on larger contradictions.
+    const [, ,high,low]=days.get(d)
+    const conflict=p && (p[1]>high+.005001||p[2]<low-.005001)
+    s.bars.push({time,p:conflict?null:p})
   }
   const [hour,minute]=m.open.split(':').map(Number)
   let count=0
