@@ -56,3 +56,33 @@ svg{display:block;width:100%}
 #log{max-height:350px}
 @media(max-width:850px){.grid,#totals{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.quote strong{font-size:22px}.hero{flex-wrap:wrap}.quote{text-align:left}.quote strong{display:inline;margin-left:10px}}
 @media(max-width:520px){header small,#costlabel{display:none}.hero{margin:18px 0}label{font-size:12px}input,select{padding:8px}td,th{padding:10px 5px}table{font-size:13px}.grid{gap:10px}#totals small{font-size:12px}.line input{width:115px}header{font-size:12px}}
+nav,#jumps{display:flex;flex-wrap:wrap;gap:8px}
+nav{margin:0 0 18px}
+nav a,#jumps button{border:1px solid #bfceca;padding:7px 12px;border-radius:20px;background:#fff;color:var(--ink);font:500 14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-decoration:none;cursor:pointer}
+nav a:hover,#jumps button:hover{border-color:var(--accent);background:var(--pale)}
+#jumps button:disabled{opacity:.55;cursor:default}
+#inputs,#dag,#backtest{scroll-margin-top:24px}
+#dayplan{align-self:end;padding:10px 0}
+#clockline{margin:24px 0 8px;flex-wrap:wrap}
+#clock{font-size:21px}
+#sessionChart svg{font-size:12px;fill:var(--muted)}
+.gridline{stroke:var(--edge)}
+.goal{stroke:#ad5719;stroke-width:1.6;stroke-dasharray:6 4}
+.target{color:#93440e}
+#nyLabel{background:var(--pale);padding:3px 8px}
+.timebar{margin-top:16px}
+#step{height:28px;accent-color:var(--accent);padding:0;cursor:ew-resize}
+#jumps{justify-content:space-between;margin-bottom:20px}
+#outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.outcome{display:grid;gap:3px;background:#f4f7f4;padding:16px;border-radius:12px}
+.outcome strong{font-size:24px;letter-spacing:-.03em}
+@media(max-width:680px){
+  nav a,#jumps button{font-size:12px;padding:7px 9px}
+  #outcomes{grid-template-columns:1fr}
+  .outcome{grid-template-columns:1fr auto;align-items:center;font-size:13px;padding:12px}
+  .outcome strong,.outcome small{text-align:right}
+  .outcome strong{font-size:19px}
+  .outcome small{font-size:12px}
+  #dayplan{padding:0}
+  #clockline{margin-top:14px}
+}

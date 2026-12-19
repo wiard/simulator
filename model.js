@@ -44,7 +44,7 @@ function purchase(b, limit, mode) {
   return {...enter(b.bars[index],limit),index,time:b.bars[index].time}
 }
 
-function sale(b,lot,cfg) {
+function sale(b,lot,cfg,completed=b.bars?.length) {
   const target=lot.target
   if (cfg.mode==='auction') return b.c>=target-1e-8 ? {price:b.c,time:'Veiling'} : {}
   if (cfg.mode==='ny' && b.ny==null) return {}
@@ -52,7 +52,7 @@ function sale(b,lot,cfg) {
   const bars=full?[b]:b.bars
   const start=Math.max(full?0:cfg.mode==='late'?bars.length-1:b.ny,lot.index??0)
   let uncertain=false
-  for(let i=start;i<bars.length;i++){
+  for(let i=start;i<(full?1:completed);i++){
     const x=bars[i]
     if(x.h<target-1e-8)continue
     // Do not assume a peak in the buy bar came after the buy.
@@ -64,6 +64,29 @@ function sale(b,lot,cfg) {
     return {price,time:x.time,uncertain}
   }
   return {uncertain}
+}
+
+// Only closed five-minute intervals are visible. The auction is a separate step.
+// A manual cost basis assumes the position already existed before the session.
+function replay(day,cfg,buy,step){
+  const n=day.bars.length
+  const completed=Math.min(n,Math.max(0,Math.floor(step)))
+  const closed=step>n
+  const mark=closed?day.c:completed?day.bars[completed-1].c:day.bars[0].o
+  const time=closed?'Slotveiling':completed===n?'17:30':day.bars[completed].time
+  const target=exitLevel(buy,cfg)
+  const lot={price:buy,atOpen:true,index:0,target}
+  const outcomes=['ny','late','auction'].map(mode=>{
+    const auction=mode==='auction'
+    const unavailable=mode==='ny' && day.ny==null
+    const available=auction?closed:completed>(mode==='ny'?day.ny:n-1)
+    const exit=available&&!unavailable?sale(day,lot,{mode},completed):{}
+    const status=unavailable?'Geen NYSE-sessie':exit.price?'Verkocht':available?'Aanhouden':'Nog niet gestart'
+    return {mode,status,price:exit.price,time:exit.time,
+      result:net(buy,exit.price??mark,cfg.qty,cfg),
+      rebuy:exit.price==null?null:exit.price*(1-cfg.dip/100)}
+  })
+  return {time,completed,closed,mark,target,outcomes}
 }
 
 // One lot, no pyramiding, no same-day re-entry. Reserve cash after a sale.
@@ -116,4 +139,4 @@ function simulate(bars, cfg) {
     blocked,uncertain,drawdown,...curve.at(-1)}
 }
 
-if(typeof module!=='undefined') module.exports={costs,net,nyStats,simulate,exitLevel}
+if(typeof module!=='undefined') module.exports={costs,net,nyStats,simulate,exitLevel,replay}

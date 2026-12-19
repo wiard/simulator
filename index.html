@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Adyen · Handelsproef</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main>
 <header><strong><span class="mark">A</span> Adyen <small>AMS · EUR</small></strong><span>Simulatie &nbsp; / &nbsp; Geen orders</span></header>
-<p id="error" role="alert">Lokale koersen ontbreken. Voer node update.mjs uit in de projectmap.</p>
+<p id="error" role="alert" hidden>De historische koersen konden niet worden geladen. Vernieuw de pagina om het opnieuw te proberen.</p>
+<noscript>Schakel JavaScript in voor de simulator.</noscript>
 <div id="app" hidden>
 <section class="hero">
 <div><div class="over">Handelsdeel &nbsp; / &nbsp; <span id="asof"></span></div>
-<h1>Wat blijft er over?</h1>
-<p>Je vaste positie blijft buiten deze berekening. Er is maximaal één handelspositie tegelijk.</p></div>
+<h1>Adyen-simulator</h1>
+<p>Test één handelspositie. Je vaste aandelen blijven buiten de berekening.</p></div>
 <div class="quote"><small>Laatste slot · geen live koers</small><strong id="last"></strong></div>
 </section>
+<nav aria-label="Onderdelen"><a href="#inputs">Rekenvoorbeeld</a><a href="#dag">Beursdag naspelen</a><a href="#backtest">Strategieën vergelijken</a></nav>
 <form id="inputs">
 <div class="grid">
 <label>Aandelen<input id="qty" type="number" min="1" max="10000" value="100" required></label>
@@ -50,13 +52,29 @@
 </article>
 </section>
 <section class="block">
-<div class="over">03 &nbsp; / &nbsp; New York → Amsterdam</div>
+<div id="dag" class="over">03 &nbsp; / &nbsp; Beursdag naspelen</div>
+<h2>Wanneer werd je doel geraakt?</h2>
+<div class="grid">
+<label>Beursdag<select id="session"></select></label>
+<label>Instap<select id="startPrice"><option value="open">Bij opening</option><option value="own">Eigen rekenprijs</option></select></label>
+<div class="span" id="dayplan"></div>
+</div>
+<div class="line" id="clockline"><strong id="clock"></strong><small id="nowPrice"></small></div>
+<div id="sessionChart"></div>
+<div class="legend"><span>━ Koers per 5 min</span><span class="target">┄ Verkoopdoel</span><span id="nyLabel"></span></div>
+<label class="timebar">Tijd in Amsterdam<input id="step" type="range" min="0" max="103" step="1" value="103"></label>
+<div id="jumps"><button type="button" id="startDay">09.00</button><button type="button" id="startNY">New York</button><button type="button" id="beforeClose">17.25</button><button type="button" id="endDay">Slotveiling</button></div>
+<div id="outcomes" aria-live="polite"></div>
+<p id="replayNote"></p>
+</section>
+<section class="block">
+<div class="over">04 &nbsp; / &nbsp; New York → Amsterdam</div>
 <h2>Blijft de stijging tot het slot staan?</h2>
 <p id="sample"></p>
 <div class="split compact"><div id="freq"></div><div id="explain"></div></div>
 </section>
-<section class="block">
-<div class="over">04 &nbsp; / &nbsp; Historische proef</div>
+<section class="block" id="backtest">
+<div class="over">05 &nbsp; / &nbsp; Historische proef</div>
 <h2>Verkopen en terugkopen of vasthouden?</h2>
 <div class="grid">
 <label>Periode<select id="period"><option value="60">Alle vijfminutendata</option><option value="20">Laatste 20 sessies</option><option value="3y">Drie jaar · dagkoersen</option></select></label>
@@ -78,9 +96,9 @@
 <p>De rekenprijs is een voorbeeld. Bij de historische proef bepaalt de eerste opening of de ingestelde kooplimiet de instap. Die limiet blijft geldig totdat hij wordt geraakt. Bij een lagere opening telt de betere prijs. Geen extra aankoop zolang er stukken zijn. Na verkoop volgt vanaf de volgende beursdag een nieuwe kooplimiet onder de gerealiseerde verkoopprijs. Alleen beschikbare opbrengst en eerder resultaat worden hergebruikt.</p>
 <p>Bij een bruto koersstijging tot het doel binnen het gekozen venster veronderstelt het model verkoop tegen het doel of een betere openingsprijs van het interval. Als de kosten de winst bij dat doel volledig zouden opeten, verhoogt het model de verkoopgrens tot één cent boven het kostendekkende niveau per aandeel. Zonder verkoop blijft de positie staan, ook als zij licht in de plus staat. In de slotveiling telt alleen het officiële slot als dat het doel haalt. Zonder Amerikaanse opening vervalt alleen het New York-venster. Met dagkoersen telt de hele sessie, inclusief veiling. Valt een intradaykoop in hetzelfde interval als de piek, dan moet het slot van dat interval het doel bevestigen. Een koersaanraking garandeert geen uitvoering. Tickgrootte, wachtrij, gedeeltelijke uitvoering, belasting en rente zijn buiten beschouwing gelaten.</p>
 <p>De waardering aan het einde van elke dag veronderstelt verkoop tegen het slot minus kosten. De grootste terugval meet het verlies vanaf de hoogste eerdere dagwaarde, inclusief startwaarde. De proef gebruikt achteraf gekozen instellingen op één aandeel. De uitkomst is geen voorspelling. De grens van € 790 en het scenario van € 2.200 zijn aannames.</p>
-<p>Koersen van <a href="https://finance.yahoo.com/quote/ADYEN.AS/history/">Yahoo Finance</a> · <a href="https://beurs.fd.nl/noteringen/613007/adyen-nv/historie">controle bij het FD</a> · <a href="https://www.nyse.com/trade/hours-calendars">NYSE</a> · <a href="https://www.euronext.com/en/trading/trading-hours-holidays">Euronext</a>. Lokale momentopname. Instellingen vervallen bij herladen.</p>
+<p>Koersen van <a href="https://finance.yahoo.com/quote/ADYEN.AS/history/">Yahoo Finance</a> · <a href="https://beurs.fd.nl/noteringen/613007/adyen-nv/historie">controle bij het FD</a> · <a href="https://www.nyse.com/trade/hours-calendars">NYSE</a> · <a href="https://www.euronext.com/en/trading/trading-hours-holidays">Euronext</a>. Historische momentopname zonder live koersfeed. Instellingen vervallen bij herladen.</p>
 </details>
 </div></div>
 </main>
-<script src="quotes.js"></script><script src="model.js"></script><script src="app.js"></script>
+<script src="quotes.js?v=2"></script><script src="model.js?v=2"></script><script src="app.js?v=2"></script>
 </body></html>

@@ -2,6 +2,12 @@
 
 Open [index.html](index.html) rechtstreeks in je browser. De pagina werkt lokaal, zonder account of broker. Er worden geen orders geplaatst of signalen naar andere systemen verstuurd. De vaste positie blijft buiten het model.
 
+## Een beursdag naspelen
+
+Open **Beursdag naspelen** en kies een dag. De standaardinstap is de opening van die dag. Bij **Eigen rekenprijs** neemt het model aan dat je de aandelen voor de opening al had. Met de schuif ga je vanaf 09.00 uur per vijf minuten vooruit. De laatste stap is de aparte slotveiling. De knop **New York** springt naar het begin van de Amerikaanse sessie en is uitgeschakeld op Amerikaanse beursfeestdagen.
+
+De drie varianten gebruiken dezelfde aankoop. Zolang een variant geen verkoop heeft, zie je het open resultaat na geschatte kosten. Na verkoop zie je de gesimuleerde opbrengst na kosten, het tijdvak en de terugkoopgrens voor de volgende dag. De meerdaagse historische proef verwerkt de terugkoop.
+
 ## Zelf controleren
 
 1. Kies 100 aandelen, een doel van 1% en 1% terugval. De rekenprijs bovenaan is het laatste slot. Je kunt je eigen aankoopprijs invullen. De historische proef gebruikt deze alleen bij **Limiet op rekenprijs**.

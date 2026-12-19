@@ -94,3 +94,35 @@ test('De gepubliceerde site bevat de koersen voor alle drie de perioden',()=>{
     assert.ok(result.first)
   }
 })
+
+const {replay}=require('./model')
+test('Naspelen verbergt toekomstige pieken en de slotveiling',()=>{
+  const d=day('a',bar(100),bar(100,115,98,100),bar(104))
+  d.c=110
+  assert.deepEqual(replay(d,cfg,100,1).outcomes.map(x=>x.price),[undefined,undefined,undefined])
+  assert.deepEqual(replay(d,cfg,100,2).outcomes.map(x=>x.price),[101,undefined,undefined])
+  assert.deepEqual(replay(d,cfg,100,3).outcomes.map(x=>x.price),[101,104,undefined])
+  const end=replay(d,cfg,100,4)
+  assert.equal(end.outcomes[2].price,110)
+  assert.equal(end.outcomes[0].rebuy,99.99)
+  assert.equal(end.mark,110)
+})
+test('Verlies blijft open en een NYSE-feestdag heeft geen NY-verkoop',()=>{
+  const d={...one,ny:undefined}
+  const r=replay(d,cfg,110,3)
+  assert.equal(r.outcomes[0].status,'Geen NYSE-sessie')
+  assert.ok(r.outcomes.every(x=>x.result<0&&x.rebuy===null))
+})
+test('Alle daguitkomsten komen overeen met de volledige rekenmotor',()=>{
+  require('./quotes.js')
+  for(const d of adyenBars.filter(d=>d.bars)){
+    for(const gain of [1,1.5,2]){
+      const r=replay(d,{...cfg,gain},d.bars[0].o,103)
+      for(const o of r.outcomes){
+        const full=simulate([d],{...cfg,gain,mode:o.mode})
+        assert.equal(o.result,full.pnl)
+        assert.equal(o.price,full.log[1]?.price)
+      }
+    }
+  }
+})

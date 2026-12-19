@@ -23,8 +23,64 @@ function draw(curve){
   const path=(key,color,dash)=>'<polyline points="'+curve.map((v,i)=>x(i)+','+y(v[key])).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.4" stroke-dasharray="'+dash+'"/>'
   show('chart','<svg role="img" aria-label="Nettoresultaat in euro per beursdag vergeleken met vasthouden" viewBox="0 0 '+w+' '+h+'" fill="#506567" font-size="12">'+grid+path('hold','#506567','6 4')+path('pnl','#00725e','none')+'<text x="84" y="205">'+date(curve[0].d)+'</text><text x="'+(w-4)+'" y="205" text-anchor="end">'+date(curve.at(-1).d)+'</text></svg>')
 }
+function drawDay(day,state){
+  const w=Math.max(270,el('sessionChart').clientWidth), h=239
+  const {completed,closed,target,mark}=state
+  const bars=day.bars.slice(0,completed), n=day.bars.length
+  const points=[day.bars[0].o,...bars.map(b=>b.c)]
+  if(closed) points.push(day.c)
+  const prices=[...points,...bars.flatMap(b=>[b.l,b.h])]
+  const low=Math.min(...prices), high=Math.max(...prices)
+  const pad=Math.max(0.5,(high-low)*.15)
+  // Do not compress the intraday curve for a distant manual target.
+  const visible=target>=low-3*pad&&target<=high+3*pad
+  const min=(visible?Math.min(low,target):low)-pad
+  const max=(visible?Math.max(high,target):high)+pad
+  const x=i=>73+(w-85)*i/(n+1)
+  const y=p=>14+(max-p)*186/(max-min)
+  const rule=(i,p)=>'<line x1="'+x(0)+'" x2="'+x(n+1)+'" y1="'+y(p)+'" y2="'+y(p)+'" class="'+i+'"/>'
+  const label=(px,py,str,align='start')=>'<text x="'+px+'" y="'+py+'" text-anchor="'+align+'">'+str+'</text>'
+  const band=day.ny==null?'':'<rect x="'+x(day.ny)+'" y="12" width="'+(x(n)-x(day.ny))+'" height="190" fill="#e1f4eb"/>'
+  const grid=[max,(min+max)/2,min].map(p=>label(0,y(p)+4,eur(p))+rule('gridline',p)).join('')
+  const wicks=bars.map((b,i)=>'M'+x(i+.5)+' '+y(b.l)+' V'+y(b.h)).join(' ')
+  const times=[0,...(w>480?[36]:[]),...(day.ny==null?[]:[day.ny]),n].map(i=>label(x(i),225,i===n?'17:30':day.bars[i].time,i===n||i===day.ny&&w<360?'end':i===0?'start':'middle')).join('')
+  const path=points.map((p,i)=>x(i)+','+y(p)).join(' ')
+  show('sessionChart','<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Adyen tot '+state.time+' op '+date(day.d)+'">'+band+grid+times+
+    '<path d="'+wicks+'" stroke="#8ebcb4"/>'+(visible?rule('goal',target):'')+
+    '<polyline points="'+path+'" stroke="#00725e" fill="none" stroke-width="2.3" stroke-linejoin="round"/>'+
+    '<circle cx="'+x(points.length-1)+'" cy="'+y(mark)+'" r="4" fill="#153d3d"/></svg>')
+  el('sessionChart').nextElementSibling.querySelector('.target').textContent=visible?'┄ Verkoopdoel':'Doel buiten grafiek'
+}
+
+function renderDay(){
+  const cfg=settings()
+  const day=recent[Number(el('session').value)]
+  const buy=el('startPrice').value==='open'?day.bars[0].o:val('buy')
+  const s=replay(day,cfg,buy,val('step'))
+  show('dayplan',cfg.qty+' stuks vanaf <b>'+eur(buy)+'</b> · Doel <b>'+eur(s.target)+'</b>')
+  show('clock',s.time+' · '+eur(s.mark))
+  show('nowPrice','Bij aanhouden '+money(net(buy,s.mark,cfg.qty,cfg)))
+  el('step').setAttribute('aria-valuetext',s.time)
+  el('startNY').disabled=day.ny==null
+  show('nyLabel',day.ny==null?'NYSE gesloten':'Groen vanaf '+day.bars[day.ny].time+' · New York')
+  drawDay(day,s)
+  show('outcomes',s.outcomes.map(out=>{
+    const sale=out.price!=null
+    return '<div class="outcome"><b>'+names[out.mode]+'</b><strong>'+money(out.result)+'</strong><span>'+
+      (sale?eur(out.price)+' · '+(out.time==='Veiling'?'slotveiling':'vanaf '+out.time):out.status)+'</span><small>'+
+      (sale?'Terugkoop tot '+eur(out.rebuy):'Open resultaat')+'</small></div>'
+  }).join(''))
+  show('replayNote','Elke variant volgt dezelfde aankoop met een eigen verkoopregel. Je ziet alleen afgeronde intervallen. De dunne streepjes tonen het hoogste en laagste punt. Bedragen zijn na kosten. Terugkoop kan vanaf de volgende beursdag.'+
+    (el('startPrice').value==='own'?' Bij de eigen rekenprijs start je de dag al met aandelen.':''))
+}
+
+function settings(){
+  return {qty:val('qty'),gain:val('gain'),dip:val('dip'),fee:val('fee'),bps:val('bps')}
+}
+
+
 function render(){
-  const cfg={qty:val('qty'),gain:val('gain'),dip:val('dip'),fee:val('fee'),bps:val('bps')}
+  const cfg=settings()
   const {qty,gain,dip,fee,bps}=cfg
   const buy=val('buy')
   const valid=el('inputs').checkValidity()
@@ -44,6 +100,7 @@ function render(){
   show('rebuy',val('sold')>0&&el('sold').checkValidity()?'Volgende beursdag maximaal '+eur(val('sold')*(1-dip/100)):'')
   show('risk',[790,750,600,buy*.9].map((p,i)=>line(i===3?'Bij −10%':'Bij '+eur(p,0),eur((p-buy)*qty))).join(''))
   show('long','Bruto verandering vanaf de rekenprijs. Voor € 2.200 over drie jaar is vanaf het laatste slot '+num(100*((2200/last.c)**(1/3)-1),1)+'% groei per jaar nodig. Zonder terugval mis je na de verkoop de verdere stijging op dit deel.')
+  renderDay()
   const stats=nyStats(recent,gain)
   show('sample',date(recent[0].d)+' t/m '+date(recent.at(-1).d)+' · '+stats.n+' gezamenlijke sessies. Referentie is de koers van Adyen om 09.30 uur New Yorkse tijd.')
   show('freq',[['Doel aangetikt vóór 17.30',stats.peak],['Nog op of boven doel vlak vóór 17.30',stats.end],['Op of boven doel bij slotveiling',stats.auction]].map(([k,v])=>line(k,v+' / '+stats.n)+'<div class="track"><div style="width:'+100*v/stats.n+'%"></div></div>').join(''))
@@ -74,17 +131,27 @@ function render(){
   show('log',table(['Datum','Interval vanaf','Actie','Koers','Na kosten','Beursdagen'],r.log.slice().reverse().map(t=>[date(t.d),t.time||'Dag',t.kind,eur(t.price),t.result==null?'—':eur(t.result),t.age||'—'])))
 }
 if(last&&recent.length){
-  el('error').hidden=true
+  show('session',recent.map((b,i)=>'<option value="'+i+'">'+date(b.d)+'</option>').reverse().join(''))
+  el('inputs').addEventListener('submit',event=>event.preventDefault())
+  el('jumps').addEventListener('click',e=>{
+    if(e.target.tagName!=='BUTTON') return
+    const day=recent[Number(el('session').value)]
+    el('step').value={startDay:0,startNY:day.ny,beforeClose:day.bars.length-1,endDay:day.bars.length+1}[e.target.id]
+    renderDay()
+  })
   el('app').hidden=false
   el('buy').value=last.c.toFixed(2)
   show('last',eur(last.c))
   show('asof',date(last.d))
   let previousMode=el('mode').value
   document.addEventListener('input',e=>{
+    if(['session','step','startPrice'].includes(e.target.id))return renderDay()
     if(e.target.id==='mode') previousMode=el('mode').value
     if(e.target.id==='period' && el('period').value!=='3y') el('mode').value=previousMode
     render()
   })
   window.addEventListener('resize',render)
   render()
+}else{
+  el('error').hidden=false
 }
