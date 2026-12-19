@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adyen · Handelsproef</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header><strong><span class="mark">A</span> Adyen <small>AMS · EUR</small></strong><span>Simulatie &nbsp; / &nbsp; Geen orders</span></header>
+<p id="error" role="alert">Lokale koersen ontbreken. Voer node update.mjs uit in de projectmap.</p>
+<div id="app" hidden>
+<section class="hero">
+<div><div class="over">Handelsdeel &nbsp; / &nbsp; <span id="asof"></span></div>
+<h1>Wat blijft er over?</h1>
+<p>Je vaste positie blijft buiten deze berekening. Er is maximaal één handelspositie tegelijk.</p></div>
+<div class="quote"><small>Laatste slot · geen live koers</small><strong id="last"></strong></div>
+</section>
+<form id="inputs">
+<div class="grid">
+<label>Aandelen<input id="qty" type="number" min="1" max="10000" value="100" required></label>
+<label>Rekenprijs per stuk (€)<input id="buy" type="number" min="1" max="10000" step=".01" required></label>
+<label>Koersdoel per verkoop<select id="gain"><option value="1">+1%</option><option value="1.5">+1,5%</option><option value="2">+2%</option></select></label>
+<label>Terugval na verkoop (%)<input id="dip" type="number" min=".1" max="50" step=".1" value="1" required></label>
+</div>
+<details><summary>Kosten en uitvoering <span id="costlabel"></span></summary>
+<div class="grid">
+<label>Vast per order (€)<input id="fee" type="number" value="5" min="0" max="500" step=".01" required></label>
+<label>Extra per kant (basispunten)<input id="bps" type="number" min="0" max="40" step="1" value="5" required></label>
+<p class="span">Rekenaannames voor brokerkosten en koersverschil bij uitvoering. 5 basispunten is 0,05% van de orderwaarde. Bedragen na kosten zijn vóór belasting.</p>
+</div></details>
+</form>
+<p id="warning" role="alert" hidden></p>
+<div id="results">
+<section class="split">
+<article>
+<div class="over">01 &nbsp; / &nbsp; Eén ronde</div>
+<h2 id="ticket"></h2>
+<div id="ladder" class="scroll"></div>
+<p>De terugkoop geldt op zijn vroegst de volgende beursdag. Geen daling tot de limiet betekent wachten. Bedragen zijn afgerond voor weergave.</p>
+<label class="line">Werkelijke verkoopprijs (€)<input id="sold" type="number" min=".01" max="100000" step=".01" placeholder="Vul prijs in"></label>
+<strong id="rebuy" aria-live="polite"></strong>
+</article>
+<article class="aside">
+<div class="over">02 &nbsp; / &nbsp; Bij verlies aanhouden</div>
+<h2>Als € 790 het begeeft</h2>
+<div id="risk"></div>
+<p id="long"></p>
+</article>
+</section>
+<section class="block">
+<div class="over">03 &nbsp; / &nbsp; New York → Amsterdam</div>
+<h2>Blijft de stijging tot het slot staan?</h2>
+<p id="sample"></p>
+<div class="split compact"><div id="freq"></div><div id="explain"></div></div>
+</section>
+<section class="block">
+<div class="over">04 &nbsp; / &nbsp; Historische proef</div>
+<h2>Verkopen en terugkopen of vasthouden?</h2>
+<div class="grid">
+<label>Periode<select id="period"><option value="60">Alle vijfminutendata</option><option value="20">Laatste 20 sessies</option><option value="3y">Drie jaar · dagkoersen</option></select></label>
+<label>Eerste aankoop<select id="entry"><option value="open">Eerste opening</option><option value="limit">Limiet op rekenprijs</option></select></label>
+<label class="span">Verkoopvenster<select id="mode"><option value="late">Laatste vijf minuten · 17.25 – 17.30</option><option value="ny">Vanaf opening New York tot 17.30</option><option value="auction">Alleen in de slotveiling</option><option value="whole">Hele dag · dagkoersen</option></select></label>
+</div>
+<p id="basis"></p>
+<div id="comparison" class="scroll"></div>
+<div id="detail">
+<div id="totals"></div>
+<div class="legend"><span>━━ Handelsdeel</span><span>┄┄ Vasthouden</span><small>Resultaat in euro na kosten</small></div>
+<div id="chart"></div>
+<p id="status"></p>
+<div id="windows"></div>
+<details><summary id="loglabel"></summary><div id="log" class="scroll"></div></details>
+</div>
+</section>
+<details class="block"><summary>Spelregels, beperkingen en bronnen</summary>
+<p>De rekenprijs is een voorbeeld. Bij de historische proef bepaalt de eerste opening of de ingestelde kooplimiet de instap. Die limiet blijft geldig totdat hij wordt geraakt. Bij een lagere opening telt de betere prijs. Geen extra aankoop zolang er stukken zijn. Na verkoop volgt vanaf de volgende beursdag een nieuwe kooplimiet onder de gerealiseerde verkoopprijs. Alleen beschikbare opbrengst en eerder resultaat worden hergebruikt.</p>
+<p>Bij een bruto koersstijging tot het doel binnen het gekozen venster veronderstelt het model verkoop tegen het doel of een betere openingsprijs van het interval. Als de kosten de winst bij dat doel volledig zouden opeten, verhoogt het model de verkoopgrens tot één cent boven het kostendekkende niveau per aandeel. Zonder verkoop blijft de positie staan, ook als zij licht in de plus staat. In de slotveiling telt alleen het officiële slot als dat het doel haalt. Zonder Amerikaanse opening vervalt alleen het New York-venster. Met dagkoersen telt de hele sessie, inclusief veiling. Valt een intradaykoop in hetzelfde interval als de piek, dan moet het slot van dat interval het doel bevestigen. Een koersaanraking garandeert geen uitvoering. Tickgrootte, wachtrij, gedeeltelijke uitvoering, belasting en rente zijn buiten beschouwing gelaten.</p>
+<p>De waardering aan het einde van elke dag veronderstelt verkoop tegen het slot minus kosten. De grootste terugval meet het verlies vanaf de hoogste eerdere dagwaarde, inclusief startwaarde. De proef gebruikt achteraf gekozen instellingen op één aandeel. De uitkomst is geen voorspelling. De grens van € 790 en het scenario van € 2.200 zijn aannames.</p>
+<p>Koersen van <a href="https://finance.yahoo.com/quote/ADYEN.AS/history/">Yahoo Finance</a> · <a href="https://beurs.fd.nl/noteringen/613007/adyen-nv/historie">controle bij het FD</a> · <a href="https://www.nyse.com/trade/hours-calendars">NYSE</a> · <a href="https://www.euronext.com/en/trading/trading-hours-holidays">Euronext</a>. Lokale momentopname. Instellingen vervallen bij herladen.</p>
+</details>
+</div></div>
+</main>
+<script src="quotes.js"></script><script src="model.js"></script><script src="app.js"></script>
+</body></html>

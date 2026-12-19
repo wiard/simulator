@@ -9,6 +9,13 @@ function net(buy, sell, qty, cfg) {
   return (sell - buy) * qty - costs(buy, qty, cfg) - costs(sell, qty, cfg)
 }
 
+function exitLevel(price,cfg) {
+  const ratio=cfg.bps/10000
+  const breakeven=(price*(1+ratio)+2*cfg.fee/cfg.qty)/(1-ratio)
+  const target=price*(1+cfg.gain/100)
+  return target>breakeven ? target : breakeven+0.01
+}
+
 function enter(bar, limit) {
   if (bar.l > limit) return null
   return {price:Math.min(bar.o,limit), atOpen:bar.o <= limit}
@@ -62,7 +69,7 @@ function sale(b,lot,cfg) {
 // One lot, no pyramiding, no same-day re-entry. Reserve cash after a sale.
 // A buy on a later day can be filled at a better opening price.
 function simulate(bars, cfg) {
-  const {qty, gain, dip, initial, mode}=cfg
+  const {qty, dip, initial, mode}=cfg
   let limit=initial, lot=null, first=null, realized=0, waiting=0, longestWait=0
   let peak=0, drawdown=0, longestHold=0, uncertain=0, sales=0, blocked=false
   const log=[], curve=[]
@@ -74,7 +81,7 @@ function simulate(bars, cfg) {
         if(first && debit>first.debit+realized+1e-8){
           blocked=true
         }else{
-          lot={...fill,start:i,date:b.d,target:fill.price*(1+gain/100)}
+          lot={...fill,start:i,date:b.d,target:exitLevel(fill.price,cfg)}
           if(!first) first={...lot,debit}
           waiting=0
           log.push({d:b.d,kind:'Koop',price:fill.price,time:fill.time})
@@ -109,4 +116,4 @@ function simulate(bars, cfg) {
     blocked,uncertain,drawdown,...curve.at(-1)}
 }
 
-if(typeof module!=='undefined') module.exports={costs,net,nyStats,simulate}
+if(typeof module!=='undefined') module.exports={costs,net,nyStats,simulate,exitLevel}

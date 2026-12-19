@@ -56,3 +56,13 @@ test('Venster wordt op Amerikaanse tijd gemeten',()=>{
   assert.equal(r.peak,1)
   assert.equal(r.end,0)
 })
+test('Kostendekkende verkoopgrens bij kleine posities',()=>{
+  const r=simulate([one,two],{...cfg,qty:1})
+  assert.equal(r.sales,0)
+  assert.ok(r.lot.target>110)
+})
+test('Eerste vijf minuten na New York en laatste vijf geven verschillende uitkomsten',()=>{
+  const d=day('a',bar(100),bar(101),bar(97))
+  assert.equal(simulate([d],cfg).sales,1)
+  assert.equal(simulate([d],{...cfg,mode:'late'}).sales,0)
+})
