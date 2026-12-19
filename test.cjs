@@ -66,3 +66,31 @@ test('Eerste vijf minuten na New York en laatste vijf geven verschillende uitkom
   assert.equal(simulate([d],cfg).sales,1)
   assert.equal(simulate([d],{...cfg,mode:'late'}).sales,0)
 })
+
+test('De gepubliceerde site bevat de koersen voor alle drie de perioden',()=>{
+  const fs=require('node:fs')
+  const path=require('node:path')
+  const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
+  assert.match(html,/src="quotes\.js[?"]/)
+  require('./quotes.js')
+  const days=globalThis.adyenBars
+  assert.ok(days.length>=700)
+  const intraday=days.filter(b=>b.bars)
+  assert.ok(intraday.length>=30)
+  assert.ok(days.slice(-3).some(b=>b.bars))
+  for(const [i,b] of days.entries()){
+    if(i>0) assert.ok(b.d>days[i-1].d)
+    assert.ok(b.l>0 && b.l<=Math.min(b.o,b.c) && b.h>=Math.max(b.o,b.c))
+    if(b.bars){
+      assert.equal(b.bars.length,102)
+      assert.equal(b.bars[0].time,'09:00')
+      assert.equal(b.bars.at(-1).time,'17:25')
+      if(b.ny!=null) assert.match(b.bars[b.ny].time,/^1[45]:30$/)
+    }
+  }
+  for(const mode of ['ny','late','auction','whole']){
+    const result=simulate(mode==='whole'?days:intraday,{...cfg,mode})
+    assert.ok(Number.isFinite(result.pnl))
+    assert.ok(result.first)
+  }
+})

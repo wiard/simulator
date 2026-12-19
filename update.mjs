@@ -1,4 +1,4 @@
-// Download only public ADYEN.AS daily bars. Do not send portfolio settings.
+// Download ADYEN.AS daily and intraday bars. Do not send portfolio settings.
 import {execFileSync} from 'node:child_process'
 import {readFileSync, writeFileSync, renameSync, existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
@@ -54,12 +54,19 @@ for(const b of rows){
     delete b.ny
   }else if(b.ny!=null)count++
 }
-if(count<30) throw new Error('Onvoldoende volledige intradaysessies')
+if(count<30 || !rows.slice(-3).some(b=>b.bars))
+  throw new Error('Onvoldoende recente, volledige intradaysessies')
 console.log(count,'volledige dagen met opening New York')
 const output=fileURLToPath(new URL('./quotes.js',import.meta.url))
 const prefix='globalThis.adyenBars='
 if(existsSync(output) && JSON.parse(readFileSync(output,'utf8').slice(prefix.length)).at(-1).d>rows.at(-1).d)
   throw new Error('Nieuwste datum zou achteruitgaan')
-writeFileSync(output+'.new', prefix+JSON.stringify(rows)+'\n')
+// Publish only the three years used by the simulator. Keep one session per line.
+const end=rows.at(-1).d
+const start=(Number(end.slice(0,4))-3)+end.slice(4)
+const sample=rows.filter(b=>b.d>start)
+if(sample.length<700) throw new Error('Onvolledige driejaarsreeks')
+const content=prefix+'[\n'+sample.map(b=>JSON.stringify(b)).join(',\n')+'\n]\n'
+writeFileSync(output+'.new',content)
 renameSync(output+'.new',output)
-console.log(rows.length, 'beursdagen',rows[0].d,'t/m',rows.at(-1).d,'· slot',rows.at(-1).c)
+console.log(sample.length, 'beursdagen',sample[0].d,'t/m',rows.at(-1).d,'· slot',rows.at(-1).c)
