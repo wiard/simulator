@@ -1,0 +1,58 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const {net,simulate,nyStats}=require('./model')
+const cfg={qty:100,gain:1,dip:1,initial:Infinity,fee:5,bps:5,mode:'ny'}
+const bar=(o,h=o,l=o,c=o)=>({o,h,l,c})
+const day=(d,...bars)=>({d,ny:1,bars,c:bars.at(-1).c})
+const one=day('a',bar(100,109,99),bar(98,100,95,96))
+const two=day('b',bar(96),bar(101,102,90))
+const three=day('c',bar(100),bar(100))
+test('Uitstap alleen na NY, open verlies telt mee',()=>{
+  let r=simulate([one],cfg)
+  assert.equal(r.sales,0)
+  assert.equal(r.pnl,net(100,96,100,cfg))
+  assert.equal(r.drawdown,-r.pnl)
+})
+test('Eerst volgende dag terugkopen, 1% van de verkoop af',()=>{
+  const r=simulate([one,two,three],cfg)
+  assert.equal(r.sales,1)
+  assert.equal(r.limit,99.99)
+  assert.equal(r.log.length,2)
+  assert.equal(r.waiting,1)
+  assert.equal(r.longestHold,2)
+  assert.equal(r.realized,79.95)
+})
+test('Betere opening, geen bijkoop',()=>{
+  const r=simulate([one,two,one,one],cfg)
+  assert.equal(r.lot.price,99.99)
+  assert.equal(r.log.length,3)
+  assert.equal(simulate([one,two,day('c',bar(95),bar(95))],cfg).lot.price,95)
+})
+test('Dagpiek vóór limietkoop of in hetzelfde onzekere interval telt niet',()=>{
+  const r=simulate([day('a',bar(110),bar(110,115,98,99))],{...cfg,initial:100})
+  assert.equal(r.sales,0)
+  assert.equal(r.uncertain,1)
+})
+test('NYSE-feestdag, slotveiling en laatste vijf minuten',()=>{
+  const a={...two,ny:undefined,c:98}
+  assert.equal(simulate([one,a],cfg).sales,0)
+  assert.equal(simulate([one,a],{...cfg,mode:'auction'}).sales,0)
+  assert.equal(simulate([one,a],{...cfg,mode:'late'}).sales,1)
+})
+test('Geen aankoop boven limiet en geen hoogtepunt vóór de koop gebruiken',()=>{
+  assert.equal(simulate([three],{...cfg,initial:98}).first,null)
+  const d=day('a',bar(105),bar(104,110),bar(100,100,99))
+  assert.equal(simulate([d],{...cfg,initial:100}).sales,0)
+})
+test('Rekenvoorbeeld en onderlinge vergelijking',()=>{
+  assert.ok(Math.abs(net(817.1,825.271,100,cfg)-724.98145)<0.0001)
+  const r=simulate([{...bar(100,110,99,105),d:'a'}],{...cfg,mode:'whole'})
+  assert.equal(r.sales,1)
+  assert.equal(r.hold,net(100,105,100,cfg))
+})
+test('Venster wordt op Amerikaanse tijd gemeten',()=>{
+  const r=nyStats([one,two,{...three,ny:undefined}],1)
+  assert.equal(r.n,2)
+  assert.equal(r.peak,1)
+  assert.equal(r.end,0)
+})
