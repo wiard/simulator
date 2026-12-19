@@ -10,7 +10,7 @@
 <main>
 <nav aria-label="Simulators" style="margin:18px 0 0">
 <a href="./index.html" aria-current="page"><strong>Aandelen</strong></a>
-<a href="./turbos/index.html">Turbo’s</a>
+<a href="./turbos/index.html" data-turbos>Turbo’s</a>
 </nav>
 <header>
 <strong><span class="mark">A</span> Aandelensimulator</strong>
@@ -27,7 +27,12 @@
 <p>Simulatie van één handelspositie. Geen echte orders.</p></div>
 <div class="quote"><small>Slotkoers · geen live koers</small><strong id="last"></strong></div>
 </section>
-<nav aria-label="Onderdelen"><a href="#inputs">Rekenvoorbeeld</a><a href="#dag">Beursdag naspelen</a><a href="#backtest">Strategieën vergelijken</a></nav>
+<nav aria-label="Onderdelen">
+<a href="#inputs">Rekenvoorbeeld</a>
+<a href="#dag">Beursdag naspelen</a>
+<a href="#backtest">Strategieën vergelijken</a>
+<a href="./turbos/index.html" data-turbos style="background:var(--ink);border-color:var(--ink);color:white">Turbo’s <span aria-hidden="true">→</span></a>
+</nav>
 <form id="inputs">
 <div class="grid">
 <label>Aandelen<input id="qty" type="number" min="1" max="10000" value="100" required></label>
@@ -112,4 +117,14 @@
 </div></div>
 </main>
 <script src="markets.js?v=3"></script><script src="model.js?v=3"></script><script src="app.js?v=3"></script>
+<script>
+function updateTurboLinks(){
+  const symbol=document.getElementById('stock').value
+  for(const link of document.querySelectorAll('[data-turbos]')){
+    link.search=symbol?'?aandeel='+encodeURIComponent(symbol):''
+  }
+}
+document.getElementById('stock').addEventListener('change',updateTurboLinks)
+updateTurboLinks()
+</script>
 </body></html>
