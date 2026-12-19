@@ -1,6 +1,6 @@
 'use strict'
 // Price levels are mathematical thresholds, not rounded broker orders.
-// Costs are charged per side in euros and basis points of notional.
+// Costs are charged per side in the instrument currency and basis points of notional.
 function costs(price, qty, cfg) {
   return qty ? cfg.fee + qty * price * cfg.bps / 10000 : 0
 }
@@ -22,7 +22,7 @@ function enter(bar, limit) {
 }
 
 function nyStats(data, gain) {
-  const values=data.filter(b=>b.ny!=null).map(b=>{
+  const values=data.filter(b=>b.ny!=null && !b.bars.slice(b.ny).some(x=>x.missing)).map(b=>{
     const window=b.bars.slice(b.ny)
     const start=window[0].o
     return {d:b.d, start, peak:Math.max(...window.map(x=>x.h))/start-1,
@@ -31,7 +31,7 @@ function nyStats(data, gain) {
   const hits=k=>values.filter(x=>x[k]>=gain/100-1e-9).length
   return {n:values.length, peak:hits('peak'),end:hits('end'),auction:hits('auction'),
     positive:values.filter(x=>x.end>0).length,
-    mean:values.reduce((s,x)=>s+x.end,0)/values.length}
+    mean:values.length?values.reduce((s,x)=>s+x.end,0)/values.length:null}
 }
 
 // For NY rules a first or repeat buy must happen during continuous trading.
@@ -39,7 +39,7 @@ function nyStats(data, gain) {
 function purchase(b, limit, mode) {
   if(mode==='whole') return enter(b,limit)
   if(!b.bars) throw Error('Vijfminutenkoersen ontbreken op '+b.d)
-  const index=b.bars.findIndex(x=>x.l<=limit)
+  const index=b.bars.findIndex(x=>!x.missing && x.l<=limit)
   if(index<0)return null
   return {...enter(b.bars[index],limit),index,time:b.bars[index].time}
 }
@@ -54,7 +54,7 @@ function sale(b,lot,cfg,completed=b.bars?.length) {
   let uncertain=false
   for(let i=start;i<(full?1:completed);i++){
     const x=bars[i]
-    if(x.h<target-1e-8)continue
+    if(x.missing || x.h<target-1e-8)continue
     // Do not assume a peak in the buy bar came after the buy.
     if(!lot.atOpen && i===(lot.index??0) && x.c<target-1e-8){
       uncertain=true
@@ -72,8 +72,10 @@ function replay(day,cfg,buy,step){
   const n=day.bars.length
   const completed=Math.min(n,Math.max(0,Math.floor(step)))
   const closed=step>n
-  const mark=closed?day.c:completed?day.bars[completed-1].c:day.bars[0].o
-  const time=closed?'Slotveiling':completed===n?'17:30':day.bars[completed].time
+  const previous=day.bars.slice(0,completed).findLast(b=>!b.missing)
+  const mark=closed?day.c:previous?.c??day.bars[0].o
+  const stale=!closed && !!day.bars[completed-1]?.missing
+  const time=closed?'Slotveiling':completed===n?(day.closeTime||'17:30'):day.bars[completed].time
   const target=exitLevel(buy,cfg)
   const lot={price:buy,atOpen:true,index:0,target}
   const outcomes=['ny','late','auction'].map(mode=>{
@@ -86,7 +88,7 @@ function replay(day,cfg,buy,step){
       result:net(buy,exit.price??mark,cfg.qty,cfg),
       rebuy:exit.price==null?null:exit.price*(1-cfg.dip/100)}
   })
-  return {time,completed,closed,mark,target,outcomes}
+  return {time,completed,closed,mark,stale,target,outcomes}
 }
 
 // One lot, no pyramiding, no same-day re-entry. Reserve cash after a sale.

@@ -86,3 +86,23 @@ nav a:hover,#jumps button:hover{border-color:var(--accent);background:var(--pale
   #dayplan{padding:0}
   #clockline{margin-top:14px}
 }
+header{display:grid;grid-template-columns:1fr minmax(290px,410px) 1fr}
+.picker{display:flex;align-items:center;gap:12px}
+.picker select{margin:0;min-width:0;background:#fff;color:var(--ink);border-color:#94b1a8}
+#venue{text-align:right;font-size:14px}
+#title{overflow-wrap:anywhere}
+#loading{margin:28px 0}
+#zoneLabel{display:block}
+#clockline small{line-height:1.3}
+@media(max-width:850px){
+  header{grid-template-columns:1fr auto;row-gap:14px}
+  .picker{grid-column:1/-1;grid-row:2}
+  .picker select{flex:1}
+}
+@media(max-width:520px){
+  header strong{font-size:15px}
+  #venue{font-size:12px}
+  .mark{display:none}
+  .hero{margin:16px 0}
+  .picker select{font-size:15px}
+}

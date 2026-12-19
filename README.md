@@ -1,10 +1,16 @@
-# Adyen handelsproef
+# Aandelensimulator voor de AEX en Nasdaq
 
 Open [index.html](index.html) rechtstreeks in je browser. De pagina werkt lokaal, zonder account of broker. Er worden geen orders geplaatst of signalen naar andere systemen verstuurd. De vaste positie blijft buiten het model.
 
+## Kies een aandeel
+
+De keuzelijst bevat de 30 aandelen van de [AEX per 21 december 2026](https://www.euronext.com/en/about/media/euronext-press-releases/euronext-announces-december-2026-quarterly-review-results-aexr) en Apple, Microsoft, NVIDIA en de aandelenklassen A en C van Alphabet (Google). De pagina laadt uitsluitend de gekozen koersreeks. Je kunt op de website rechtstreeks een aandeel openen met `?aandeel=ASML.AS` of `?aandeel=NVDA`. De standaardkeuze is Adyen.
+
+Bij wisselen blijft het aantal aandelen staan en wordt de rekenprijs het laatste slot van het gekozen fonds. De verkoopprijs wordt leeggemaakt. De simulatie rekent in EUR voor de AEX en USD voor Nasdaq. De vaste kosten gelden in diezelfde valuta. Het model bevat geen valutaomrekening, dividend of belasting. [WDP](https://wdp.eu/en/investors/shareholder-information/share/) heeft een gezamenlijk orderboek met Brussel als referentiemarkt.
+
 ## Een beursdag naspelen
 
-Open **Beursdag naspelen** en kies een dag. De standaardinstap is de opening van die dag. Bij **Eigen rekenprijs** neemt het model aan dat je de aandelen voor de opening al had. Met de schuif ga je vanaf 09.00 uur per vijf minuten vooruit. De laatste stap is de aparte slotveiling. De knop **New York** springt naar het begin van de Amerikaanse sessie en is uitgeschakeld op Amerikaanse beursfeestdagen.
+Open **Beursdag naspelen** en kies een dag. De standaardinstap is de opening van die dag. Bij **Eigen rekenprijs** neemt het model aan dat je de aandelen voor de opening al had. Met de schuif ga je per vijf minuten vooruit vanaf de lokale opening. De reguliere Euronext-sessie loopt van 09.00 tot 17.30 uur en de Nasdaq-sessie van 09.30 tot 16.00 uur New Yorkse tijd. De laatste stap is de aparte slotveiling. Bij de AEX springt **New York** naar het begin van de Amerikaanse sessie en is uitgeschakeld op Amerikaanse beursfeestdagen.
 
 De drie varianten gebruiken dezelfde aankoop. Zolang een variant geen verkoop heeft, zie je het open resultaat na geschatte kosten. Na verkoop zie je de gesimuleerde opbrengst na kosten, het tijdvak en de terugkoopgrens voor de volgende dag. De meerdaagse historische proef verwerkt de terugkoop.
 
@@ -17,6 +23,10 @@ De drie varianten gebruiken dezelfde aankoop. Zolang een variant geen verkoop he
 
 ## Koersen
 
-GitHub Pages en de lokale versie gebruiken dezelfde [koersmomentopname](quotes.js) uit de repository. De pagina toont de peildatum. Er zijn drie jaar dagkoersen en maximaal 60 recente volledige sessies van vijf minuten. Voer na het slot vanaf 18.00 uur in deze map `node update.mjs` uit om de lokale momentopname te vervangen. Hiervoor zijn internet, curl en toegang tot de openbare koersbron nodig. Controleer de nieuwe peildatum en draai de tests voor je quotes.js commit en pusht. Pas na de volgende publicatie staan de nieuwe gegevens op de site. Na een fout blijft het vorige bestand beschikbaar. Het vijfminutenvenster schuift mee. Bewaar een kopie van quotes.js om dezelfde test te kunnen herhalen.
+De site gebruikt historische momentopnamen uit [prices](prices). Elke notering heeft maximaal drie jaar dagkoersen en maximaal 60 recente sessies met vijfminutenkoersen. CVC en Magnum hebben een kortere historie. De peildatum staat boven het aandeel. Er is geen live feed of automatische update.
 
-[Yahoo Finance ADYEN.AS](https://finance.yahoo.com/quote/ADYEN.AS/history/) levert dag- en vijfminutenkoersen. Alleen volledige dagen met 102 intervallen tellen mee voor de intradayproef. Ontbrekende of verkorte dagen worden daarin overgeslagen. De klok volgt Europe/Amsterdam en America/New_York. De lijst Amerikaanse sluitingsdagen in [update.mjs](update.mjs) bestrijkt 8 september 2026 t/m 31 december 2027. Controleer [NYSE](https://www.nyse.com/trade/hours-calendars) en [Euronext](https://www.euronext.com/en/trading/trading-hours-holidays) bij wijzigingen. Het model kent geen live koersen, automatische updates of uitvoeringsrechten.
+Met Node 22 of hoger en curl kun je na afloop van beide beurssessies de openbare Yahoo Finance-koersen vernieuwen. Gebruik `node update.mjs` voor alle noteringen of bijvoorbeeld `node update.mjs ADYEN.AS NVDA` voor een selectie. Controleer de nieuwe peildata, voer `node --test test.cjs` uit en controleer de wijzigingen voor publicatie. Pas na een push en succesvolle GitHub Pages-deployment zijn de nieuwe koersen online.
+
+[markets.js](markets.js) bevat de fondsenlijst en de beurstijden. De Amerikaanse feestdagen in [update.mjs](update.mjs) bestrijken 8 september 2026 t/m 31 december 2027. Controleer de [Nasdaq-kalender](https://www.nasdaq.com/market-activity/stock-market-holiday-schedule) en [Euronext](https://www.euronext.com/en/trading/trading-hours-holidays) bij wijzigingen. De tijdzoneberekening houdt rekening met verschillen in zomer- en wintertijd.
+
+Verkorte en onvolledige sessies zonder volledige tijdas staan alleen in de daggegevens. Een leeg koersinterval of een koers meer dan een halve cent buiten het dagbereik telt als ontbrekend. De grafiek toont een gat en het model kan daar geen order uitvoeren. De statistiek vanaf de Amerikaanse opening gebruikt alleen volledige vensters. De historische proef telt de overige bruikbare intervallen wel mee.

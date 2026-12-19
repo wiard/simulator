@@ -67,14 +67,23 @@ test('Eerste vijf minuten na New York en laatste vijf geven verschillende uitkom
   assert.equal(simulate([d],{...cfg,mode:'late'}).sales,0)
 })
 
-test('De gepubliceerde site bevat de koersen voor alle drie de perioden',()=>{
-  const fs=require('node:fs')
-  const path=require('node:path')
-  const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
-  assert.match(html,/src="quotes\.js[?"]/)
-  require('./quotes.js')
-  const days=globalThis.adyenBars
-  assert.ok(days.length>=700)
+const {instruments,unpack}=require('./markets')
+const fs=require('node:fs')
+const path=require('node:path')
+function readDays(m){
+  const prefix='stockData['+JSON.stringify(m.symbol)+']='
+  const data=fs.readFileSync(path.join(__dirname,'prices',m.symbol+'.js'),'utf8')
+  assert.ok(data.startsWith(prefix))
+  return unpack(m,JSON.parse(data.slice(prefix.length)))
+}
+test('Alle AEX- en Nasdaq-noteringen zijn uniek',()=>{
+  assert.equal(new Set(instruments.map(m=>m.symbol)).size,35)
+  assert.equal(instruments.filter(m=>m.currency==='EUR').length,30)
+  assert.deepEqual(instruments.filter(m=>m.us).map(m=>m.symbol),['AAPL','GOOGL','GOOG','MSFT','NVDA'])
+})
+for(const m of instruments)test(m.symbol+' · handelsuren en koersen',()=>{
+  const days=readDays(m)
+  assert.ok(days.length>=(['MICC.AS','CVC.AS'].includes(m.symbol)?200:700))
   const intraday=days.filter(b=>b.bars)
   assert.ok(intraday.length>=30)
   assert.ok(days.slice(-3).some(b=>b.bars))
@@ -82,12 +91,17 @@ test('De gepubliceerde site bevat de koersen voor alle drie de perioden',()=>{
     if(i>0) assert.ok(b.d>days[i-1].d)
     assert.ok(b.l>0 && b.l<=Math.min(b.o,b.c) && b.h>=Math.max(b.o,b.c))
     if(b.bars){
-      assert.equal(b.bars.length,102)
-      assert.equal(b.bars[0].time,'09:00')
-      assert.equal(b.bars.at(-1).time,'17:25')
-      if(b.ny!=null) assert.match(b.bars[b.ny].time,/^1[45]:30$/)
+      assert.equal(b.bars.length,m.us?78:102)
+      assert.equal(b.bars[0].time,m.us?'09:30':'09:00')
+      assert.equal(b.bars.at(-1).time,m.us?'15:55':'17:25')
+      if(m.us)assert.equal(b.ny,0)
+      else if(b.ny!=null)assert.match(b.bars[b.ny].time,/^1[45]:30$/)
+      for(const x of b.bars.filter(x=>!x.missing)){
+        assert.ok(x.l>=b.l-.005001 && x.h<=b.h+.005001)
+      }
     }
   }
+  assert.ok(nyStats(intraday,1).n>0)
   for(const mode of ['ny','late','auction','whole']){
     const result=simulate(mode==='whole'?days:intraday,{...cfg,mode})
     assert.ok(Number.isFinite(result.pnl))
@@ -114,10 +128,9 @@ test('Verlies blijft open en een NYSE-feestdag heeft geen NY-verkoop',()=>{
   assert.ok(r.outcomes.every(x=>x.result<0&&x.rebuy===null))
 })
 test('Alle daguitkomsten komen overeen met de volledige rekenmotor',()=>{
-  require('./quotes.js')
-  for(const d of adyenBars.filter(d=>d.bars)){
+  for(const m of instruments) for(const d of readDays(m).filter(d=>d.bars)){
     for(const gain of [1,1.5,2]){
-      const r=replay(d,{...cfg,gain},d.bars[0].o,103)
+      const r=replay(d,{...cfg,gain},d.bars[0].o,d.bars.length+1)
       for(const o of r.outcomes){
         const full=simulate([d],{...cfg,gain,mode:o.mode})
         assert.equal(o.result,full.pnl)
@@ -125,4 +138,18 @@ test('Alle daguitkomsten komen overeen met de volledige rekenmotor',()=>{
       }
     }
   }
+})
+test('Geen handel in een gat, indicatieve waardering op de laatst bekende koers',()=>{
+  const b=day('a',bar(100),{time:'15:55',missing:true})
+  b.closeTime='16:00'
+  b.c=103
+  b.ny=0
+  const r=replay(b,cfg,100,2)
+  assert.equal(r.time,'16:00')
+  assert.equal(r.stale,true)
+  assert.equal(r.mark,100)
+  assert.equal(nyStats([b],1).n,0)
+  assert.equal(simulate([b],cfg).sales,0)
+  assert.equal(simulate([b],{...cfg,mode:'late'}).sales,0)
+  assert.equal(simulate([b],{...cfg,mode:'auction'}).sales,1)
 })
