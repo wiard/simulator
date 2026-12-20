@@ -1,0 +1,81 @@
+name: Adyen en GitHub Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '5,20,35,50 9-17 * * 1-5'
+      timezone: Europe/Amsterdam
+    - cron: '5 18 * * 1-5'
+      timezone: Europe/Amsterdam
+
+concurrency:
+  group: denkmachine-pages
+  cancel-in-progress: false
+
+permissions: {}
+jobs:
+  site:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false && vars.ADYEN_GRATIS == 'ja'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node --test test.cjs turbos/turbo.test.cjs proef.test.mjs
+      - name: Herstel laatst bewaarde reeks buiten main
+        run: |
+          git ls-remote --heads origin refs/heads/koersdata > "$RUNNER_TEMP/ref"
+          if test -s "$RUNNER_TEMP/ref"; then
+            git fetch --depth=1 origin refs/heads/koersdata
+            git show FETCH_HEAD:adyen.json > data/adyen.json
+            git rev-parse FETCH_HEAD > "$RUNNER_TEMP/parent"
+          fi
+          cp data/adyen.json "$RUNNER_TEMP/before"
+      - name: Vertraagde XAMS-transacties
+        if: github.event_name != 'push'
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            node quotes.mjs --manual
+          else
+            node quotes.mjs
+          fi
+      - name: Bewaar uitsluitend gewijzigde gegevens op koersdata
+        id: save
+        run: |
+          if ! cmp -s data/adyen.json "$RUNNER_TEMP/before"; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            blob=$(git hash-object -w data/adyen.json)
+            tree=$(printf '100644 blob %s\tadyen.json\n' "$blob" | git mktree)
+            args=()
+            if test -s "$RUNNER_TEMP/parent"; then args=(-p "$(cat "$RUNNER_TEMP/parent")"); fi
+            commit=$(git commit-tree "$tree" "${args[@]}" -m 'Vernieuw vertraagde Adyen-koersen')
+            git push origin "$commit:refs/heads/koersdata"
+            echo 'changed=yes' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verzamel publieke bestanden
+        if: github.event_name != 'schedule' || steps.save.outputs.changed == 'yes'
+        run: |
+          mkdir -p _site/turbos _site/data
+          cp index.html style.css app.js model.js markets.js signals.js proef.js _site/
+          cp -R prices _site/
+          cp turbos/index.html turbos/turbo.js turbos/lijst.js _site/turbos/
+          cp data/adyen.json _site/data/
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'schedule' || steps.save.outputs.changed == 'yes'
+        with:
+          path: _site
+          retention-days: 1
+      - uses: actions/deploy-pages@v4
+        id: deploy
+        if: github.event_name != 'schedule' || steps.save.outputs.changed == 'yes'

@@ -84,3 +84,29 @@ test('CSV selecteert alleen XAMS, EUR, Adyen, orderboek, verstreken publicatieve
   assert.equal(update(state,t,now+1,notice),state)
   assert.throws(()=>update(state,{...t,at:'2000'},now,notice))
 })
+
+test('Kosten precies op 1% en de eerste hogere waarde',()=>{
+  const cost=Turbo.holdingCost(p,1,30)
+  const ask=cost*100
+  assert.equal(light({ask,bid:ask}),'green')
+  assert.equal(light({ask:ask-.001,bid:ask-.001}),'orange')
+  assert.equal(light({bid:9.94999}),'orange')
+})
+test('De vorige beursdag moet aanwezig zijn en een gat sluit actuele toetsing uit',()=>{
+  const days=[]
+  let d=day
+  while(days.length<202){
+    days.unshift({d,o:1,h:2,l:1,c:2})
+    d=A.previous(d)
+  }
+  const monday=Date.parse('2026-12-21T11:00Z')
+  assert.equal(A.complete(days,monday),true)
+  assert.equal(A.complete(days.slice(0,-1),monday),false)
+  assert.equal(A.complete(days.filter((_,i)=>i!==150),monday),false)
+  assert.equal(A.complete(days.slice(0,40),monday),false)
+})
+test('De kalender sluit de halve dag af en weigert een onbekend kalenderjaar',()=>{
+  assert.equal(schedule(Date.parse('2026-12-24T13:35Z')),'CURRENT_TRADING_DAY')
+  assert.equal(schedule(Date.parse('2026-12-24T15:00Z')),null)
+  assert.throws(()=>schedule(Date.parse('2028-01-03T10:00Z')))
+})

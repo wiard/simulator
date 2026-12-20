@@ -1,6 +1,6 @@
 # Aandelensimulator voor de AEX en Nasdaq
 
-Open [index.html](index.html) rechtstreeks in je browser. De pagina werkt lokaal, zonder account of broker. Er worden geen orders geplaatst of signalen naar andere systemen verstuurd. De vaste positie blijft buiten het model.
+Open [index.html](index.html) rechtstreeks in je browser voor de historische versie. Gebruik voor de proef met vertraagde koersen de lokale webserver hieronder. De pagina werkt lokaal, zonder account of broker. Er worden geen orders geplaatst of signalen naar andere systemen verstuurd. De vaste positie blijft buiten het model.
 
 ## Kies een aandeel
 
@@ -23,10 +23,48 @@ De drie varianten gebruiken dezelfde aankoop. Zolang een variant geen verkoop he
 
 ## Koersen
 
-De site gebruikt historische momentopnamen uit [prices](prices). Elke notering heeft maximaal drie jaar dagkoersen en maximaal 60 recente sessies met vijfminutenkoersen. CVC en Magnum hebben een kortere historie. De peildatum staat boven het aandeel. Er is geen live feed of automatische update.
+De site gebruikt historische momentopnamen uit [prices](prices). Elke notering heeft maximaal drie jaar dagkoersen en maximaal 60 recente sessies met vijfminutenkoersen. CVC en Magnum hebben een kortere historie. De peildatum staat boven het aandeel. Er is geen live feed. Alleen voor Adyen is een optionele automatische update beschikbaar.
 
 Met Node 22 of hoger en curl kun je na afloop van beide beurssessies de openbare Yahoo Finance-koersen vernieuwen. Gebruik `node update.mjs` voor alle noteringen of bijvoorbeeld `node update.mjs ADYEN.AS NVDA` voor een selectie. Controleer de nieuwe peildata, voer `node --test test.cjs` uit en controleer de wijzigingen voor publicatie. Pas na een push en succesvolle GitHub Pages-deployment zijn de nieuwe koersen online.
 
 [markets.js](markets.js) bevat de fondsenlijst en de beurstijden. De Amerikaanse feestdagen in [update.mjs](update.mjs) bestrijken 8 september 2026 t/m 31 december 2027. Controleer de [Nasdaq-kalender](https://www.nasdaq.com/market-activity/stock-market-holiday-schedule) en [Euronext](https://www.euronext.com/en/trading/trading-hours-holidays) bij wijzigingen. De tijdzoneberekening houdt rekening met verschillen in zomer- en wintertijd.
 
 Verkorte en onvolledige sessies zonder volledige tijdas staan alleen in de daggegevens. Een leeg koersinterval of een koers meer dan een halve cent buiten het dagbereik telt als ontbrekend. De grafiek toont een gat en het model kan daar geen order uitvoeren. De statistiek vanaf de Amerikaanse opening gebruikt alleen volledige vensters. De historische proef telt de overige bruikbare intervallen wel mee.
+
+## Gratis proef met Adyen
+
+Open in Terminal de map van de simulator. Start de tests met Node 22 of hoger en bekijk beide pagina’s op [localhost](http://127.0.0.1:8765/) en [Turbo’s](http://127.0.0.1:8765/turbos/). Stop de lokale server met Ctrl+C.
+
+```sh
+cd /Users/wiardvasen/adyen-lab
+node --test test.cjs turbos/turbo.test.cjs proef.test.mjs
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+- Open bij Adyen **Hoe is dit berekend?** voor de SMA’s, ATR en de twee instapregels. De eerste regel gebruikt het maximum van de twintig voorgaande daghoogtes, na een smalle band op de vorige beursdag. De tweede vergelijkt het slot en de SMA 50 van gisteren en vandaag. De ATR gebruikt het eerste gemiddelde van 14 true ranges en daarna de methode van Wilder.
+- Wijzig je aankoopprijs of vul de werkelijke verkoopprijs in. De getoonde prijsgrens verandert mee. Het tijdstip van je eigen verkoop wordt niet vastgelegd. De prijsvergelijking bevestigt geen uitvoering of recht om die dag terug te kopen.
+- Open **Strategieën vergelijken** op de aandelenpagina en klap de Adyen-proef open. De vier rijen testen uitsluitend het eerste instapmoment na een signaal. Elke rij begint bij de eerstvolgende opening. Daarna gelden de normale verkoopdoelen, kosten en terugkoopgrenzen. Verschillende eerste instapdagen geven verschillende looptijden. De vaste grens voor de dagelijkse toets blijft 1,5 × ATR.
+- Op **Turbo’s** vul je eerst de echte productkenmerken in, inclusief de rente onder **Rente en orderkosten**. Vul bij **Turbo’s toetsen** het ISIN, de gelijktijdige koersen en de tijd van vandaag in Amsterdam in. Een tweede toets met hetzelfde ISIN vervangt de eerdere invoer. Tik op het bolletje voor uitleg of op de productcode om de simulator te vullen. De lijst bestaat alleen in het geheugen van de geopende pagina. De voorbeeldprijzen zijn theoretisch.
+- De grenswaarden staan bovenin [turbo.js](turbos/turbo.js). De spread wordt gedeeld door de laatprijs en de financiering door de middenprijs. Rood geldt onder 1,5 ATR of boven 1,5% spread. Groen vereist een passende trend, minstens 3 ATR afstand, maximaal 0,5% spread en maximaal 1% kosten over 30 dagen. Oranje omvat de overige gevallen. Buiten handelsuren, bij oude of ontbrekende invoer of bij ontbrekende recente daggegevens blijft de toets grijs. De lijst sorteert binnen een kleur op aflopende stopafstand. Handmatige gegevens kunnen niet bij de uitgever worden geverifieerd.
+
+### Gratis gegevens en grenzen
+
+[quotes.mjs](quotes.mjs) leest de [vertraagde transacties van Euronext](https://marketdata.euronext.com/data-reporting-service/trades-file) met curl en unzip. Gebruik uitsluitend voor de kosteloze, niet-commerciële proef onder de daar vermelde voorwaarden. Bron en kennisgeving blijven bij de gegevens zichtbaar. Gebruik geen betaalmuur of commerciële distributie zonder eerst de rechten te regelen. Er wordt geen broker of uitgever van turbo’s uitgelezen.
+
+`node quotes.mjs --manual` vernieuwt alleen [data/adyen.json](data/adyen.json) in de lokale map. Bij een fout blijft het oude bestand staan. De laatste vertraagde koers en volledige daggegevens staan samen in één bestand om verschillende versies te vermijden. Alleen transacties van NL0012969182 in het centrale orderboek van XAMS in euro tellen mee. De koers is minstens 15 minuten vertraagd. Het ophaalschema, GitHub Pages en browsercache kunnen extra vertraging geven. Bij meer dan 30 minuten vervalt de actuele prijstoets. De pagina controleert het bestand elke twee minuten zolang het tabblad zichtbaar is. Herlaad bij een nieuw dagslot.
+
+De dagreeks vult de historische momentopname aan met afgeronde handelsdagen. De eerste en laatste transactie zijn benaderingen van opening en slot. Het bestand van de lopende dag overschrijft nooit de historische vijfminutenreeks. Controleer bij langdurige onderbrekingen of alle handelsdagen aanwezig zijn. De updater kan de vorige beursdag inhalen. Bij een langer gat is aanvulling uit een toegestane historische bron nodig. Controleer de [XAMS-kalender](https://www.euronext.com/en/trading/trading-hours-holidays) in signals.js vóór 2028.
+
+### Zelf publiceren op GitHub Pages
+
+De bestaande website blijft op denkmachine.com. De [workflow](.github/workflows/koersen.yml) is standaard inactief. Gebruik hem alleen op de openbare repository met standaard GitHub-runners. Geen betaalde API of VPS nodig.
+
+1. Publiceer de lokale commits zelf met `git push origin main`. De bestaande branchpublicatie kan de nieuwe pagina’s met de meegeleverde momentopname al tonen.
+2. Kies bij [Settings → Pages](https://github.com/wiard/simulator/settings/pages) onder **Source** voor **GitHub Actions**. Laat het domein en HTTPS ongewijzigd.
+3. Maak bij [Settings → Secrets and variables → Actions → Variables](https://github.com/wiard/simulator/settings/variables/actions) de repositoryvariabele `ADYEN_GRATIS` met waarde `ja` aan.
+4. Open [Actions → Adyen en GitHub Pages](https://github.com/wiard/simulator/actions/workflows/koersen.yml) en kies **Run workflow** op main. Controleer de groene publicatiestap, de bron en het tijdstip op beide pagina’s. De eerste uitvoering op GitHub moet bevestigen dat Euronext de runner bereikt en dat de workflow mag schrijven.
+5. Alleen de geactiveerde workflow schrijft gewijzigde JSON naar een aparte branch `koersdata`. De publicatie combineert die gegevens met main. De workflow wijzigt main niet. Gebruik voor deze naam geen andere branch. Een mislukte download stopt de publicatie en laat de bestaande site staan.
+
+De workflow vraagt tijdens de sessie vanaf 09.20 uur elke 15 minuten gegevens op en controleert het slot om 18.05 uur Amsterdamse tijd, op verkorte dagen rond 14.35 uur. Planning kan uitlopen of worden overgeslagen. In openbare repositories kan GitHub geplande taken na 60 dagen zonder activiteit uitschakelen.
+
+**Uitzetten** kan via Actions → Adyen en GitHub Pages → … → Disable workflow. Verwijder ook de variabele om activering te blokkeren. De laatst gepubliceerde site blijft beschikbaar. Voor gewone publicatie vanaf main kies je bij Pages weer Deploy from a branch → main → / (root). Die versie gebruikt de meegeleverde momentopname.
