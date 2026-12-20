@@ -1,0 +1,88 @@
+'use strict'
+const assert=require('node:assert/strict')
+// Alleen op de lokale testserver, met een leeg browserprofiel.
+module.exports=async function checkOverview(p,base,width,out){
+  const err=[]
+  await p.goto(base+'/')
+  await p.waitForSelector('#pot svg')
+  await p.evaluate(()=>document.fonts.ready)
+  await p.screenshot({path:out+'/overzicht-'+width+'.png',fullPage:true})
+  const check=async()=>{
+    const overflow=await p.evaluate(()=>[...document.querySelectorAll('body,.row,.panel,.contribution,fieldset,dialog[open],.stock,.origin,.growth,.balance,.machine,.summary-grid,.toolbar,.line,.wrap,.machines,.flow')].filter(n=>n.clientWidth&&n.scrollWidth>n.clientWidth+2).map(n=>n.className||n.tagName))
+    if(overflow.length)err.push([p.url(),overflow])
+  }
+  await check()
+  if([1440,390,360].includes(width)){
+    const text=async sel=>(await p.locator(sel).innerText()).replace(/\s/g,'')
+    const go=async hash=>{
+      await p.evaluate(hash=>new Promise(resolve=>{
+        if(location.hash==='#'+hash)return resolve()
+        window.addEventListener('hashchange',()=>resolve(),{once:true})
+        location.hash=hash
+      }),hash)
+      await check()
+    }
+    assert.equal(await text('.summary .balance'),'€12.840')
+    assert.equal(await text('.meter b'),'72%')
+    for(const period of ['day','week','month','quarter','half','year','all']){
+      await p.selectOption('#range',period)
+      await check()
+    }
+    await p.click('.machine.m2')
+    await p.click('a[href="#handel"]')
+    await p.click('[data-paper=sample]')
+    await check()
+    assert.match(await text('#screen'),/16-12-2026/)
+    await p.click('[data-paper=pause]')
+    assert.equal(await p.locator('#quoteForm').count(),0)
+    await p.click('[data-paper=start]')
+    await p.fill('#quoteForm [name=price]','94000')
+    await p.click('#quoteForm button')
+    assert.match(await text('#screen'),/17-12-2026/)
+    await p.click('[data-paper=stop]')
+    assert.equal(await p.locator('#quoteForm').count(),0)
+    await go('overzicht')
+    assert.equal(await text('.summary .balance'),'€12.840')
+    assert.match(await text('.machine.m2'),/Noodstop/)
+    const picks=await p.locator('.candidate').count()
+    const first=picks?Number((await p.locator('.candidate').first().getAttribute('href')).split('/')[1]):0
+    await go('cycli')
+    await p.locator('[data-index="'+first+'"] select').first().selectOption('down')
+    await p.click('[data-index="'+first+'"] button')
+    await go('overzicht')
+    assert.equal(await p.locator('.candidate').count(),Math.max(0,picks-1))
+    await go('analyse/'+first)
+    await p.click('[data-record=held]')
+    await go('historie')
+    await p.waitForSelector('#review h3')
+    for(const route of ['techniek','fundament','tests','algoritme','risico','strategie','prestaties','aandelen','turbos','crypto','resultaat','overzicht'])await go(route)
+    await p.click('#mode')
+    await p.click('#own')
+    assert.equal(await text('.meter b'),'—')
+    assert.equal(await text('.summary .balance'),'€0')
+    await p.click('#editButton')
+    await check()
+    for(const [name,value] of Object.entries({goal:1000,'0start':1000,'0withdraw':100,'0deposit':150,'0open':-120,'0cost':5}))
+      await p.fill('[name="'+name+'"]',String(value))
+    await p.click('#values .primary')
+    await check()
+    assert.equal(await text('.summary .balance'),'€925')
+    assert.equal(await text('.summary .net strong'),'−€125')
+    await p.screenshot({path:out+'/verlies-'+width+'.png',fullPage:true})
+    await p.click('.summary')
+    await p.fill('[name=instrument]','AEX proef')
+    await p.fill('[name=gross]','-120')
+    await p.fill('[name=cost]','5')
+    await p.click('#tradeForm button')
+    await check()
+    await p.reload()
+    await go('overzicht')
+    assert.equal(await text('.summary .balance'),'€925')
+    assert.equal(await text('.meter b'),'0%')
+    await p.click('#mode')
+    await p.click('#demo')
+    assert.equal(await text('.summary .balance'),'€12.840')
+    assert.equal(await text('.meter b'),'72%')
+  }
+  assert.deepEqual(err,[])
+}

@@ -9,7 +9,7 @@ const phase=process.argv[2]||'na'
 const out=path.resolve(process.argv[3]||'controle')
 const root=path.resolve(__dirname,'..')
 fs.mkdirSync(out,{recursive:true})
-const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.woff2':'font/woff2'}
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp'}
 const server=http.createServer((req,res)=>{
   let file=new URL(req.url,'http://localhost').pathname
   if(file.endsWith('/'))file+='index.html'
@@ -32,6 +32,9 @@ async function run(){
       p.setDefaultTimeout(7500)
       p.on('pageerror',err=>errors.push(err.message))
       p.on('response',resp=>{if(resp.status()>=400)errors.push(resp.url())})
+      if(phase==='check'){
+        await require('./check-overzicht.cjs')(p,local,width,out)
+      }
       for(const turbo of [false,true]){
         const name=turbo?'turbos':'aandelen'
         await p.goto(base+(turbo?'/turbos/':'/aandelen/'))
