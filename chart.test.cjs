@@ -58,3 +58,36 @@ test('Tijdsas kiest weken, maanden en jaren en beperkt labels op mobiel',()=>{
   assert.equal(labels('5y',1100)[0],'2020')
   assert.ok(labels('12m',240).length<labels('12m',1100).length)
 })
+
+test('Prijsas heeft oplopende stappen en op logschaal vaste verhoudingen',()=>{
+  const {priceTicks}=require('./assets/chart.js')
+  assert.deepEqual(priceTicks(780,967,false),[800,850,900,950])
+  const levels=priceTicks(Math.log(10),Math.log(160),true)
+  levels.forEach((v,i)=>assert.ok(Math.abs(v-10*2**i)<1e-8))
+})
+
+test('Import controleert bronmetadata, volgorde en dagbereik zonder bestanden te schrijven',()=>{
+  const {parseDaily}=require('./scripts/backfill-ohlc')
+  const m={symbol:'TEST.AS',currency:'EUR'}
+  const meta={...m,exchangeName:'AMS',dataGranularity:'1d'}
+  const q={open:[11,10],high:[13,11],low:[9,9],close:[12,10.1234]}
+  const result={meta,timestamp:[1704196800,1704283200],indicators:{quote:[q]}}
+  const read=()=>parseDaily(m,{chart:{result:[result]}})
+  assert.equal(read()[1].c,10.123)
+  meta.currency='USD'
+  assert.throws(read,/valuta/)
+  meta.currency='EUR'
+  q.high[0]=10
+  assert.throws(read,/OHLC/)
+  q.high[0]=13
+  result.timestamp.reverse()
+  assert.throws(read,/OHLC/)
+})
+test('Import vult alleen oudere sessies aan en bewaakt de aansluiting op de simulator',()=>{
+  const {extend}=require('./scripts/backfill-ohlc')
+  const recent=rows.slice(5,9),source=rows.slice(0,12)
+  assert.deepEqual(extend([],source,recent),rows.slice(0,9))
+  assert.deepEqual(extend(rows.slice(0,9),source,recent),rows.slice(0,9))
+  assert.throws(()=>extend([],source.slice(0,4),recent),/gedeelde/)
+  assert.throws(()=>extend([],[{...source[5],c:800}],recent),/Afwijkende/)
+})
