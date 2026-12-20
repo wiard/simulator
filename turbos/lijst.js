@@ -5,6 +5,16 @@ const Lijst=(()=>{
   const container=document.getElementById('items')
   const order=['green','orange','red','gray']
   let signal,problem
+  // Eén toets in hetzelfde tabblad, zonder portefeuille, aantallen of orderbedragen.
+  function remember(best){
+    const key='denkmachine.turbotoets'
+    try{
+      if(!best||best.color==='gray')return sessionStorage.removeItem(key)
+      const {p,color,distance}=best
+      sessionStorage.setItem(key,JSON.stringify({color,id:p.id,side:p.side,at:p.at,
+        leverage:p.spot/Math.abs(p.spot-p.fn),stop:100*distance/p.spot}))
+    }catch{}
+  }
   function load(p){
     $('side').value=p.side
     $('linked').checked=p.linked
@@ -31,6 +41,7 @@ const Lijst=(()=>{
     const list=Array.from(items.values(),p=>({p,...Turbo.assess(p,signal,
       reason||Adyen.freshness(p.at,now,Turbo.criteria.maxAge))}))
     list.sort((a,b)=>order.indexOf(a.color)-order.indexOf(b.color)||b.distance-a.distance)
+    if(items.size)remember(list[0])
     const opened=new Set([...container.querySelectorAll('details[open]')].map(n=>n.dataset.id))
     const focus=document.activeElement
     const focused=container.contains(focus)?focus.closest('.productRow')?.dataset.id:null
@@ -65,7 +76,7 @@ const Lijst=(()=>{
       remove.type='button'
       remove.textContent='Verwijder'
       remove.setAttribute('aria-label','Verwijder '+p.id)
-      remove.onclick=()=>{items.delete(p.id);draw();text('manualStatus','Product verwijderd')}
+      remove.onclick=()=>{items.delete(p.id);if(!items.size)remember();draw();text('manualStatus','Product verwijderd')}
       row.append(title,details,remove)
       fragment.append(row)
     }
