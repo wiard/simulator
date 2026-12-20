@@ -24,15 +24,6 @@
   font-display: swap;
 }
 
-/* Alleen de datum- en tijdtekens in een regel met doorlopende tekst. */
-@font-face {
-  font-family: "Plex datum";
-  src: url("./fonts/IBMPlexMono-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-display: swap;
-  unicode-range: U+002D, U+0030-003A;
-}
-
 :root {
   color-scheme: dark;
   --sans: "IBM Plex Sans", sans-serif;

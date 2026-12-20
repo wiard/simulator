@@ -110,6 +110,13 @@ main svg{display:block;width:100%;fill:var(--sub)}
 #study{border-bottom:1px solid var(--rule);padding-bottom:16px;margin-top:16px}
 
 /* Turbo’s en verkeerslicht */
+.testLink{padding:10px 16px;font-size:14px;font-weight:500;color:var(--ink);border:1px solid var(--card-focus);border-radius:24px;text-decoration:none;background:var(--panel)}
+.testLink:hover{background:var(--hover);color:var(--green)}
+#app:has(#watch:target) .testLink{background:var(--active);border-color:var(--active-line);box-shadow:var(--active-glow)}
+#watch:target{border-color:var(--active-line)}
+#watchLink{border-color:var(--card-line)}
+#watchLink .over{color:var(--amber)}
+#chart .wick{opacity:.6}
 #strategy .grid,.stats,#items:not(:empty){margin-top:16px}
 .stats,#watch{margin-bottom:16px}
 .stats b{overflow-wrap:anywhere}
@@ -122,7 +129,7 @@ main svg{display:block;width:100%;fill:var(--sub)}
 #chart .markLine{stroke:var(--blue);stroke-width:2;fill:none}
 #chart .wick{stroke:var(--sub)}
 #chart .knock{fill:var(--red)}
-#manual{border:0;box-shadow:none;padding:0;margin:16px 0}
+#manual{background:none;border:0;box-shadow:none;padding:0;margin:16px 0}
 #manual input:invalid:not(:focus){border-color:var(--rule)}
 .actions{align-self:end;justify-content:flex-start;gap:8px}
 .actions small{flex:1;min-width:112px}
@@ -133,6 +140,7 @@ main svg{display:block;width:100%;fill:var(--sub)}
 .productRow details{margin:0;min-width:32%;font-size:14px}
 .light,#watchState,.lampKey span{display:flex;align-items:center;gap:8px}
 .light{color:var(--ink)}
+.light::before,.lampKey span::before{box-shadow:0 0 9px color-mix(in srgb,var(--lamp) 28%,transparent)}
 .light::-webkit-details-marker{display:none}
 .light::after,.rankTotal::after{content:'＋'}
 details[open]>.light::after,[aria-expanded=true] .rankTotal::after{content:'−'}
@@ -182,8 +190,8 @@ details[open]>.light::after,[aria-expanded=true] .rankTotal::after{content:'−'
 .rankFactor small{grid-column:1/-1;font-size:13px}
 .rankAnalysis nav{margin:16px 0 0}
 #selectionNotes{border-top:1px solid var(--rule);margin-top:0;padding-top:16px}
-.actions button,.testLink,.simulate{background:var(--blue);color:var(--on-accent);border:0;border-radius:24px;padding:12px 16px;font-size:14px;line-height:20px;font-weight:600;text-decoration:none}
-.actions button:hover,.testLink:hover,.simulate:hover{background:var(--light-blue);color:var(--on-accent)}
+.actions button,.simulate{background:var(--blue);color:var(--on-accent);border:0;border-radius:24px;padding:12px 16px;font-size:14px;line-height:20px;font-weight:600;text-decoration:none}
+.actions button:hover,.simulate:hover{background:var(--light-blue);color:var(--on-accent)}
 
 @media(max-width:1100px){
   .split{grid-template-columns:1fr}
@@ -218,7 +226,7 @@ details[open]>.light::after,[aria-expanded=true] .rankTotal::after{content:'−'
   .rankMetric b{width:auto}
   .rankTrack{grid-column:1/-1;width:100%;height:4px}
   .stats,.lampKey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .lampKey{gap:8px}
+  .lampKey{gap:8px;font-size:13px}
   .lampKey b{grid-column:1/-1}
   .productRow details{width:100%;order:3}
   #jumps output{width:100%;margin-left:0}
