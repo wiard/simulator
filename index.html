@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aandelensimulator · AEX en Nasdaq</title>
 <link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="assets/chart.css">
 </head>
 <body>
 <main>
@@ -141,6 +142,28 @@
 </details>
 </div></div>
 <p class="footnote">Signalen volgen vaste rekenregels op historische, vertraagde of handmatig ingevoerde koersen. Geen beleggingsadvies. Turbo’s kunnen waardeloos worden. <a href="https://marketdata.euronext.com/data-reporting-service/trades-file">Bron en voorwaarden van Euronext</a></p>
+<section id="lange-termijn" aria-labelledby="lt-title">
+<h2 id="lt-title">Lange termijn</h2>
+<template id="lt-template">
+  <article class="lt-card">
+    <div class="lt-head">
+      <div class="lt-name"><h3></h3><span class="lt-symbol"></span></div>
+      <div class="lt-quote"><small>Laatste slot</small><strong></strong></div>
+      <div class="lt-return" aria-live="polite"><small>Rendement</small><strong></strong></div>
+    </div>
+    <div class="lt-tools">
+      <div class="lt-periods" role="group" aria-label="Periode"></div>
+      <div class="lt-legend">
+        <label><input type="checkbox" name="fast">SMA50</label>
+        <label><input type="checkbox" name="slow">SMA200</label>
+        <label hidden><input type="checkbox" name="log">Log-schaal</label>
+      </div>
+    </div>
+    <div class="lt-plot">Koersen laden…</div>
+    <small class="lt-source"></small>
+  </article>
+</template>
+</section>
 </main>
 <script src="signals.js"></script>
 <script src="proef.js"></script>
@@ -157,4 +180,6 @@ updateTurboLinks()
 </script>
 <script src="data/top.js"></script>
 <script src="top.js?v=2"></script>
+<script src="assets/chart.js"></script>
+<script src="assets/long-term.js"></script>
 </body></html>

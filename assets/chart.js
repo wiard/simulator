@@ -8,9 +8,10 @@ const LongChart=(()=>{
   const iso=t=>new Date(t).toISOString().slice(0,10)
   const date=d=>d.split('-').reverse().join('-')
   const decimal=new Intl.NumberFormat('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2})
+  const euro=new Intl.NumberFormat('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:3})
   const sign=n=>n>0?'+':n<0?'−':''
   const percent=n=>sign(n)+decimal.format(Math.abs(n))+'%'
-  const cash=(n,currency,change=false)=>(change?sign(n):'')+(currency==='USD'?'$ ':'€ ')+decimal.format(Math.abs(n))
+  const cash=(n,currency,change=false)=>(change?sign(n):'')+(currency==='USD'?'$ ':'€ ')+(currency==='USD'?decimal:euro).format(Math.abs(n))
 
   function periodStart(end,period){
     const [y,m,d]=end.split('-').map(Number)
@@ -50,6 +51,15 @@ const LongChart=(()=>{
     const amount=last.c-first.c
     return {amount,percent:100*amount/first.c}
   }
+  function priceTicks(bottom,top,log){
+    if(log)return Array.from({length:5},(_,i)=>Math.exp(bottom+(top-bottom)*i/4))
+    const target=(top-bottom)/4
+    const unit=10**Math.floor(Math.log10(target))
+    const step=[1,1.5,2,2.5,3,4,5,6,8,10].map(v=>v*unit)
+      .reduce((a,b)=>Math.abs(a-target)<Math.abs(b-target)?a:b)
+    const start=Math.ceil(bottom/step)
+    return Array.from({length:Math.floor(top/step)-start+1},(_,i)=>(start+i)*step)
+  }
   function ticks(start,end,period,width){
     const labels=[]
     const first=new Date(start)
@@ -65,13 +75,13 @@ const LongChart=(()=>{
     const step=Math.max(1,Math.ceil(labels.length*(week?60:46)/width))
     return labels.filter((_,i)=>i%step===0)
   }
-  return {periods,slicePeriod,sma,daily,sample,change,ticks,date,cash,percent}
+  return {periods,slicePeriod,sma,daily,sample,change,priceTicks,ticks,date,cash,percent}
 })()
 
 // Geef de volledige dagreeks {d: 'JJJJ-MM-DD', c: slot} door. De retourfunctie ruimt de grafiek op.
 function drawChart(element,reeks,opties={}){
   const {period='3m',currency='EUR',fast=period!=='3m',slow=period!=='3m',log=false,name='Koers'}=opties
-  const {slicePeriod,daily,sample,change,date,percent,cash,ticks}=LongChart
+  const {slicePeriod,daily,sample,change,priceTicks,date,percent,cash,ticks}=LongChart
   element.replaceChildren()
   const valid=Array.isArray(reeks)&&reeks.every((r,i)=>r&&Number.isFinite(r.c)&&r.c>0&&
     /^\d{4}-\d\d-\d\d$/.test(r.d)&&Number.isFinite(Date.parse(r.d))&&(!i||r.d>reeks[i-1].d))
@@ -113,7 +123,8 @@ function drawChart(element,reeks,opties={}){
     const r=points[i],{x,y}=positions[i]
     cursor.setAttribute('transform','translate('+x+' 0)')
     dot.setAttribute('cy',y)
-    tip.textContent=date(r.d)+' · '+cash(r.c,currency)+' · '+percent(change(rows[0],r).percent)
+    const delta=change(rows[0],r)
+    tip.textContent=date(r.d)+' · '+cash(r.c,currency)+' · '+percent(delta.percent)+' ('+cash(delta.amount,currency,true)+')'
     const width=tip.offsetWidth
     tip.style.left=Math.max(0,Math.min(element.clientWidth-width,x+width+12<element.clientWidth?x+12:x-12-width))+'px'
     tip.style.top=(y<70?element.clientHeight-tip.offsetHeight-40:4)+'px'
@@ -122,11 +133,10 @@ function drawChart(element,reeks,opties={}){
     const w=element.clientWidth,h=element.clientHeight
     if(!w||!h)return
     plot.replaceChildren()
-    const axis=new Intl.NumberFormat('nl-NL',{maximumFractionDigits:high-low<1&&!log?3:2})
-    const labels=Array.from({length:5},(_,i)=>{
-      const v=bottom+(top-bottom)*i/4
-      return axis.format(log?Math.exp(v):v)
-    })
+    const levels=priceTicks(bottom,top,log)
+    const precision=levels.every(v=>Number.isInteger(v))?0:levels[1]-levels[0]<.1?3:2
+    const axis=new Intl.NumberFormat('nl-NL',{minimumFractionDigits:precision,maximumFractionDigits:precision})
+    const labels=levels.map(v=>axis.format(v))
     const left=6,right=w-16-7.5*Math.max(...labels.map(s=>s.length))
     const base=h-32,span=right-left
     const x=t=>left+span*(t-start)/(end-start)
@@ -134,7 +144,7 @@ function drawChart(element,reeks,opties={}){
     positions=points.map(r=>({x:x(Date.parse(r.d)),y:y(r.c)}))
     plot.setAttribute('viewBox','0 0 '+w+' '+h)
     labels.forEach((s,i)=>{
-      const py=base-(base-12)*i/4
+      const py=y(levels[i])
       svg('line',{x1:left,x2:right,y1:py,y2:py,class:'lt-grid'},plot)
       svg('text',{x:w-1,y:py+4,'text-anchor':'end'},plot,s)
     })
