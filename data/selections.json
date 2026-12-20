@@ -1,0 +1,32 @@
+[
+  {
+    "day": "2026-12-18",
+    "stocks": [
+      {
+        "symbol": "NVDA",
+        "close": 141.22,
+        "score": 79.2
+      },
+      {
+        "symbol": "GOOGL",
+        "close": 282.49,
+        "score": 73.8
+      },
+      {
+        "symbol": "CVC.AS",
+        "close": 14.4,
+        "score": 72
+      },
+      {
+        "symbol": "SBMO.AS",
+        "close": 37.38,
+        "score": 69.6
+      },
+      {
+        "symbol": "ASML.AS",
+        "close": 1322.6,
+        "score": 67.6
+      }
+    ]
+  }
+]

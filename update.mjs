@@ -99,3 +99,6 @@ for(const {output,content,info} of batch){
   renameSync(output+'.new',output)
   console.log(...info)
 }
+
+// Na de hele batch gebruikt de selectie uitsluitend de nieuwste gemeenschappelijke slotdag.
+await import('./select.mjs')

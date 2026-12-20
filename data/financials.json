@@ -1,0 +1,1231 @@
+{
+  "AALB.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      3090.8,
+      3148.6
+    ],
+    "profit": [
+      149,
+      179.1
+    ],
+    "operating": [
+      260.6,
+      292.4
+    ],
+    "equity": [
+      2426.9,
+      2605.1
+    ],
+    "assets": [
+      4324.9,
+      4230
+    ],
+    "fcf": [
+      150.9,
+      169.8
+    ],
+    "eps": [
+      1.36,
+      1.62
+    ],
+    "diluted": true,
+    "link": "https://www.afm.nl/nl-nl/sector/registers/meldingenregisters/financiele-verslaggeving/details?id=A2510-03545"
+  },
+  "ABN.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "bank",
+    "revenue": [
+      8716,
+      8861
+    ],
+    "profit": [
+      2252,
+      2403
+    ],
+    "operating": [
+      null,
+      null
+    ],
+    "equity": [
+      27043,
+      26108
+    ],
+    "assets": [
+      413210,
+      385047
+    ],
+    "fcf": [
+      null,
+      null
+    ],
+    "eps": [
+      2.45,
+      2.72
+    ],
+    "diluted": false,
+    "link": "https://filings.xbrl.org/BFXS5XCH7N0Y05NIXW11/2025-12-31/ESEF/NL/0/abn-2025-12-31-1-en/reports/ixbrlviewer.html"
+  },
+  "ADYEN.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      2646.897,
+      2225.601
+    ],
+    "profit": [
+      1062.526,
+      925.163
+    ],
+    "operating": [
+      1109.902,
+      887.844
+    ],
+    "equity": [
+      5285.427,
+      4231.524
+    ],
+    "assets": [
+      12256.849,
+      11425.279
+    ],
+    "fcf": [
+      906.761,
+      1606.556
+    ],
+    "eps": [
+      33.61,
+      29.59
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/724500973ODKK3IFQ447/2025-12-31/ESEF/NL/0/724500973ODKK3IFQ447-2025-12-31-1-en/reports/ixbrlviewer.html"
+  },
+  "AGN.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "insurance",
+    "revenue": [
+      9097,
+      9841
+    ],
+    "profit": [
+      977,
+      688
+    ],
+    "operating": [
+      null,
+      null
+    ],
+    "equity": [
+      9495,
+      9313
+    ],
+    "assets": [
+      317233,
+      327390
+    ],
+    "fcf": [
+      null,
+      null
+    ],
+    "eps": [
+      0.59,
+      0.37
+    ],
+    "diluted": false,
+    "link": "https://filings.xbrl.org/O4QK7KMMK83ITNTHUG69/2025-12-31/ESEF/NL/0/O4QK7KMMK83ITNTHUG69-2025-12-31-1-en/reports/ixbrlviewer.html"
+  },
+  "AD.AS": {
+    "end": "2025-12-28",
+    "prior": "2024-12-29",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      92352,
+      89356
+    ],
+    "profit": [
+      2264,
+      1764
+    ],
+    "operating": [
+      3542,
+      2784
+    ],
+    "equity": [
+      14195,
+      15454
+    ],
+    "assets": [
+      49089,
+      51842
+    ],
+    "fcf": [
+      4425,
+      3925
+    ],
+    "eps": [
+      2.5,
+      1.89
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/724500C9GNBV20UYRX36/2025-12-28/ESEF/NL/0/aholddelhaize-2025-12-28-en/reports/ixbrlviewer.html"
+  },
+  "AKZA.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      10158,
+      10711
+    ],
+    "profit": [
+      635,
+      542
+    ],
+    "operating": [
+      1164,
+      917
+    ],
+    "equity": [
+      4822,
+      4816
+    ],
+    "assets": [
+      13952,
+      14249
+    ],
+    "fcf": [
+      606,
+      367
+    ],
+    "eps": [
+      3.69,
+      3.16
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/724500XYIJUGXAA5QD70/2025-12-31/ESEF/NL/0/akzonobel-2025-12-31-1-en/reports/ixbrlviewer.html",
+    "extra": "https://www.akzonobel.com/content/dam/akzonobel-corporate/global/en/investor-relations-images/result-center/archive-annual-reports/2029-2020/akzonobel-annual-report-2025.pdf#page=193"
+  },
+  "MT.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      54401.095711,
+      57703.467581
+    ],
+    "profit": [
+      2794.892647,
+      1237.407202
+    ],
+    "operating": [
+      3216.963999,
+      3058.86321
+    ],
+    "equity": [
+      48115.744682,
+      49365.675234
+    ],
+    "assets": [
+      83151.489363,
+      86038.11724
+    ],
+    "fcf": [
+      417.637829,
+      413.085153
+    ],
+    "eps": [
+      3.644356,
+      1.561776
+    ],
+    "diluted": true,
+    "link": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001243429&type=20-F"
+  },
+  "ASM.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      3173.2,
+      2932.724
+    ],
+    "profit": [
+      723.7,
+      685.7
+    ],
+    "operating": [
+      938,
+      802.1
+    ],
+    "equity": [
+      4005.8,
+      3747.2
+    ],
+    "assets": [
+      5337,
+      5161.9
+    ],
+    "fcf": [
+      797.7,
+      699.3
+    ],
+    "eps": [
+      14.7,
+      13.89
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/7245001I22ND6ZFHX623/2025-12-31/ESEF/NL/0/asm-2025-12-31-1-en/reports/ixbrlviewer.html"
+  },
+  "ASML.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      32667.3,
+      28262.9
+    ],
+    "profit": [
+      10213,
+      8349
+    ],
+    "operating": [
+      12054,
+      9937.1
+    ],
+    "equity": [
+      24185,
+      22021.9
+    ],
+    "assets": [
+      55576.8,
+      52566.5
+    ],
+    "fcf": [
+      11116.1,
+      9164.1
+    ],
+    "eps": [
+      26.26,
+      21.21
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/724500Y6DUVHQD6OXN27/2025-12-31/ESEF/NL/0/asml-2025-12-31-1-en/reports/ixbrlviewer.html"
+  },
+  "ASRNL.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "insurance",
+    "revenue": [
+      10324,
+      9601
+    ],
+    "profit": [
+      476,
+      895
+    ],
+    "operating": [
+      null,
+      null
+    ],
+    "equity": [
+      10124,
+      9888
+    ],
+    "assets": [
+      142151,
+      138582
+    ],
+    "fcf": [
+      null,
+      null
+    ],
+    "eps": [
+      2.16,
+      3.92
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/7245000G0HS48PZWUD53/2025-12-31/ESEF/NL/0/7245000G0HS48PZWUD53-2025-12-31-1-en/reports/ixbrlviewer.html"
+  },
+  "BESI.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      591.331,
+      607.473
+    ],
+    "profit": [
+      131.641,
+      181.992
+    ],
+    "operating": [
+      173.056,
+      195.591
+    ],
+    "equity": [
+      416.397,
+      501.264
+    ],
+    "assets": [
+      1113.747,
+      1234.476
+    ],
+    "fcf": [
+      162.346,
+      189.044
+    ],
+    "eps": [
+      1.66,
+      2.3
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/7245007A1YFLI2GNYX06/2025-12-31/ESEF/NL/0/7245007A1YFLI2GNYX06-2025-12-31-0-en/reports/ixbrlviewer.html"
+  },
+  "CVC.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      1853.447,
+      1565.665
+    ],
+    "profit": [
+      1183.106,
+      225.295
+    ],
+    "operating": [
+      1254.831,
+      348.623
+    ],
+    "equity": [
+      2248.973,
+      1803.71
+    ],
+    "assets": [
+      5209.736,
+      5266.754
+    ],
+    "fcf": [
+      624.938,
+      667.949
+    ],
+    "eps": [
+      0.77,
+      0.24
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/213800E8UQS1KA32YD39/2025-12-31/ESEF/NL/0/cvccapitalpartners-2025-12-31-0-en/reports/ixbrlviewer.html"
+  },
+  "DSFIR.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      9034,
+      9054
+    ],
+    "profit": [
+      -1081,
+      250
+    ],
+    "operating": [
+      711,
+      547
+    ],
+    "equity": [
+      18423,
+      22697
+    ],
+    "assets": [
+      29345,
+      33747
+    ],
+    "fcf": [
+      681,
+      1014
+    ],
+    "eps": [
+      -4.27,
+      0.84
+    ],
+    "diluted": true,
+    "link": "https://www.afm.nl/nl-nl/sector/registers/meldingenregisters/financiele-verslaggeving/details?id=A2510-03593"
+  },
+  "EXO.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      null,
+      0
+    ],
+    "profit": [
+      -3793,
+      14671
+    ],
+    "operating": [
+      null,
+      null
+    ],
+    "equity": [
+      33241,
+      38212
+    ],
+    "assets": [
+      37130,
+      42460
+    ],
+    "fcf": [
+      null,
+      47
+    ],
+    "eps": [
+      -18.48,
+      67
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/5493002ENHZ6NYET7405/2025-12-31/ESEF/NL/0/exor-2025-12-31-en/reports/ixbrlviewer.html"
+  },
+  "HEIA.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      34257,
+      35955
+    ],
+    "profit": [
+      1885,
+      978
+    ],
+    "operating": [
+      3406,
+      3517
+    ],
+    "equity": [
+      20614,
+      22402
+    ],
+    "assets": [
+      53753,
+      53773
+    ],
+    "fcf": [
+      2610,
+      3038
+    ],
+    "eps": [
+      3.38,
+      1.74
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/724500K5PTPSST86UQ23/2025-12-31/ESEF/NL/0/heia-2025-12-31-en/reports/ixbrlviewer.html"
+  },
+  "IMCD.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      4778.874,
+      4727.602
+    ],
+    "profit": [
+      217.578,
+      278.243
+    ],
+    "operating": [
+      371.252,
+      425.109
+    ],
+    "equity": [
+      2042.177,
+      2215.095
+    ],
+    "assets": [
+      4635.872,
+      4878.261
+    ],
+    "fcf": [
+      301.977,
+      252.758
+    ],
+    "eps": [
+      3.68,
+      4.86
+    ],
+    "diluted": true,
+    "link": "https://www.afm.nl/nl-nl/sector/registers/meldingenregisters/financiele-verslaggeving/details?id=A2510-03618"
+  },
+  "INGA.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "bank",
+    "revenue": [
+      23035,
+      22615
+    ],
+    "profit": [
+      6327,
+      6392
+    ],
+    "operating": [
+      25678,
+      21087
+    ],
+    "equity": [
+      50953,
+      51309
+    ],
+    "assets": [
+      1054405,
+      1020545
+    ],
+    "fcf": [
+      null,
+      null
+    ],
+    "eps": [
+      2.12,
+      1.98
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/549300NYKK9MWM7GGW15/2025-12-31/ESEF/NL/0/ing-2025-12-31-en/reports/ixbrlviewer.html"
+  },
+  "KPN.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      5797,
+      5603
+    ],
+    "profit": [
+      855,
+      848
+    ],
+    "operating": [
+      1370,
+      1392
+    ],
+    "equity": [
+      3561,
+      3533
+    ],
+    "assets": [
+      12696,
+      12547
+    ],
+    "fcf": [
+      952,
+      900
+    ],
+    "eps": [
+      0.21,
+      0.2
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/549300YO0JZHAL7FVP81/2025-12-31/ESEF/NL/0/549300YO0JZHAL7FVP81-2025-12-31-1-en/reports/ixbrlviewer.html",
+    "extra": "https://ir.kpn.com/static-files/0ddf1edf-9cc7-429a-afda-339ef9681049#page=16"
+  },
+  "MICC.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      7910,
+      7947
+    ],
+    "profit": [
+      293,
+      579
+    ],
+    "operating": [
+      599,
+      764
+    ],
+    "equity": [
+      633,
+      2801
+    ],
+    "assets": [
+      7488,
+      5521
+    ],
+    "fcf": [
+      123,
+      792
+    ],
+    "eps": [
+      0.48,
+      null
+    ],
+    "diluted": false,
+    "link": "https://filings.xbrl.org/25490052LLF3XH6G9847/2025-12-31/ESEF/NL/0/25490052LLF3XH6G9847-2025-12-31-1-en/reports/ixbrlviewer.html"
+  },
+  "NN.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "insurance",
+    "revenue": [
+      11517,
+      10706
+    ],
+    "profit": [
+      1188,
+      1583
+    ],
+    "operating": [
+      null,
+      null
+    ],
+    "equity": [
+      21155,
+      21652
+    ],
+    "assets": [
+      204912,
+      210375
+    ],
+    "fcf": [
+      null,
+      null
+    ],
+    "eps": [
+      4.17,
+      5.58
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/724500OHYNDT9OY6Q215/2025-12-31/ESEF/NL/0/724500OHYNDT9OY6Q215-2025-12-31-1-en/reports/ixbrlviewer.html"
+  },
+  "PHIA.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      17834,
+      18021
+    ],
+    "profit": [
+      895,
+      -702
+    ],
+    "operating": [
+      1424,
+      529
+    ],
+    "equity": [
+      10990,
+      12043
+    ],
+    "assets": [
+      26944,
+      28976
+    ],
+    "fcf": [
+      512,
+      906
+    ],
+    "eps": [
+      0.93,
+      -0.75
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/H1FJE8H61JGM1JSGM897/2025-12-31/ESEF/NL/0/phia-2025-12-31-1-en/reports/ixbrlviewer.html",
+    "extra": "https://www.results.philips.com/app/uploads/2026/04/Philips20F-2025.pdf#page=184"
+  },
+  "PRX.AS": {
+    "end": "2024-03-31",
+    "prior": "2023-03-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      5041.923053,
+      4757.566935
+    ],
+    "profit": [
+      6092.362116,
+      9724.786101
+    ],
+    "operating": [
+      -503.546733,
+      -987.673588
+    ],
+    "equity": [
+      38194.431598,
+      41034.482759
+    ],
+    "assets": [
+      57183.424291,
+      59841.839081
+    ],
+    "fcf": [
+      901.957334,
+      -367.37226
+    ],
+    "eps": [
+      2.333284,
+      3.490998
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/635400Z5LQ5F9OLVT688/2024-03-31/ESEF/NL/0/635400Z5LQ5F9OLVT688-2024-03-31-en/reports/ixbrlviewer.html"
+  },
+  "RAND.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      23077,
+      24122
+    ],
+    "profit": [
+      299,
+      123
+    ],
+    "operating": [
+      512,
+      405
+    ],
+    "equity": [
+      4002,
+      4133
+    ],
+    "assets": [
+      10686,
+      11190
+    ],
+    "fcf": [
+      598,
+      337
+    ],
+    "eps": [
+      1.66,
+      0.65
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/7245009EAAUUQJ0U4T57/2025-12-31/ESEF/NL/0/rand-2025-12-31-1-en/reports/ixbrlviewer.html",
+    "extra": "https://www.randstad.com/s3fs-media/rscom/public/2026-02/Randstad_Annual_Report_2025_F.pdf?VersionId=oWhcOhRfI3tRFxNNaGUMvL7cHYdvo0Th#page=11"
+  },
+  "REN.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      11196.949551,
+      11144.877996
+    ],
+    "profit": [
+      2411.021984,
+      2284.73543
+    ],
+    "operating": [
+      3534.219634,
+      3379.849051
+    ],
+    "equity": [
+      2738.941096,
+      4225.861695
+    ],
+    "assets": [
+      16911.528765,
+      18250.560795
+    ],
+    "fcf": [
+      3286.695827,
+      3057.339862
+    ],
+    "eps": [
+      1.307673,
+      1.217974
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/549300WSX3VBUFFJOO66/2025-12-31/ESEF/NL/0/549300WSX3VBUFFJOO66-2025-12-31-1-en/reports/ixbrlviewer.html"
+  },
+  "SBMO.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      5234.216782,
+      4421.027673
+    ],
+    "profit": [
+      817.541567,
+      138.619179
+    ],
+    "operating": [
+      1596.954841,
+      857.590652
+    ],
+    "equity": [
+      5516.595745,
+      5625.180479
+    ],
+    "assets": [
+      15401.702128,
+      16514.582732
+    ],
+    "fcf": [
+      1015.276675,
+      1262.358654
+    ],
+    "eps": [
+      4.655199,
+      0.767026
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/549300RDGCRYZ5QE6513/2025-12-31/ESEF/NL/0/SBMO-2025-12-31-1-en/reports/ixbrlviewer.html"
+  },
+  "SHELL.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      236649.022525,
+      262740.639564
+    ],
+    "profit": [
+      15816.148523,
+      14872.913747
+    ],
+    "operating": [
+      null,
+      null
+    ],
+    "equity": [
+      149207.659577,
+      173421.888536
+    ],
+    "assets": [
+      315191.489366,
+      373095.581866
+    ],
+    "fcf": [
+      null,
+      null
+    ],
+    "eps": [
+      2.660114,
+      2.338043
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/21380068P1DRHMJ8KU70/2025-12-31/ESEF/NL/0/shel-2025-12-31-en/reports/ixbrlviewer.html"
+  },
+  "UNA.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      50503,
+      52479
+    ],
+    "profit": [
+      9469,
+      5744
+    ],
+    "operating": [
+      9037,
+      8829
+    ],
+    "equity": [
+      17587,
+      22555
+    ],
+    "assets": [
+      70471,
+      79750
+    ],
+    "fcf": [
+      6759,
+      7905
+    ],
+    "eps": [
+      4.32,
+      2.58
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/549300MKFYEKVRWML317/2026-02-12/ESEF/NL/0/ul-2025-12-31-1-en/reports/ixbrlviewer.html"
+  },
+  "UMG.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      12507,
+      11834
+    ],
+    "profit": [
+      1533,
+      2086
+    ],
+    "operating": [
+      1998,
+      1775
+    ],
+    "equity": [
+      4568,
+      4551
+    ],
+    "assets": [
+      17456,
+      17320
+    ],
+    "fcf": [
+      1669,
+      1664
+    ],
+    "eps": [
+      0.83,
+      1.13
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/724500GJBUL3D9TW9Y18/2025-12-31/ESEF/NL/0/724500GJBUL3D9TW9Y18-2025-12-31-1-en/reports/ixbrlviewer.html"
+  },
+  "WDP.BR": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": null,
+    "revenue": [
+      451.759,
+      398.183
+    ],
+    "profit": [
+      353.918,
+      435.499
+    ],
+    "operating": [
+      487.743,
+      517.887
+    ],
+    "equity": [
+      5018.201,
+      4837.559
+    ],
+    "assets": [
+      8914.399,
+      8203.21
+    ],
+    "fcf": [
+      null,
+      -388.164
+    ],
+    "eps": [
+      null,
+      1.96
+    ],
+    "diluted": false,
+    "link": "https://www.wikidata.org/wiki/Q19709860"
+  },
+  "WKL.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      6125,
+      5916
+    ],
+    "profit": [
+      1308,
+      1079
+    ],
+    "operating": [
+      1735,
+      1441
+    ],
+    "equity": [
+      798,
+      1545
+    ],
+    "assets": [
+      9584,
+      9498
+    ],
+    "fcf": [
+      1348,
+      1276
+    ],
+    "eps": [
+      5.64,
+      4.52
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/724500TEM53I0U077B74/2025-12-31/ESEF/NL/0/wolt-2025-12-31-0-en/reports/ixbrlviewer.html",
+    "extra": "https://assets.contenthub.wolterskluwer.com/api/public/content/3210406-wolters-kluwer-2025-annual-report-pdf-8bb01b4e47?v=ddef685b"
+  },
+  "AAPL": {
+    "end": "2026-09-26",
+    "prior": "2025-09-27",
+    "currency": "USD",
+    "type": "industrial",
+    "revenue": [
+      478834,
+      416161
+    ],
+    "profit": [
+      132175,
+      112010
+    ],
+    "operating": [
+      158063,
+      133050
+    ],
+    "equity": [
+      112093,
+      73733
+    ],
+    "assets": [
+      404548,
+      359241
+    ],
+    "fcf": [
+      136056,
+      98767
+    ],
+    "eps": [
+      8.98,
+      7.46
+    ],
+    "diluted": true,
+    "link": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000320193&type=10-K"
+  },
+  "GOOGL": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "USD",
+    "type": "industrial",
+    "revenue": [
+      402836,
+      350018
+    ],
+    "profit": [
+      132170,
+      100118
+    ],
+    "operating": [
+      129039,
+      112390
+    ],
+    "equity": [
+      415265,
+      325084
+    ],
+    "assets": [
+      595281,
+      450256
+    ],
+    "fcf": [
+      73266,
+      72764
+    ],
+    "eps": [
+      10.81,
+      8.04
+    ],
+    "diluted": true,
+    "link": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001652044&type=10-K"
+  },
+  "MSFT": {
+    "end": "2026-06-30",
+    "prior": "2025-06-30",
+    "currency": "USD",
+    "type": "industrial",
+    "revenue": [
+      331839,
+      281724
+    ],
+    "profit": [
+      133749,
+      101832
+    ],
+    "operating": [
+      155237,
+      128528
+    ],
+    "equity": [
+      442387,
+      343479
+    ],
+    "assets": [
+      758376,
+      619003
+    ],
+    "fcf": [
+      66987,
+      71611
+    ],
+    "eps": [
+      17.95,
+      13.64
+    ],
+    "diluted": true,
+    "link": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000789019&type=10-K"
+  },
+  "NVDA": {
+    "end": "2026-01-25",
+    "prior": "2025-01-26",
+    "currency": "USD",
+    "type": "industrial",
+    "revenue": [
+      215938,
+      130497
+    ],
+    "profit": [
+      120067,
+      72880
+    ],
+    "operating": [
+      130387,
+      81453
+    ],
+    "equity": [
+      157293,
+      79327
+    ],
+    "assets": [
+      206803,
+      111601
+    ],
+    "fcf": [
+      96676,
+      60853
+    ],
+    "eps": [
+      4.9,
+      2.94
+    ],
+    "diluted": true,
+    "link": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810&type=10-K"
+  }
+}
