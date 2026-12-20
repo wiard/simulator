@@ -1,12 +1,12 @@
 'use strict'
 ;(()=>{
-  const {names,fields,example,empty,calculate,scenario}=Portfolio
+  const {names,fields,empty,calculate}=Portfolio
   const $=id=>document.getElementById(id)
   const ids=['aandelen','turbos','crypto']
-  const titles={overzicht:'Resultaat in beeld',aandelen:'Aandelen',turbos:'Turbo’s',crypto:'Crypto',analyse:'Analyse',
+  const titles={resultaat:'Mijn resultaat',techniek:'Technische analyse',fundament:'Fundamentele analyse',cycli:'Cyclische analyse',tests:'Historische tests',overzicht:'Resultaat in beeld',aandelen:'Aandelen',turbos:'Turbo’s',crypto:'Crypto',analyse:'Analyse',
     strategie:'Strategie',risico:'Risico',algoritme:'Algoritme',historie:'Historie',prestaties:'Prestaties',handel:'Crypto · Handel'}
-  const labels=['Startkapitaal','Stortingen','Gerealiseerde winst','Gerealiseerd verlies','Open resultaat','Kosten']
-  const money=(c,sign=false)=>(c<0?'−':c&&sign?'+':'')+'€ '+(Math.abs(c)/100).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2})
+  const labels=['Startkapitaal','Stortingen','Opnames','Gerealiseerde winst','Gerealiseerd verlies','Open resultaat','Kosten']
+  const money=(c,sign=false)=>(c<0?'−':c&&sign?'+':'')+'€ '+(Math.abs(c)/100).toLocaleString('nl-NL',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2})
   const percent=(n,signed=true)=>n==null?'—':(n<0?'−':signed&&n?'+':'')+Math.abs(n).toLocaleString('nl-NL',{maximumFractionDigits:2})+'%'
   const tone=n=>n>0?'up':n<0?'down':''
   const sum=n=>'<strong class="'+tone(n)+'">'+money(n,true)+'</strong>'
@@ -19,7 +19,7 @@
   const date=selection.day.split('-').reverse().join('-')
   const symbols=selection.top
   const key='denkmachine.resultaat.v1.'
-  let demo=true,book,totals
+  let demo=true,book,totals,priorLevel
   const memory={}
   function load(){
     const id=demo?'voorbeeld':'eigen'
@@ -28,15 +28,16 @@
       if(data&&Array.isArray(data.history)){
         calculate(data.input)
         for(const entry of data.history)calculate(entry.input)
+        if(data.paper)Paper.simulate(data.paper.quotes)
         return data
       }
     }catch{$('notice').textContent='Lokale gegevens konden niet worden gelezen.'}
-    return {input:demo?example():empty(),history:[]}
+    return demo?Insights.demoBook():{input:empty(),history:[]}
   }
   function save(next,records=book.records||[]){
     const id=demo?'voorbeeld':'eigen'
-    const snapshot={at:Date.now(),input:next}
-    book={input:next,records,history:next===book.input?book.history:[snapshot,...book.history].slice(0,100)}
+    const snapshot={at:Math.max(Date.now(),(book.history[0]?.at||0)+1),input:next}
+    book={...book,input:next,records,history:next===book.input?book.history:[snapshot,...book.history].slice(0,100)}
     memory[id]=book
     try{
       localStorage.setItem(key+id,JSON.stringify(book))
@@ -45,51 +46,76 @@
   }
   function breakdown(t){
     return '<article class="panel ledger"><h2>Opbouw vermogen</h2>'+
-      row('Startkapitaal',money(t.start))+row('Stortingen',money(t.deposit))+
+      row('Startkapitaal',money(t.start))+row('Stortingen',money(t.deposit))+row('Opnames',money(-t.withdraw))+
       '<hr>'+row('Gerealiseerde winst',sum(t.gain))+row('Gerealiseerd verlies',sum(-t.loss))+
       row('Open resultaat',sum(t.open))+row('Kosten',money(-t.cost))+
       '<div class="net">'+row('Nettoresultaat',sum(t.net))+'</div></article>'
   }
-  function overview(){
-    const t=totals,goal=book.input.goal
-    const contributions=t.accounts.map((a,i)=>'<a class="contribution" href="#'+ids[i]+'">'+icon(i)+'<div>'+names[i]+sum(a.net)+'</div></a>').join('')
-    return `<div class="pair">
-      <article class="panel wealth">
-        <div class="hero">
-          <div class="amount">
-            <div class="eyebrow">Opgebouwd vermogen</div>
-            <div class="balance">${money(t.balance)}</div>
-            <div class="growth ${tone(t.net)}">${money(t.net,true)} <span>${percent(t.rate)}</span></div>
-            <small>Nettoresultaat op totale inleg</small>
-            <div class="goal">
-              ${goal?row('Doel '+money(goal),'<b>'+percent(t.progress,false)+'</b>')+
-                '<progress max="100" value="'+Math.min(100,t.progress)+'" aria-label="Voortgang vermogensdoel"></progress>':
-                '<button data-edit>Vermogensdoel instellen</button>'}
-            </div>
-          </div>
-          <div id="pot" role="img" aria-label="${goal?percent(t.progress,false)+' van het doel':'Geen doel ingesteld'}"></div>
-        </div>
-        <div class="origin"><h3>Bijdrage aan nettoresultaat</h3><div>${contributions}</div></div>
-      </article>
-      ${breakdown(t)}
-    </div>
-    <div class="subhead"><h2>Kansen en acties</h2><small>${date?'Historische proef · '+date:'Geen actuele selectie'}</small></div>
-    <div class="opportunities">${opportunities()}</div>`
+  function summaryPage(){
+    return '<div class="pair"><article class="panel module"><h2>Actueel vermogen</h2><div class="balance">'+money(totals.balance)+'</div>'+
+      '<div class="growth '+tone(totals.net)+'">'+money(totals.net,true)+' · '+percent(totals.rate)+'</div>'+
+      '<p>De munten tonen het saldo als deel van je doel. Op de groeigrafiek markeren blauwe punten wijzigingen in de netto-inleg. De schaal van de geldpot blijft gelijk tot je zelf het doel wijzigt. Bij 100% is de pot vol.</p>'+
+      row('Vermogensdoel',book.input.goal?money(book.input.goal):'Niet ingesteld')+row('Bereikt',percent(totals.progress,false))+
+      '<button data-edit>Bedragen bewerken</button></article>'+breakdown(totals)+'</div>'+performance()+tradeForm()+journal()
   }
-  function opportunity(i,title,action,why){
-    const style={Afwachten:'wait',Vasthouden:'hold',Kopen:'up',Verkopen:'down'}[action]
-    return `<a href="#${ids[i]}" class="panel opportunity">
-        <div class="row"><span class="category m${i}">${names[i]}</span><b class="action ${style}">${action}</b></div>
-        <h3>${escape(title)} ${arrow}</h3><p>${why}</p>
-      </a>`
+  function tradeForm(){
+    return info('Afgerond besluit registreren',[
+      'Gebruik dit logboek voor de prestatiemeter. Bedragen in het logboek wijzigen je portefeuille niet. Neem de uitkomst één keer op in je totalen via Bedragen bewerken.'
+    ],`<form id="tradeForm">
+      <label>Onderdeel<select name="account">${names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')}</select></label>
+      <label>Instrument<input required name="instrument" maxlength="40"></label>
+      <label>Resultaat vóór kosten (€)<input type="number" step=".01" min="-999999999" max="999999999" name="gross" required></label>
+      <label>Totale kosten (€)<input type="number" step=".01" min="0" max="999999999" value="0" name="cost" required></label>
+      <button type="submit">Toevoegen aan ${demo?'demologboek':'eigen logboek'}</button>
+    </form>`)
   }
-  function opportunities(){
-    const first=symbols[0]
-    const rule=scenario(first,false)
-    const stock=demo&&first?rule:{action:'Afwachten',why:'Zonder actuele koers of posities is er geen bevestigd signaal.'}
-    return opportunity(0,first?.name||'Geen selectie',stock.action,stock.why)+
-      opportunity(1,'Adyen', 'Afwachten','Vul eerst de biedprijs, laatprijs en stop-loss van het product in.')+
-      opportunity(2,'Geen marktgegevens','Afwachten','Er is geen koersfeed gekoppeld. Automatische handel staat uit.')
+  function journal(){
+    return info(demo?'Transacties · Demo':'Transacties · Eigen invoer',['De laatste kolom is na kosten.'],(book.trades||[]).length?
+      '<div class="journal">'+book.trades.slice().reverse().map(trade=>row(new Date(trade.at).toLocaleDateString('nl-NL')+' · '+names[trade.i]+' '+escape(trade.name||''),sum(trade.net))).join('')+'</div>':
+      '<p>Nog geen afgeronde transacties geregistreerd.</p>')
+  }
+  function report(){
+    const m=Insights.performance(book.trades||[],book.history)
+    return info(demo?'Demobesluiten':'Handmatig vastgelegde besluiten',[
+      'Succes is het aantal winstgevende besluiten gedeeld door alle winstgevende en verliesgevende besluiten. Een neutraal resultaat telt niet mee. De uitkomsten zijn na kosten. Het logboek staat los van de ingevoerde saldi.',
+      'De maximale terugval is de grootste daling van het cumulatieve nettoresultaat vanaf een eerdere piek in de bewaarde standen. Stortingen en opnames tellen niet mee.'
+    ],row('Afgerond',m.count)+row('Winst / verlies / neutraal',[m.wins,m.losses,m.flat].join(' / '))+
+      row('Succespercentage',percent(m.rate,false))+row('Resultaat na kosten',m.count?sum(m.net):'—')+
+      row('Verrekende kosten',m.count?money(m.cost):'—')+
+      row('Gemiddelde winst',m.avgWin==null?'—':sum(m.avgWin))+row('Gemiddeld verlies',m.avgLoss==null?'—':sum(m.avgLoss))+
+      row('Maximale terugval in bewaarde standen',m.drawdown==null?'—':sum(-m.drawdown))+'<a class="link" href="#resultaat">Naar mijn resultaat →</a>')
+  }
+  function factors(key){
+    return symbols.map(s=>info(escape(s.name)+' · '+date,[],s[key].map(f=>row(escape(f.title),escape(f.value))).join(''))).join('')||'<p>Geen meetgegevens.</p>'
+  }
+  function categories(){
+    const categories=[
+      ['Kwaliteit',s=>s.v>=75,'Minstens 75 punten op bedrijfscijfers.'],
+      ['Groei',s=>s.f.revenue[0]>s.f.revenue[1]&&s.f.eps[0]>s.f.eps[1],'Omzet en winst per aandeel zijn gestegen.'],
+      ['Waarde',s=>s.pe>0&&s.pe<20,'Positieve koers-winstverhouding onder 20.'],
+      ['Herstel',s=>s.i.recovery,'Herstel volgens de bestaande contraire analyse.'],
+      ['Dividend',()=>false,'Geen dividendhistorie beschikbaar.']
+    ]
+    return info('Categorieën binnen de selectie',['Een onderneming kan in meerdere categorieën voorkomen.'],
+      categories.map(([n,fn,why])=>'<details><summary>'+n+'</summary><p>'+why+'</p>'+symbols.filter(fn).map(s=>escape(s.name)).join(' · ')+'</details>').join(''))
+  }
+
+  const phases=()=>book.cycles?.day===selection.day?book.cycles.phases:{}
+  const scenario=(stock,held)=>Insights.decision(stock,held,phases()[stock.symbol])
+  function cycleForm(s,i){
+    return '<form class="record cycle" data-index="'+i+'">'+Insights.factors.map((name,j)=>{
+      const current=phases()[s.symbol]?.[j]
+      return '<label>'+name+'<select name="phase">'+[['unknown','Onbekend'],['up','Groei'],['flat','Stabiel'],['down','Krimp']].map(([value,label])=>
+        '<option value="'+value+'" '+(current===value?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'
+    }).join('')+'<button>Proef bijwerken</button></form><p>Zonder positie · '+scenario(s,false).action+'</p>'
+  }
+  function cycles(){
+    return info('Vier factoren',['De economische cyclus en de sectorcyclus hebben geen volledige gegevensreeks. De beursvergelijking en bedrijfsgroei hieronder zijn aanwijzingen. Kies voor deze historische proef zelf de fasen per aandeel. Krimp bij één of meer fasen verandert een koopvoorstel in afwachten. Andere fasen laten de bestaande regels intact. De instellingen gelden alleen voor '+date+'.'])+
+      symbols.map((s,i)=>info(escape(s.name),[],
+        row('Economie','Geen macroreeks')+
+        row('Beurs · relatieve sterkte',escape(s.technical.find(x=>x.title==='Relatieve sterkte')?.value||'Onbekend'))+
+        row('Sector · '+escape(s.sector),escape(s.contrarian.find(x=>x.title==='Achterstand in 60 sessies')?.value||'Onbekend'))+
+        row('Bedrijf',escape(s.contrarian.find(x=>x.title==='Bedrijfsgroei')?.value||'Onbekend'))+cycleForm(s,i))).join('')
   }
   function stocks(){
     const list=symbols.map((stock,i)=>{
@@ -97,20 +123,41 @@
       return `<a class="stock" href="#analyse/${i}"><strong>${escape(stock.name)}</strong><span>${escape(stock.route)} · ${stock.total.toLocaleString('nl-NL')}/100</span>
       <b class="action ${s.action==='Kopen'?'up':'wait'}">${s.action}</b>${arrow}</a>`
     }).join('')
-    return `<article class="panel"><h2>Historische proef · ${date}</h2><p>Vijf kandidaten uit de aandelenselectie. De proef gaat uit van een lege positie. Dit zijn geen actuele opdrachten.</p>${list||'Onvoldoende gegevens.'}
+    return `<article class="panel"><h2>Historische proef · ${date}</h2><p>Kandidaten uit de aandelenselectie. De proef gaat uit van een lege positie. Dit zijn geen actuele opdrachten.</p>${list||'Onvoldoende gegevens.'}
       <a class="link" href="aandelen/index.html#topFive">Open de volledige selectie →</a></article>`
+  }
+  function turboCheck(){
+    try{return Insights.turbo(JSON.parse(sessionStorage.getItem('denkmachine.turbotoets')),Date.now(),Adyen)}
+    catch{return null}
+  }
+  function productReport(){
+    const t=turboCheck()
+    return info('Adyen · Handmatige producttoets',[
+      'De producttoets vergelijkt de richting met de trend, de stopafstand met de beweeglijkheid en de spread en financieringskosten met de grenzen van de simulator. De spread geeft een indicatie van de verhandelbaarheid. Orderboekdiepte ontbreekt.',
+      'De toets geldt in dit tabblad maximaal 30 minuten tijdens beursuren. De hefboom is ter informatie. Het volledige productbedrag kan verloren gaan.'
+    ],t?row('Product',escape(t.id))+row('Toets',t.action)+row('Koers van',Adyen.stamp(t.at))+
+      row('Stopafstand',percent(t.stop,false))+row('Hefboom',t.leverage.toLocaleString('nl-NL',{maximumFractionDigits:2})+'×'):
+      'Wachten · Geen actuele producttoets.')
+  }
+  function investment(){
+    const quotes=book.paper?.quotes||[]
+    return info('Bitcoin als belegging · Historische proef',[
+      'Deze vergelijking gebruikt de laatste tien ingevoerde dagsloten van je BTC-proef. Er is geen verbinding met een wallet. Bij minder dan tien dagen geldt afwachten.',
+      'Zonder positie is het proefsignaal kopen bij een koers boven het vijfdaags gemiddelde dat ook boven het tiendaags gemiddelde ligt. Met positie geldt verkopen wanneer zowel de koers als het vijfdaags gemiddelde onder het tiendaags gemiddelde liggen. Anders geldt vasthouden.'
+    ],row('Laatste proefdag',quotes.length?quotes.at(-1).day.split('-').reverse().join('-'):'Geen invoer')+
+      row('Zonder BTC',Paper.investment(quotes,false))+row('Met BTC',Paper.investment(quotes,true)))
   }
   function detail(i){
     const a=totals.accounts[i]
     const links=[
       ['Aandelensimulator','aandelen/index.html#simulator','Test een verkoopdoel, terugkoop of langer aanhouden.'],
       ['Turbo toetsen','turbos/index.html#watch','Toets richting, spread, hefboom, financiering en de afstand tot de stop-loss. Bij knock-out kan de hele inzet verloren gaan.'],
-      ['Handelsstatus','#handel','Geen koersen of wallet gekoppeld. Je ziet alleen de ingevoerde bedragen. Er worden geen transacties uitgevoerd.']
+      ['Open cryptoproef','#handel','Belegging · Afwachten. Geen actuele cryptokoers of wallet gekoppeld. Aparte handelsproef · '+CryptoTrial.status(book.paper)+'.']
     ][i]
     return `<div class="pair"><article class="panel module">${icon(i)}<div class="eyebrow">Vermogen in ${names[i]}</div>
        <div class="balance">${money(a.balance)}</div><div class="growth ${tone(a.net)}">${money(a.net,true)} · ${percent(a.rate)}</div>
        <p>${links[2]}</p><a class="link" href="${links[1]}">${links[0]} →</a></article>
-       ${breakdown(a)}</div>${i===0?stocks():''}`
+       ${breakdown(a)}</div>${i===0?stocks():i===1?productReport():investment()}`
   }
   function analyse(i){
     const s=symbols[i]
@@ -160,7 +207,7 @@
     node.innerHTML='<h3>'+(count?correct+' van '+count+' juist':'Nog geen meetbare richtingsuitkomst')+'</h3>'+items
   }
   function history(){
-    return '<article class="panel info"><h2>Opgeslagen standen</h2><p>De laatste 100 handmatige standen in deze browser. Er worden geen orders of beslissingen van je broker ingelezen.</p>'+
+    return '<article class="panel info"><h2>Opgeslagen standen</h2><p>De laatste 100 standen in deze portefeuille, inclusief eventuele voorbeeldstanden. Er worden geen orders of beslissingen van je broker ingelezen.</p>'+
       (book.history.map(entry=>row(new Date(entry.at).toLocaleString('nl-NL'),money(calculate(entry.input).balance))).join('')||
         '<p>Nog geen standen opgeslagen. Bewerk je bedragen om een eerste stand vast te leggen.</p>')+'</article>'
   }
@@ -176,33 +223,44 @@
   }
   function more(page,id){
     switch(page){
+      case 'resultaat':return summaryPage()
+      case 'techniek':return factors('technical')
+      case 'fundament':return categories()+factors('fundamental')
+      case 'cycli':return cycles()
+      case 'tests':return info('Historische simulaties',['Vergelijk de uitkomsten van de verkoopregels met vasthouden. Een simulatie verandert je portefeuille niet.'],
+        '<a class="link" href="aandelen/index.html#backtest">Aandelen testen →</a><br><a class="link" href="turbos/index.html#vergelijken">Turbo’s vergelijken →</a>')+retrospective()
       case 'analyse':return analyse(id)
-      case 'historie':return history()+retrospective()
-      case 'prestaties':return performance()+retrospective()
+      case 'historie':return journal()+history()+retrospective()
+      case 'prestaties':return report()+performance()+retrospective()
       case 'strategie':return info('Drie aparte onderdelen',[
         'Aandelen volgen de bestaande trend- en herstelstrategie. De historische selectie combineert koersgedrag en bedrijfscijfers.',
         'Bij turbo’s beoordeel je het product afzonderlijk. Een gunstig aandeel kan nog steeds een turbo met een te krappe stop-loss hebben.',
-        'Voor crypto ontbreken actuele marktgegevens. De economische, sector- en bedrijfscyclus worden nog niet apart gemeten.'
+        'Voor crypto ontbreken actuele marktgegevens. Bij Cycli kun je zelf vier fasen invoeren voor de historische aandelenproef.'
       ],'<a class="link" href="aandelen/index.html#backtest">Vergelijk historische strategieën →</a>')
       case 'risico':return info('Open resultaat en verlies',[
         'Het open resultaat kan nog veranderen. Een turbo kan bij een knock-out waardeloos worden. Crypto kan sterk in waarde schommelen.',
         'Zonder aantallen, posities en actuele koersen is het maximale portefeuilleverlies niet vast te stellen.'
       ],totals.accounts.map((a,i)=>row(names[i]+' · open',sum(a.open))).join(''))
       case 'algoritme':return info('Hoe komt het voorstel tot stand?',[
-        'Het nettoresultaat is gerealiseerde winst min gerealiseerd verlies plus het open resultaat min kosten. De geldpot telt daar het startkapitaal en de stortingen bij op.',
+        'Het nettoresultaat is gerealiseerde winst min gerealiseerd verlies plus het open resultaat min kosten. De geldpot telt het startkapitaal en de stortingen erbij op en trekt opnames af.',
         'De aandelenproef rangschikt de bestaande selectie op historische scores. Voor een koopvoorbeeld gelden vier voorwaarden tegelijk. De fundamentele score is minimaal 70, de koers ligt boven het 50-daags gemiddelde dat boven het 200-daags gemiddelde ligt, RSI is 45 tot onder 70 en het MACD-histogram stijgt.',
         'Bij een bestaande voorbeeldpositie geldt verkopen als de koers onder het 50-daags gemiddelde ligt, dat gemiddelde onder het 200-daags gemiddelde ligt en het MACD-histogram daalt. Anders geldt vasthouden. Bij onvoldoende gegevens geldt afwachten.',
-        'Dit zijn illustratieve regels zonder bewezen voorspelkracht. De proef kent je werkelijke posities niet en verwerkt geen transactiekosten. Voor turbo’s en crypto staat geen automatische actie aan.'
+        'Dit zijn illustratieve regels zonder bewezen voorspelkracht. De risicoklasse gebruikt de daling vanaf de jaartop. Bij 30% of meer is die hoog, vanaf 10% middel en daaronder lager. De cyclische proef kan een koopvoorstel tegenhouden. De proef kent je werkelijke posities niet en verwerkt geen transactiekosten. Voor turbo’s en crypto staat geen automatische actie aan.'
       ])
-      case 'handel':return info('Automatische handel staat uit',[
-        'Er is geen verbinding met een wallet of handelsplatform. Denkmachine vraagt niet naar sleutels of herstelzinnen.',
-        'Het cryptosaldo hieronder is een handmatige stand. Er is geen actieve handelsrobot, doorlopende bewaking of noodstop.'
-      ],row('Saldo crypto',money(totals.accounts[2].balance)))
+      case 'handel':return CryptoTrial.page({book,info,row,sum,money,demo})
     }
   }
+  let expiry
   function render(){
+    clearTimeout(expiry)
     let [page,id]=location.hash.slice(1).split('/')
     if(!Object.hasOwn(titles,page))page='overzicht'
+    const last=turboCheck()
+    if(last&&['overzicht','turbos'].includes(page)){
+      const untilClose=Date.parse(Adyen.clock(last.at).day+'T'+Adyen.close(Adyen.clock(last.at).day)+'Z')-
+        Date.parse(Adyen.stamp(last.at).replace(' ','T')+'Z')
+      expiry=setTimeout(render,Math.max(1,last.at+Math.min(untilClose,1800000)-Date.now()+1))
+    }
     totals=calculate(book.input)
     document.title=titles[page]+' · Denkmachine'
     $('mode').textContent=demo?'Rekenvoorbeeld':'Eigen bedragen'
@@ -211,10 +269,27 @@
       else a.removeAttribute('aria-current')
     })
     const i=ids.indexOf(page)
-    const content=page==='overzicht'?overview():i>=0?detail(i):more(page,Number(id)||0)
-    $('screen').innerHTML=`<div class="heading">${page==='overzicht'?'':'<a class="back" href="#overzicht">← Overzicht</a>'}
-      <h1 tabindex="-1">${titles[page]}</h1>
-      <button data-edit><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 17l4-1L18 5l-3-3L4 13zm9-12 3 3"/></svg>Bedragen bewerken</button></div>${content}`
+    $('sourceState').textContent=demo?'Demogegevens · Geen live orders':'Eigen invoer · Geen live koppeling'
+    const content=page==='overzicht'?Dashboard.build({book,t:totals,money,percent,tone,sum,row,escape,demo,date,selection,cycles:phases(),turbo:turboCheck()}):i>=0?detail(i):more(page,Number(id)||0)
+    $('screen').innerHTML=page==='overzicht'?content:
+      '<div class="heading"><a class="back" href="#overzicht">← Overzicht</a><h1 tabindex="-1">'+titles[page]+'</h1></div>'+content
+    if(page==='handel')CryptoTrial.bind(book,()=>{save(book.input);render()})
+    for(const form of document.querySelectorAll('.cycle'))form.onsubmit=e=>{
+      e.preventDefault()
+      const symbol=symbols[form.dataset.index].symbol
+      book.cycles={day:selection.day,phases:{...phases(),[symbol]:new FormData(form).getAll('phase')}}
+      save(book.input)
+      render()
+    }
+    if($('tradeForm'))$('tradeForm').onsubmit=e=>{
+      e.preventDefault()
+      const f=e.target.elements
+      const cost=Math.round(f.cost.valueAsNumber*100)
+      const trade={at:Date.now(),i:Number(f.account.value),name:f.instrument.value.trim(),cost,net:Math.round(f.gross.valueAsNumber*100)-cost}
+      book.trades=[...(book.trades||[]),trade]
+      save(book.input)
+      render()
+    }
     for(const button of document.querySelectorAll('[data-record]'))button.onclick=()=>{
       const s=symbols[Number(id)||0]
       const {action}=scenario(s,button.dataset.record==='held')
@@ -222,7 +297,11 @@
       render()
     }
     review()
-    if($('pot'))drawPot($('pot'),totals.progress)
+    if($('pot')){
+      drawPot($('pot'),totals.progress,priorLevel)
+      priorLevel=totals.progress
+      Dashboard.growth(book,money,tone)
+    }
     for(const button of document.querySelectorAll('[data-edit]'))button.onclick=edit
   }
 
@@ -231,7 +310,7 @@
     $('formInfo').textContent=demo?'Je bewerkt het rekenvoorbeeld. Eigen bedragen blijven apart.':'Je eigen bedragen worden lokaal op dit apparaat opgeslagen.'
     const field=(name,label,value,negative=false)=>'<label>'+label+'<input type="number" step=".01" required min="'+(negative?-999999999.99:0)+'" max="999999999.99" name="'+name+'" value="'+(value/100).toFixed(2)+'"></label>'
     $('fields').innerHTML=field('goal','Vermogensdoel in euro’s · 0 voor geen doel',book.input.goal)+book.input.accounts.map((a,i)=>
-      '<fieldset><legend>'+names[i]+'</legend>'+fields.map((f,j)=>field(i+f,labels[j],a[f],f==='open')).join('')+'</fieldset>').join('')
+      '<fieldset><legend>'+names[i]+'</legend>'+fields.map((f,j)=>field(i+f,labels[j],a[f]??0,f==='open')).join('')+'</fieldset>').join('')
     $('edit').showModal()
     $('edit').scrollTop=0
   }
@@ -247,6 +326,7 @@
   for(const button of document.querySelectorAll('.close,.cancel'))button.onclick=()=>button.closest('dialog').close()
   $('mode').onclick=()=>$('choose').showModal()
   function switchMode(value){
+    priorLevel=undefined
     demo=value
     $('notice').textContent=''
     try{localStorage.setItem(key+'mode',demo?'voorbeeld':'eigen')}catch{}
@@ -256,6 +336,7 @@
   }
   $('demo').onclick=()=>switchMode(true)
   $('own').onclick=()=>switchMode(false)
+  window.addEventListener('pageshow',e=>{if(e.persisted)render()})
   window.addEventListener('hashchange',()=>{
     $('notice').textContent=''
     render()
@@ -263,6 +344,7 @@
     document.querySelector('h1').focus({preventScroll:true})
   })
   try{demo=localStorage.getItem(key+'mode')!=='eigen'}catch{}
+  for(const a of document.querySelectorAll('[data-icon]'))a.insertAdjacentHTML('afterbegin',Dashboard.glyph(a.dataset.icon))
   book=load()
   render()
 })()

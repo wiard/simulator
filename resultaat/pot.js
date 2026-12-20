@@ -1,62 +1,41 @@
 'use strict'
-// De hoogte van de stapels volgt het aandeel van het vermogensdoel. Geen willekeurige koersen.
-function drawPot(element,progress){
-  const fill=Math.max(0,Math.min(1,(progress||0)/100))
-  const stacks=[[104,237,1.04],[197,237,.89],[150,252,1.1],[95,269,.76],[203,270,.96],[148,283,.65]]
-  const coins=stacks.map(([x,y,factor],index)=>{
-    const count=Math.round(fill*18*factor)
-    return Array.from({length:count},(_,i)=>{
-      const dx=Math.sin(i*53+index)*2
-      return '<use href="#coin" x="'+(x+dx)+'" y="'+(y-i*8)+'" opacity="'+(.74+.26*i/count)+'"/>'
-    }).join('')
+// Vaste geometrie per munt. Dezelfde stand en hetzelfde doel geven altijd hetzelfde beeld.
+function drawPot(element,progress,previous){
+  const level=n=>Math.min(1,Math.max(0,(n||0)/100))
+  const columns=[[86,236,30],[160,237,27],[235,236,33],[121,246,35],[201,246,32],
+    [76,255,24],[139,259,22],[192,258,23],[239,252,31]]
+  const coins=columns.map(([x,y,count],j)=>{
+    const stack=Array.from({length:count},(_,i)=>{
+      const dx=2.7*Math.sin(i*53+j)
+      const opacity=f=>Math.max(0,Math.min(1,count*level(f)-i))
+      const animate=previous!=null&&opacity(previous)!==opacity(progress)&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+      const angle=Math.sin(16*j+i)*4
+      return '<use href="#gold" transform="translate('+(x+dx)+' '+(y-i*4.25)+') rotate('+angle+')" opacity="'+opacity(progress)+'">'+
+        (animate?'<animate attributeName="opacity" from="'+opacity(previous)+'" to="'+opacity(progress)+'" dur=".45s"/>':'')+'</use>'
+    })
+    return stack.join('')
   }).join('')
-  element.innerHTML=`<svg viewBox="0 0 300 340" aria-hidden="true">
-  <defs>
-    <linearGradient id="glass">
-      <stop stop-color="#b1ece2" stop-opacity=".46"/><stop offset=".04" stop-color="#659c93" stop-opacity=".2"/>
-      <stop offset=".12" stop-color="#d8fff6" stop-opacity=".12"/><stop offset=".24" stop-color="#294842" stop-opacity=".15"/>
-      <stop offset=".5" stop-color="#082823" stop-opacity=".22"/><stop offset=".77" stop-color="#14342d" stop-opacity=".1"/>
-      <stop offset=".89" stop-color="#c5fff0" stop-opacity=".15"/><stop offset=".97" stop-color="#356b5a" stop-opacity=".3"/>
-      <stop offset="1" stop-color="#d1fff6" stop-opacity=".5"/>
-    </linearGradient>
-    <linearGradient id="rim"><stop stop-color="#589481"/><stop offset=".18" stop-color="#d4fff3"/><stop offset=".43" stop-color="#5a9788"/>
-      <stop offset=".74" stop-color="#204c45"/><stop offset=".92" stop-color="#cbffed"/><stop offset="1" stop-color="#437969"/></linearGradient>
-    <linearGradient id="edge">
-      <stop stop-color="#0b493a"/><stop offset=".09" stop-color="#39a572"/><stop offset=".26" stop-color="#a0f4ba"/>
-      <stop offset=".32" stop-color="#5dd993"/><stop offset=".46" stop-color="#29985f"/><stop offset=".72" stop-color="#0b4b37"/>
-      <stop offset=".89" stop-color="#268260"/><stop offset="1" stop-color="#062b28"/>
-    </linearGradient>
-    <linearGradient id="face" x1="0" x2="1" y1="0" y2=".6">
-      <stop stop-color="#ddffcd"/><stop offset=".42" stop-color="#8ae7a5"/><stop offset="1" stop-color="#309a63"/>
-    </linearGradient>
-    <radialGradient id="light"><stop stop-color="#67eaaa" stop-opacity=".35"/><stop offset="1" stop-color="#63eca3" stop-opacity="0"/></radialGradient>
-    <g id="coin">
-      <path d="M-39-6v7a39 12 0 0 0 78 0v-7" fill="url(#edge)" stroke="#0f4934" stroke-width="1.2"/>
-      <ellipse cy="1" rx="38.5" ry="11" fill="none" stroke="#83e9a5" stroke-dasharray=".65 3" stroke-width="2.8" opacity=".55"/>
-      <ellipse cy="-6" rx="39" ry="12" fill="url(#face)" stroke="#a1edb2"/>
-      <ellipse cy="-6" rx="34" ry="9.5" fill="none" stroke="#328c5c"/>
-      <ellipse cy="-5" rx="33" ry="9" fill="none" stroke="#c6ffce" opacity=".8"/>
-      <text transform="translate(0 0) scale(1.3 .5)" text-anchor="middle" fill="#257f53" font-size="32" font-weight="600">€</text>
-    </g>
-    <path id="vessel" d="M70 52Q74 66 55 79Q31 94 31 126V268Q31 309 150 309Q269 309 269 268V126Q269 94 245 79Q226 66 230 52Z"/>
-    <clipPath id="inside"><use href="#vessel"/></clipPath>
-  </defs>
-  <ellipse cx="150" cy="301" rx="150" ry="39" fill="url(#light)"/>
-  <ellipse cx="150" cy="299" rx="109" ry="17" fill="#040f0d" opacity=".65"/>
-  <use href="#vessel" fill="#11312d" fill-opacity=".72"/>
-  <ellipse cx="150" cy="267" rx="114" ry="35" fill="#0d2520" stroke="#477668"/>
-  <g clip-path="url(#inside)">
-    <ellipse cx="150" cy="210" rx="157" ry="157" fill="url(#light)"/>
-    <g class="coins">${coins}</g>
-  </g>
-  <use href="#vessel" fill="url(#glass)" stroke="url(#rim)" stroke-width="1.6"/>
-  <path d="M37 273C55 313 245 313 263 273M63 81Q150 110 237 81" fill="none" stroke="url(#rim)" stroke-width="2" opacity=".6"/>
-  <path d="M54 239V125Q54 98 76 87" stroke="#e0fff8" opacity=".19" stroke-width="10" stroke-linecap="round" fill="none"/>
-  <path d="M40 166V125Q39 104 56 92M251 145V260Q251 272 241 278" stroke="#ebfffc" opacity=".58" stroke-width="3" stroke-linecap="round" fill="none"/>
-  <path d="M234 234V122Q234 103 220 92" stroke="#f1fffb" opacity=".12" stroke-width="13" stroke-linecap="round" fill="none"/>
-  <path d="M63 38V58C63 84 237 84 237 58V38" fill="url(#glass)" stroke="url(#rim)" stroke-width="2"/>
-  <ellipse cx="150" cy="38" rx="87" ry="19" fill="#223f3b" stroke="url(#rim)" stroke-width="4"/>
-  <ellipse cx="150" cy="39" rx="79" ry="13" fill="#0a1c19" stroke="#9de7d1" stroke-opacity=".5"/>
-  <path d="M64 49C70 73 230 73 236 49M69 70Q150 100 231 70" fill="none" stroke="url(#rim)" stroke-width="2" opacity=".7"/>
+  element.innerHTML=`<svg viewBox="0 0 300 300" aria-hidden="true">
+    <defs>
+      <linearGradient id="gold-edge">
+        <stop stop-color="#843202"/><stop offset=".09" stop-color="#ffb222"/><stop offset=".2" stop-color="#fff089"/>
+        <stop offset=".3" stop-color="#ffb016"/><stop offset=".53" stop-color="#b54a00"/>
+        <stop offset=".67" stop-color="#763100"/><stop offset=".84" stop-color="#ffc22b"/>
+        <stop offset=".94" stop-color="#ffe992"/><stop offset="1" stop-color="#8f3600"/>
+      </linearGradient>
+      <linearGradient id="gold-face" x1="0" x2="1" y1="0" y2=".6">
+        <stop stop-color="#fffbd0"/><stop offset=".4" stop-color="#ffe250"/><stop offset="1" stop-color="#ee8500"/>
+      </linearGradient>
+      <g id="gold">
+        <path d="M-25-4V0a25 6 0 0 0 50 0v-4" fill="url(#gold-edge)" stroke="#ae4d00" stroke-width=".8"/>
+        <ellipse rx="24.8" ry="5.6" fill="none" stroke="#ffe775" stroke-dasharray=".6 1.7" stroke-width="2" opacity=".65"/>
+        <ellipse cy="-4" rx="25" ry="6" fill="url(#gold-face)" stroke="#ffe96c"/>
+        <ellipse cy="-4" rx="21.5" ry="4.6" fill="none" stroke="#d38206" stroke-width=".7"/>
+        <text transform="translate(0 -1) scale(1.2 .42)" text-anchor="middle" fill="#d68305" font-size="21" font-weight="600">€</text>
+      </g>
+      <clipPath id="inside"><path d="M38 138Q38 72 150 72T262 138V233Q262 272 220 272H83Q38 272 38 232Z"/></clipPath>
+    </defs>
+    <g clip-path="url(#inside)">${coins}</g>
+    <image href="assets/geldpot.png" width="300" height="300"/>
   </svg>`
 }
