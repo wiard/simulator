@@ -4,9 +4,28 @@ Open [index.html](index.html) rechtstreeks in je browser voor de historische ver
 
 ## Kies een aandeel
 
-De keuzelijst bevat de 30 aandelen van de [AEX per 21 december 2026](https://www.euronext.com/en/about/media/euronext-press-releases/euronext-announces-december-2026-quarterly-review-results-aexr) en Apple, Microsoft, NVIDIA en de aandelenklassen A en C van Alphabet (Google). De pagina laadt uitsluitend de gekozen koersreeks. Je kunt op de website rechtstreeks een aandeel openen met `?aandeel=ASML.AS` of `?aandeel=NVDA`. De standaardkeuze is Adyen.
+De keuzelijst bevat de 30 aandelen van de [AEX per 21 december 2026](https://www.euronext.com/en/about/media/euronext-press-releases/euronext-announces-december-2026-quarterly-review-results-aexr) en Apple, Microsoft, NVIDIA en de aandelenklassen A en C van Alphabet (Google). De simulator laadt de gekozen koersreeks. De grafieken onderaan laden andere reeksen pas bij het scrollen. Je kunt op de website rechtstreeks een aandeel openen met `?aandeel=ASML.AS` of `?aandeel=NVDA`. De standaardkeuze is Adyen.
 
 Bij wisselen blijft het aantal aandelen staan en wordt de rekenprijs het laatste slot van het gekozen fonds. De verkoopprijs wordt leeggemaakt. De simulatie rekent in EUR voor de AEX en USD voor Nasdaq. De vaste kosten gelden in diezelfde valuta. Het model bevat geen valutaomrekening, dividend of belasting. [WDP](https://wdp.eu/en/investors/shareholder-information/share/) heeft een gezamenlijk orderboek met Brussel als referentiemarkt.
+
+## Lange termijn
+
+Open [de grafieken](http://127.0.0.1:8765/#lange-termijn) via de lokale webserver. Elke notering in `markets.js` krijgt een eigen kaart. De bij het openen gekozen notering staat vooraan. Je periodekeuze wordt per ticker in deze browser bewaard. De grafiek reageert op de muis, aanraking en de pijltjestoetsen.
+
+De grafiek leest de OHLC-dagreeks uit `prices/<ticker>.js`, net als de simulator. Een optioneel archief voegt alleen oudere beursdagen toe. Bij Adyen tellen latere dagsloten uit `data/adyen.json` mee. Het koersrendement per aandeel loopt van het eerste beschikbare slot op of na de kalendergrens tot het laatste slot, in de noteringsvaluta, zonder dividend en kosten. Een week speling aan het begin vangt weekenden en feestdagen op. Bij een te korte reeks blijft het gekozen venster leeg. Max gebruikt de volledige beschikbare historie.
+
+SMA50 en SMA200 gebruiken respectievelijk 50 en 200 dagkoersen, ook van vóór het venster. Drie jaar toont weeksloten en vijf jaar en Max tonen maandsloten, steeds met het werkelijke begin- en eindpunt. De gemiddelden starten zodra er voldoende dagkoersen zijn. De logaritmische schaal is beschikbaar vanaf drie jaar historie bij de lange vensters.
+
+### Eenmalig oudere koersen toevoegen
+
+Gebruik alleen lokale bestanden waarvoor het beoogde gebruik is toegestaan. [Yahoo Finance](https://in.help.yahoo.com/kb/SLN2310.html) beperkt herdistributie. De import maakt geen netwerkverbinding en wordt nooit automatisch uitgevoerd. Bewaar de bronbestanden buiten deze repository. Het invoerformaat is gelijk aan de dagbestanden in `QUOTE_DIR` van `update.mjs`, bijvoorbeeld `ADYEN.AS-1d.json` met `chart.result[0]`, `meta`, `timestamp` en `indicators.quote[0]`.
+
+```sh
+node scripts/backfill-ohlc /pad/naar/dagbestanden ADYEN.AS
+node --test chart.test.cjs
+```
+
+Laat de ticker weg om alle noteringen uit de map in één keer te verwerken. Dan moet voor elke notering een bestand aanwezig zijn. Het script valideert de hele selectie, inclusief het overlappende slot en de aansluiting op de recente reeks. Het schrijft alleen archieven met extra historie naar `data/<ticker>-ohlc.json` en registreert die in `data/ohlc-index.json`. Een archief bevat `symbol`, `currency`, `source` en een oplopende lijst `days` met velden `d, o, h, l, c`. Controleer de bestanden en de publicatierechten voordat je de gegevens toevoegt aan Git. De lokale HTTP-server is nodig om deze JSON te laden.
 
 ## Een beursdag naspelen
 

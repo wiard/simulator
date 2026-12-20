@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+'use strict'
+// Handmatige, lokale import uit dezelfde Yahoo Finance-dagbestanden als QUOTE_DIR in update.mjs.
+// Geen netwerkverzoeken, geen wijziging aan prices, geen publicatie.
+const fs=require('node:fs')
+const path=require('node:path')
+const {instruments}=require('../markets.js')
+const root=path.resolve(__dirname,'..')
+const read=file=>fs.readFileSync(file,'utf8')
+const json=file=>JSON.parse(read(file))
+const gap=(a,b)=>Date.parse(b)-Date.parse(a)>7*86400000
+
+function parseDaily(m,source){
+  const r=source.chart?.result?.[0]
+  const meta=r?.meta
+  const exchange=m.us?'NMS':m.symbol==='WDP.BR'?'BRU':'AMS'
+  if(meta?.symbol!==m.symbol||meta.currency!==m.currency||meta.exchangeName!==exchange||
+      meta.dataGranularity!=='1d'||!r.timestamp?.length)throw Error('Controleer fonds, valuta, beurs en daginterval')
+  const q=r.indicators.quote[0]
+  let prev
+  return r.timestamp.map((t,i)=>{
+    if(!Number.isInteger(t))throw Error('Ongeldige tijdstempel')
+    const d=new Date(1000*t).toISOString().slice(0,10)
+    const raw=['open','high','low','close'].map(k=>q[k][i])
+    const [o,h,l,c]=raw.map(x=>Math.round(x*1000)/1000)
+    if(!raw.every(Number.isFinite)||l<=0||l>Math.min(o,c)||h<Math.max(o,c)||
+        prev&&(prev>=d||gap(prev,d)))throw Error('Ongeldige of onderbroken OHLC-reeks op '+d)
+    prev=d
+    return {d,o,h,l,c}
+  })
+}
+
+function extend(archive,source,recent){
+  const first=recent[0].d
+  const byDay=new Map([...archive,...recent].map(r=>[r.d,r]))
+  let overlap=false
+  for(const row of source){
+    const same=byDay.get(row.d)
+    if(same&&Math.abs(same.c-row.c)>.005001)throw Error('Afwijkende slotkoers op '+row.d+' (controleer splitsingen)')
+    if(same&&row.d>=first)overlap=true
+    // Alleen aanvullen vóór de momentopname. Deze bepaalt het laatste officiële slot.
+    if(row.d<first&&!same)byDay.set(row.d,row)
+  }
+  if(!overlap)throw Error('Geen gedeelde beursdag met de simulator')
+  const days=[...byDay.values()].sort((a,b)=>a.d.localeCompare(b.d))
+  if(days.some((r,i)=>i&&gap(days[i-1].d,r.d)))throw Error('Gat tussen de reeksen')
+  return days
+}
+
+function save(file,value){
+  fs.writeFileSync(file+'.new',JSON.stringify(value)+'\n')
+  fs.renameSync(file+'.new',file)
+}
+
+function main(dir,symbols){
+  if(!dir)throw Error('Gebruik: node scripts/backfill-ohlc MAP [ADYEN.AS NVDA ...]')
+  const index=path.join(root,'data','ohlc-index.json')
+  const list=new Set(json(index))
+  const chosen=symbols.length?[...new Set(symbols)]:instruments.map(m=>m.symbol)
+  const batch=[]
+  for(const symbol of chosen){
+    try{
+      const market=instruments.find(m=>m.symbol===symbol)
+      if(!market)throw Error('Onbekend symbool')
+      const source=parseDaily(market,json(path.join(dir,symbol+'-1d.json')))
+      const text=read(path.join(root,'prices',symbol+'.js'))
+      const prefix='stockData['+JSON.stringify(symbol)+']='
+      if(!text.startsWith(prefix))throw Error('Onjuist symbool in prices')
+      const recent=JSON.parse(text.slice(prefix.length)).map(([d,o,h,l,c])=>({d,o,h,l,c}))
+      const file=path.join(root,'data',symbol+'-ohlc.json')
+      const previous=fs.existsSync(file)?json(file):null
+      if(previous&&(previous.symbol!==symbol||previous.currency!==market.currency||
+          previous.days.at(-1).d>recent.at(-1).d))throw Error('Bestaand archief komt niet overeen')
+      const days=extend(previous?.days||[],source,recent)
+      if(days[0].d===recent[0].d){console.log(symbol,'geen oudere koersen');continue}
+      batch.push({file,data:{symbol,currency:market.currency,source:'Yahoo Finance',days}})
+      list.add(symbol)
+    }catch(error){throw Error(symbol+' · '+error.message)}
+  }
+  for(const {file,data} of batch){
+    save(file,data)
+    console.log(data.symbol,data.days.length,data.days[0].d,data.days.at(-1).d)
+  }
+  if(batch.length)save(index,[...list].sort())
+}
+if(require.main===module)main(process.argv[2],process.argv.slice(3))
+module.exports={parseDaily,extend}
