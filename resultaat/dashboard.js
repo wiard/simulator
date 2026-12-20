@@ -1,19 +1,6 @@
 'use strict'
 const Dashboard=(()=>{
-  const paths={
-    home:'M2 11 12 2l10 9h-3v10h-5v-7h-4v7H5V11Z',
-    stocks:'M3 21v-7h4v7H3Zm7 0V9h4v12h-4Zm7 0V3h4v18h-4Z',
-    bolt:'M11 2h9l-6 8h6L7 23l3-10H4Z',
-    bitcoin:'M9 5l-3 14m6-17-.5 3m5-2-.5 3M8 19l-.5 3M13 20l-.5 3M6 4l10 2c5 1 4 7-1 6L8 10m-3 8 9 2c5 1 7-7 1-8',
-    trend:'M2 18 9 11l4 4 9-10m-7 0h7v7',
-    layers:'m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5',
-    target:'M21 10a9 9 0 1 1-7-7m2 9a4 4 0 1 1-4-4m0 4 8-8m-3 3V4l3-3v3h3l-3 3Z',
-    trophy:'M6 3h12v5c0 11-12 11-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 4v5m-5 0h10',
-    date:'M3 5h18v16H3ZM7 2v6m10-6v6M3 11h18m-14 4h1m4 0h1m4 0h1',
-    edit:'M3 21l5-1L22 6l-4-4L4 16ZM15 5l4 4',
-    next:'M9 5l7 7-7 7',check:'m5 12 4 4L19 6',cross:'m6 6 12 12M6 18 18 6',neutral:'M5 12h14'
-  }
-  const glyph=key=>'<svg aria-hidden="true" viewBox="0 0 24 24" class="glyph" fill="'+(['stocks','bolt','home'].includes(key)?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>'
+  const glyph=Denkmachine.glyph
   const heading=(key,title)=>'<h2>'+glyph(key)+title+'</h2>'
   const types=['stocks','bolt','bitcoin']
   let period='half'

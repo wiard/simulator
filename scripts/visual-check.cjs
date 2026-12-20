@@ -48,8 +48,8 @@ async function run(){
           if(phase==='voor')return
           const audit=await p.evaluate(()=>{
             const results=[],issues=[]
-            const nav=document.querySelector('main>nav').getBoundingClientRect()
-            for(const item of document.querySelectorAll('header>*')){
+            const nav=document.querySelector('header .bar nav').getBoundingClientRect()
+            for(const item of document.querySelectorAll('header .brand,.market-tools')){
               const rect=item.getBoundingClientRect()
               if(nav.left<rect.right&&rect.left<nav.right&&nav.top<rect.bottom&&rect.top<nav.bottom)
                 issues.push('Navigatie overlapt '+item.tagName)
@@ -112,7 +112,7 @@ async function run(){
         await p.evaluate(()=>Promise.all([400,500,600].map(w=>document.fonts.load(w+' 16px "IBM Plex Sans"')).concat(document.fonts.load('500 14px "IBM Plex Mono"'))))
         assert.ok(await p.evaluate(()=>document.fonts.size>=4&&[...document.fonts].every(font=>font.status==='loaded')))
         if(width===1440){
-          for(const selector of ['main>nav a:not([aria-current])',turbo?'.testLink':'.rankButton','#inputs summary']){
+          for(const selector of ['header .bar nav a:not([aria-current])',turbo?'.testLink':'.rankButton','#inputs summary']){
             await p.hover(selector)
             await capture('hover '+selector)
           }

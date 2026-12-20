@@ -1,6 +1,5 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--page);color:var(--ink);font:400 16px/1.45 var(--sans);font-variant-numeric:tabular-nums}
-.wrap{width:min(1640px,96%);margin:auto}
 a{color:inherit;text-decoration:none}
 button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
 button,select{cursor:pointer;background:var(--control);border:1px solid var(--control-line);border-radius:10px;font-size:14px;font-weight:500;min-height:40px;padding:8px 14px}
@@ -21,21 +20,11 @@ small{font-size:clamp(13px,.94vw,16px)}
 .down,#error{color:var(--red)}
 .wait{color:var(--amber)}
 .sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
-.row,.bar,.brand,nav,.toolbar,.heading,footer,.line,.contribution,.candidate,.meter-row,.subhead{display:flex;align-items:center;gap:12px}
-.row,.bar,.heading,footer,.line,.meter-row{justify-content:space-between}
-.glyph{width:1.15em;height:1.15em;flex:none}
+.row,.deeper nav,.toolbar,.heading,footer,.line,.contribution,.candidate,.meter-row,.subhead{display:flex;align-items:center;gap:12px}
+.row,.heading,footer,.line,.meter-row{justify-content:space-between}
 h2 .glyph{color:var(--symbol)}
-.bar{padding:18px 0 14px;border-bottom:1px solid var(--rule)}
-.brand{font-size:clamp(24px,2.4vw,41px);font-weight:600;letter-spacing:.025em;line-height:1}
-.brain{display:block;width:1.94em;color:var(--brain);filter:drop-shadow(0 0 9px var(--brain-glow))}
-.brand small{display:block;font-size:.411em;margin-top:.45em;letter-spacing:.015em;text-transform:uppercase;color:var(--tagline)}
-.bar nav{gap:clamp(6px,1vw,18px)}
-.bar nav a,.deeper a,.more{display:inline-flex;align-items:center;gap:8px;color:var(--link);font-size:clamp(14px,1.15vw,19px);font-weight:500}
-.bar nav a{padding:11px 15px;border-radius:12px;border:1px solid transparent}
-.bar nav a:last-child{background:var(--nav-last);border-color:var(--nav-line)}
-.bar nav a:hover,.deeper a:hover{color:var(--green);background:var(--nav-hover)}
-.bar nav a[aria-current]{background:var(--active);border-color:var(--active-line);box-shadow:var(--active-glow)}
-.bar nav a[aria-current] svg{color:var(--green)}
+.deeper a,.more{display:inline-flex;align-items:center;gap:8px;color:var(--link);font-size:clamp(14px,1.15vw,19px);font-weight:500}
+.deeper a:hover{color:var(--green);background:var(--nav-hover)}
 .toolbar{padding:10px 0 16px;gap:14px;color:var(--sub);font-size:13px}
 .toolbar button{padding:6px 12px;min-height:34px;font-size:13px;color:var(--ink)}
 #mode{border-radius:24px}
@@ -168,7 +157,6 @@ summary{cursor:pointer;font-weight:500;color:var(--blue);padding-block:10px}
 #review h3{margin:24px 0 16px}
 hr{border:none;border-top:1px solid var(--rule)}
 @media(max-width:1240px){
-  .bar nav a{padding:10px;gap:6px}
   .machines{gap:7px}
   .machine span{font-size:12px}
   .machine{padding-inline:6px}
@@ -180,9 +168,6 @@ hr{border:none;border-top:1px solid var(--rule)}
   .summary-grid,.decision-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .decision-grid{margin-top:var(--gap)}
   .actions{grid-column:1/-1;grid-row:1;min-height:238px}
-  .brand{font-size:22px}
-  .bar nav{gap:4px}
-  .bar nav a{padding:9px}
   #pot{inset:-3% 0 3%}
   .pot-value{top:45%}
   .pot-value strong{font-size:min(49px,14cqw,calc(135cqw / var(--digits)))}
@@ -195,12 +180,7 @@ hr{border:none;border-top:1px solid var(--rule)}
   .sources{gap:20px}
 }
 @media(max-width:880px){
-  .bar{flex-direction:column;gap:16px}
-  .bar nav{width:100%;justify-content:space-between}
-  .bar nav a{padding:8px}
   .pair{grid-template-columns:1fr}
-  .wrap{width:calc(100% - 32px)}
-  .brand{font-size:27px}
 }
 @media(max-width:680px){
   .summary-grid,.decision-grid{grid-template-columns:1fr;gap:16px}
@@ -209,9 +189,6 @@ hr{border:none;border-top:1px solid var(--rule)}
   .vessel small{bottom:0}
   .vessel::before{inset:0}
   .pot-value strong{font-size:min(42px,12cqw,calc(133cqw / var(--digits)))}
-  .bar{padding:16px 0 8px;gap:12px}
-  .bar nav a{flex-direction:column;padding:7px 4px;gap:4px;line-height:1.15;font-size:12px;white-space:nowrap}
-  .bar nav a .glyph{width:20px;height:20px}
   .toolbar{gap:6px;flex-wrap:wrap;padding-bottom:12px}
   .toolbar button{font-size:12px;padding:6px 9px}
   #sourceState{order:3;flex:0 0 100%;text-align:center;font-size:12px}
@@ -242,7 +219,6 @@ hr{border:none;border-top:1px solid var(--rule)}
   #tradeForm label,#quoteForm label{width:100%}
 }
 @media(max-width:380px){
-  .bar nav a{font-size:11px;padding-inline:3px}
   .machine span{font-size:11px}
   .meter b{font-size:31px}
   .toolbar button{padding-inline:6px}

@@ -344,7 +344,7 @@
     document.querySelector('h1').focus({preventScroll:true})
   })
   try{demo=localStorage.getItem(key+'mode')!=='eigen'}catch{}
-  for(const a of document.querySelectorAll('[data-icon]'))a.insertAdjacentHTML('afterbegin',Dashboard.glyph(a.dataset.icon))
+  for(const a of document.querySelectorAll('main [data-icon]'))a.insertAdjacentHTML('afterbegin',Dashboard.glyph(a.dataset.icon))
   book=load()
   render()
 })()

@@ -4,20 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Turbo’s en sprinters · Simulator</title>
-<link rel="stylesheet" href="../style.css?v=9">
+<link rel="stylesheet" href="../style.css?v=10">
 </head>
 <body>
+<header data-section="turbos">
+  <noscript><nav class="wrap"><a href="../#overzicht">Overzicht</a> <a href="../aandelen/">Aandelen</a> <a href="../turbos/">Turbo’s</a> <a href="../#crypto">Crypto</a> <a href="../#resultaat">Mijn resultaat</a></nav></noscript>
+</header>
+<script src="../assets/header.js"></script>
 <main>
-<nav aria-label="Simulators">
-<a href="../index.html">Overzicht</a>
-<a href="../aandelen/index.html">Aandelen</a>
-<a href="./index.html" aria-current="page"><strong>Turbo’s</strong></a>
-</nav>
-<header>
-<strong><span class="mark">T</span> Turbosimulator</strong>
+<div class="market-tools">
 <label class="picker">Aandeel<select id="stock" aria-label="Kies een aandeel"></select></label>
 <span id="venue"></span>
-</header>
+</div>
 <p id="loading" role="status">Koersen laden…</p>
 <p id="error" role="alert" hidden></p>
 <noscript>Schakel JavaScript in voor de simulator.</noscript>

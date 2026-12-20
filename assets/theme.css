@@ -143,3 +143,45 @@
 .m0{--accent:var(--green);--deep:#064524}
 .m1{--accent:var(--amber);--deep:#4d2d05}
 .m2{--accent:var(--blue);--deep:#052f60}
+
+/* Kopbalk, ook op de simulatorpagina’s. */
+.bar,.brand,.bar nav{display:flex;align-items:center;gap:12px}
+.bar{justify-content:space-between;line-height:1.45}
+.bar a{color:inherit;text-decoration:none}
+header noscript nav{display:flex;flex-wrap:wrap;gap:12px;padding:12px 0}
+.wrap{width:min(1640px,96%);margin:auto}
+.glyph{width:1.15em;height:1.15em;flex:none}
+.bar{padding:18px 0 14px;border-bottom:1px solid var(--rule)}
+.brand{font-size:clamp(24px,2.4vw,41px);font-weight:600;letter-spacing:.025em;line-height:1}
+.brain{display:block;width:1.94em;color:var(--brain);filter:drop-shadow(0 0 9px var(--brain-glow))}
+.brand small{display:block;font-size:.411em;margin-top:.45em;letter-spacing:.015em;text-transform:uppercase;color:var(--tagline)}
+.bar nav{gap:clamp(6px,1vw,18px)}
+.bar nav a{display:inline-flex;align-items:center;gap:8px;color:var(--link);font-size:clamp(14px,1.15vw,19px);font-weight:500}
+.bar nav a{padding:11px 15px;border-radius:12px;border:1px solid transparent}
+.bar nav a:last-child{background:var(--nav-last);border-color:var(--nav-line)}
+.bar nav a:hover{color:var(--green);background:var(--nav-hover)}
+.bar nav a[aria-current]{background:var(--active);border-color:var(--active-line);box-shadow:var(--active-glow)}
+.bar nav a[aria-current] svg{color:var(--green)}
+@media(max-width:1240px){
+  .bar nav a{padding:10px;gap:6px}
+}
+@media(max-width:1090px){
+  .brand{font-size:22px}
+  .bar nav{gap:4px}
+  .bar nav a{padding:9px}
+}
+@media(max-width:880px){
+  .bar{flex-direction:column;gap:16px}
+  .bar nav{width:100%;justify-content:space-between}
+  .bar nav a{padding:8px}
+  .wrap{width:calc(100% - 32px)}
+  .brand{font-size:27px}
+}
+@media(max-width:680px){
+  .bar{padding:16px 0 8px;gap:12px}
+  .bar nav a{flex-direction:column;padding:7px 4px;gap:4px;line-height:1.15;font-size:12px;white-space:nowrap}
+  .bar nav a .glyph{width:20px;height:20px}
+}
+@media(max-width:380px){
+  .bar nav a{font-size:11px;padding-inline:3px}
+}

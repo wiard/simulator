@@ -4,21 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aandelensimulator · AEX en Nasdaq</title>
-<link rel="stylesheet" href="../style.css?v=9">
-<link rel="stylesheet" href="../assets/chart.css">
+<link rel="stylesheet" href="../style.css?v=10">
+<link rel="stylesheet" href="../assets/chart.css?v=2">
 </head>
 <body>
+<header data-section="aandelen">
+  <noscript><nav class="wrap"><a href="../#overzicht">Overzicht</a> <a href="../aandelen/">Aandelen</a> <a href="../turbos/">Turbo’s</a> <a href="../#crypto">Crypto</a> <a href="../#resultaat">Mijn resultaat</a></nav></noscript>
+</header>
+<script src="../assets/header.js"></script>
 <main>
-<nav aria-label="Simulators">
-<a href="../index.html">Overzicht</a>
-<a href="./index.html" aria-current="page"><strong>Aandelen</strong></a>
-<a href="../turbos/index.html" data-turbos><span class="lamps" aria-hidden="true"><i class="green"></i><i class="orange"></i><i class="red"></i></span> Turbo’s</a>
-</nav>
-<header>
-<strong><span class="mark">A</span> Aandelensimulator</strong>
+<div class="market-tools">
 <label class="picker">Aandeel<select id="stock" aria-label="Kies een aandeel"></select></label>
 <span id="venue"></span>
-</header>
+</div>
 <section id="topFive" class="block" aria-labelledby="topTitle" hidden>
 <div class="topHeader">
 <div><div class="over">Denkmachine &nbsp; / &nbsp; Aandelenselectie</div><h2 id="topTitle">Top 5 aandelen</h2></div>
