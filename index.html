@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aandelensimulator · AEX en Nasdaq</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <main>
@@ -17,11 +17,29 @@
 <label class="picker">Aandeel<select id="stock" aria-label="Kies een aandeel"></select></label>
 <span id="venue"></span>
 </header>
+<section id="topFive" class="block" aria-labelledby="topTitle" hidden>
+<div class="topHeader">
+<div><div class="over">Denkmachine &nbsp; / &nbsp; Aandelenselectie</div><h2 id="topTitle">Top 5 aandelen</h2></div>
+<div class="topDate"><small>Laatste gezamenlijke beursdag</small><strong id="topDay"></strong></div>
+</div>
+<p id="selectionInfo"></p>
+<div class="rankGrid rankHead" aria-hidden="true"><span>Aandeel</span><span>Technisch</span><span>Fundamenteel</span><span>Contrair</span><span>Score</span></div>
+<div id="rankList"></div>
+<details id="selectionNotes">
+<summary>Hoe komt de selectie tot stand?</summary>
+<p>Alle scores lopen van 0 tot 100. Iedere onderneming krijgt twee scores. Trend weegt techniek, bedrijfscijfers en contraire criteria voor 45%, 40% en 15%. Bij contrair zijn de gewichten 20%, 40% en 40%. De hoogste uitkomst bepaalt de plaats. Bij gelijke scores gaat de hoogste fundamentele score voor.</p>
+<p>De technische analyse kijkt naar SMA 50 en 200, RSI 14, MACD, steun en uitbraak over 20 dagen en de koersbeweging over 60 sessies tegenover de andere aandelen uit dezelfde regio in deze lijst. Dit is een gelijkgewogen vergelijking binnen de selectie. De contraire analyse beloont onder meer een daling vanaf de top van 252 sessies, een lagere koers-winstverhouding, achterblijven bij sectorgenoten, bedrijfsgroei en tekenen van herstel.</p>
+<p>We gebruiken de twee laatste beschikbare volledige boekjaren. De K/W gebruikt de laatste jaarwinst per aandeel. We vergelijken die met de koers van 252 sessies geleden gedeeld door de voorgaande jaarwinst en met de mediaan van sectorgenoten. Zonder bruikbare sectorgenoten gebruiken we de bredere groep. Voor banken en verzekeraars meten we onder andere rendement en groei van het eigen vermogen. Eenmalige baten kunnen de score verhogen.</p>
+<p>Minimaal 60 punten fundamenteel, twee positieve jaarwinsten per aandeel en complete gegevens vereist. Alphabet telt één keer mee. De scores zijn rekenregels, geen winstkansen of persoonlijk advies. De lijst schuift pas door zodra alle fondsen dezelfde nieuwe beursdag hebben.</p>
+<div id="excluded"></div>
+<p>Jaarcijfers via <a href="https://aandelenpagina.nl/bronnen">aandelenpagina.nl</a>, <a href="https://filings.xbrl.org/">filings.xbrl.org (XBRL International)</a> en <a href="https://www.sec.gov/edgar/search/">SEC EDGAR</a>. Koersreeksen uit de simulator via Yahoo Finance. <a href="https://github.com/wiard/simulator/blob/main/ranking.mjs">Volledige rekenregels</a>.</p>
+</details>
+</section>
 <p id="loading" role="status">Koersen laden…</p>
 <p id="error" role="alert" hidden>De historische koersen konden niet worden geladen. Vernieuw de pagina om het opnieuw te proberen.</p>
 <noscript>Schakel JavaScript in voor de simulator.</noscript>
 <div id="app" hidden>
-<section class="hero">
+<section class="hero" id="simulator" tabindex="-1">
 <div><div class="over"><span id="ticker"></span> &nbsp; / &nbsp; <span id="asof"></span></div>
 <h1 id="title"></h1>
 <p>Simulatie van één handelspositie. Geen echte orders.</p></div>
@@ -126,7 +144,7 @@
 </main>
 <script src="signals.js"></script>
 <script src="proef.js"></script>
-<script src="markets.js?v=3"></script><script src="model.js?v=3"></script><script src="app.js?v=4"></script>
+<script src="markets.js?v=3"></script><script src="model.js?v=3"></script><script src="app.js?v=6"></script>
 <script>
 function updateTurboLinks(){
   const symbol=document.getElementById('stock').value
@@ -137,4 +155,6 @@ function updateTurboLinks(){
 document.getElementById('stock').addEventListener('change',updateTurboLinks)
 updateTurboLinks()
 </script>
+<script src="data/top.js"></script>
+<script src="top.js?v=1"></script>
 </body></html>

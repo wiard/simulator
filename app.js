@@ -168,7 +168,7 @@ for(const [us,label] of [[false,'AEX · EUR'],[true,'Nasdaq · USD']]){
 }
 
 let request=0
-function loadMarket(item){
+function loadMarket(item,focusSimulator=false){
   const current=++request
   const {symbol}=item
   el('app').hidden=true
@@ -217,6 +217,10 @@ function loadMarket(item){
     el('loading').hidden=true
     el('app').hidden=false
     render()
+    if(focusSimulator){
+      el('simulator').focus({preventScroll:true})
+      el('simulator').scrollIntoView({block:'start'})
+    }
     if(location.protocol!=='file:'){
       const url=new URL(location.href)
       url.searchParams.set('aandeel',symbol)
