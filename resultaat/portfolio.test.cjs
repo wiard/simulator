@@ -45,3 +45,15 @@ test('Een score zonder bevestiging of koersinformatie leidt niet tot kopen',()=>
   Object.assign(stock.i,{c:90,ma200:105,hist:-2})
   assert.equal(scenario(stock,true).action,'Verkopen')
 })
+
+test('Terugblik wacht twintig sessies en controleert het vastgelegde slot',()=>{
+  const {evaluate}=require('./portfolio')
+  const rows=Array.from({length:21},(_,i)=>[String(i),0,0,0,100+i])
+  const record={day:'0',close:100,action:'Kopen'}
+  assert.equal(evaluate(record,rows.slice(0,20)),null)
+  assert.equal(evaluate({...record,close:150},rows),null)
+  assert.deepEqual(evaluate(record,rows),{move:20,correct:true})
+  assert.deepEqual(evaluate({...record,action:'Afwachten'},rows),{move:20,correct:false})
+  rows[20][4]=100
+  assert.deepEqual(evaluate(record,rows),{move:0,correct:null})
+})

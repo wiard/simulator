@@ -48,6 +48,16 @@ const Portfolio=(()=>{
     return {action:'Afwachten',why:i.c<i.ma50?'De koers ligt nog onder het gemiddelde van 50 dagen.':
       'Trend, momentum en bedrijfscijfers geven nog geen gezamenlijk signaal.'}
   }
-  return {names,fields,empty,example,calculate,scenario}
+  // Alleen een terugblik op de richting. Geen gesimuleerde order of mutatie van het vermogen.
+  function evaluate(record,prices){
+    const start=prices.findIndex(r=>r[0]===record.day)
+    if(start<0||start+20>=prices.length)return null
+    const base=prices[start][4],last=prices[start+20][4]
+    if(!(base>0&&last>0)||Math.abs(base-record.close)>.005001)return null
+    const move=100*(last-base)/base
+    const rising=['Kopen','Vasthouden'].includes(record.action)
+    return {move,correct:move===0?null:rising?move>0:move<0}
+  }
+  return {names,fields,empty,example,calculate,scenario,evaluate}
 })()
 if(typeof module!=='undefined')module.exports=Portfolio
