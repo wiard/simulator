@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aandelensimulator · AEX en Nasdaq</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main>
@@ -27,6 +27,7 @@
 <p>Simulatie van één handelspositie. Geen echte orders.</p></div>
 <div class="quote"><small>Slotkoers · geen live koers</small><strong id="last"></strong></div>
 </section>
+<section id="proef" class="block" aria-label="Adyen-proef" hidden></section>
 <nav aria-label="Onderdelen">
 <a href="#inputs">Rekenvoorbeeld</a>
 <a href="#dag">Beursdag naspelen</a>
@@ -95,6 +96,12 @@
 <label>Eerste aankoop<select id="entry"><option value="open">Eerste opening</option><option value="limit">Limiet op rekenprijs</option></select></label>
 <label class="span">Verkoopvenster<select id="mode"><option value="late">Laatste vijf minuten</option><option value="ny">Vanaf opening New York</option><option value="auction">Alleen in de slotveiling</option><option value="whole">Hele dag · dagkoersen</option></select></label>
 </div>
+<details id="study" hidden>
+<summary>Adyen · wat als je na het eerste dagsignaal instapte?</summary>
+<p>Elke rij gebruikt alle beschikbare dagkoersen en de ingestelde aantallen, doelen, terugval en kosten. Eerste koop bij de opening na het eerste signaal. Daarna geldt de gewone terugkooplimiet. Verkoop gedurende de hele dag. Vasthouden begint op dezelfde dag.</p>
+<div id="studyTable" class="scroll"></div>
+<p>De grens bepaalt wanneer de band van de laatste 20 sessies smal is. De startdata kunnen verschillen. Deze terugblik voorspelt geen rendement.</p>
+</details>
 <p id="basis"></p>
 <div id="comparison" class="scroll"></div>
 <div id="detail">
@@ -115,8 +122,11 @@
 <p>Koersen van <a id="source">Yahoo Finance</a> · <a href="https://www.nasdaq.com/market-activity/stock-market-holiday-schedule">Nasdaq</a> · <a href="https://www.nyse.com/trade/hours-calendars">NYSE</a> · <a href="https://www.euronext.com/en/trading/trading-hours-holidays">Euronext</a>. Historische momentopname zonder live koersfeed. Instellingen vervallen bij herladen.</p>
 </details>
 </div></div>
+<p class="footnote">Signalen volgen vaste rekenregels op historische, vertraagde of handmatig ingevoerde koersen. Geen beleggingsadvies. Turbo’s kunnen waardeloos worden. <a href="https://marketdata.euronext.com/data-reporting-service/trades-file">Bron en voorwaarden van Euronext</a></p>
 </main>
-<script src="markets.js?v=3"></script><script src="model.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="signals.js"></script>
+<script src="proef.js"></script>
+<script src="markets.js?v=3"></script><script src="model.js?v=3"></script><script src="app.js?v=4"></script>
 <script>
 function updateTurboLinks(){
   const symbol=document.getElementById('stock').value

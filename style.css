@@ -106,3 +106,42 @@ header{display:grid;grid-template-columns:1fr minmax(290px,410px) 1fr}
   .hero{margin:16px 0}
   .picker select{font-size:15px}
 }
+[hidden]{display:none!important}
+nav a[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:white}
+#proef{margin:0 0 16px;padding-block:17px}
+.pulse,.figures,.actions,.productRow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.pulse strong{display:block;font-size:clamp(17px,2vw,21px);letter-spacing:-.025em;margin-top:3px}
+.feed{text-align:right}
+.feed small,.figures b{display:block}
+.figures{justify-content:flex-start;gap:12px 30px}
+.figures span{font-size:13px;color:var(--muted)}
+.figures b{font-size:16px;color:var(--ink)}
+#targetState{margin-top:12px;background:#f4f7f4;padding:8px 12px;border-radius:8px;font-size:14px}
+#copyright:not(:empty){display:block;font-size:12px;margin-top:10px}
+#proef details{margin-top:10px}
+.footnote{font-size:13px;margin:20px auto}
+#study{border-bottom:1px solid var(--edge);padding-bottom:12px;margin-top:20px}
+@media(max-width:680px){.feed{text-align:left}.pulse{gap:7px}.pulse strong{line-height:1.35}}
+#watch{margin-bottom:16px}
+#manual{border:0;padding:0;margin:16px 0}
+.actions{align-self:end;justify-content:flex-start;gap:8px}
+.actions small{flex:1;min-width:110px}
+.actions button,.productRow button{font:inherit;font-weight:550;cursor:pointer;border:none;background:none;padding:0;color:var(--accent)}
+.actions button{background:var(--ink);color:white;border-radius:22px;padding:10px 20px}
+.productRow{align-items:flex-start;border-top:1px solid var(--edge);padding:16px 0}
+.productRow small{display:block;margin-top:3px}
+.productRow>button{color:var(--muted);font-size:13px}
+.productRow details{margin:0;min-width:32%;font-size:14px}
+.light{display:flex;align-items:center;gap:9px;color:var(--ink)}
+.light::-webkit-details-marker{display:none}
+.light::after{content:'＋';color:var(--muted)}
+details[open]>.light::after{content:'−'}
+.light::before{content:'';flex:none;width:12px;height:12px;background:#849295;border-radius:50%}
+.light.green::before{background:#00805b}
+.light.orange::before{background:#df8600}
+.light.red::before{background:#bc3f2a}
+#manual input{min-width:0}
+#manual input:invalid:not(:focus){border-color:#bfceca}
+#watch{scroll-margin:16px}
+#watchLink{font-weight:550;margin-bottom:16px}
+@media(max-width:680px){.productRow{gap:9px}.productRow details{width:100%;order:3}#manual .actions{margin-top:5px}}

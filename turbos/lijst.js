@@ -1,0 +1,90 @@
+'use strict'
+const Lijst=(()=>{
+  const items=new Map()
+  const form=document.getElementById('manual')
+  const container=document.getElementById('items')
+  const order=['green','orange','red','gray']
+  let signal,problem
+  function load(p){
+    $('side').value=p.side
+    $('linked').checked=p.linked
+    for(const key of ['spot','fn','sl','ratio','spread'])set(key,p[key])
+    set('interest',p.rate*100)
+    set('goal',p.spot*(p.side==='long'?1.015:.985))
+    $('isin').value=p.id
+    set('underlying',p.spot)
+    set('bid',p.bid)
+    set('ask',p.ask)
+    $('observed').value=p.day===Adyen.clock(Date.now()).day?p.time:''
+    text('manualStatus',p.id+' geladen')
+    switchTab('voorbeeld')
+    $('inputs').scrollIntoView({block:'start'})
+  }
+  function draw(){
+    const now=Date.now(), clock=Adyen.clock(now)
+    const reason=problem||(!clock.open?(clock.known?'Beurs gesloten':'Kalender controleren'):'')
+    text('watchHint',reason?reason+' · de toets blijft grijs.':'De toets gebruikt koersen van maximaal '+Turbo.criteria.maxAge+' minuten oud.')
+    const list=Array.from(items.values(),p=>({p,...Turbo.assess(p,signal,
+      reason||Adyen.freshness(p.at,now,Turbo.criteria.maxAge))}))
+    list.sort((a,b)=>order.indexOf(a.color)-order.indexOf(b.color)||b.distance-a.distance)
+    const opened=new Set([...container.querySelectorAll('details[open]')].map(n=>n.dataset.id))
+    const focus=document.activeElement
+    const focused=container.contains(focus)?focus.closest('.productRow')?.dataset.id:null
+    const fragment=document.createDocumentFragment()
+    for(const {p,color,label,checks} of list){
+      const row=document.createElement('div')
+      row.className='productRow'
+      row.dataset.id=p.id
+      const select=document.createElement('button')
+      select.type='button'
+      select.textContent=p.id+' · '+(p.side==='long'?'Long':'Short')+' →'
+      select.title='Laad dit product in de simulator'
+      select.onclick=()=>load(p)
+      const description=document.createElement('small')
+      description.textContent='Bied '+price(p.bid)+' · Laat '+price(p.ask)+' · SL '+price(p.sl)+' · '+date(p.day)+' '+p.time
+      const title=document.createElement('div')
+      title.append(select,description)
+      const details=document.createElement('details')
+      details.open=opened.has(p.id)
+      details.dataset.id=p.id
+      const summary=document.createElement('summary')
+      summary.className='light '+color
+      summary.textContent=label
+      details.append(summary)
+      for(const [name,pass,value,unit,limit,op] of checks){
+        const line=document.createElement('div')
+        const detail=unit?num(value)+unit+' ('+op+' '+num(limit)+unit+')':value
+        line.textContent=(pass?'✓ ':'× ')+name+' · '+detail
+        details.append(line)
+      }
+      const remove=document.createElement('button')
+      remove.type='button'
+      remove.textContent='Verwijder'
+      remove.setAttribute('aria-label','Verwijder '+p.id)
+      remove.onclick=()=>{items.delete(p.id);draw();text('manualStatus','Product verwijderd')}
+      row.append(title,details,remove)
+      fragment.append(row)
+    }
+    container.replaceChildren(fragment)
+    if(focused)container.querySelector('[data-id="'+focused+'"] '+(focus.tagName==='SUMMARY'?'summary':focus.hasAttribute('aria-label')?'button[aria-label]':'button'))?.focus({preventScroll:true})
+  }
+  form.addEventListener('submit',e=>{
+    e.preventDefault()
+    const now=Date.now(), {day,time}=Adyen.clock(now)
+    const observed=$('observed').value
+    const id=$('isin').value.toUpperCase()
+    const bid=read('bid'),ask=read('ask'),spot=read('underlying')
+    if(items.delete(id))draw()
+    if(observed>time)return text('manualStatus','Vul een tijdstip in dat al voorbij is.')
+    if(bid>ask)return text('manualStatus','Biedprijs hoger dan laatprijs.')
+    const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3,5))
+    const at=Math.floor(now/60000)*60000-(minutes(time)-minutes(observed))*60000
+    const p={...product(),id,spot,bid,ask,day,time:observed,at,spread:ask-bid}
+    if(p.linked)p.sl=p.fn
+    try{Turbo.validate(p)}catch(error){return text('manualStatus',error.message)}
+    items.set(id,p)
+    text('manualStatus',id+' getoetst')
+    draw()
+  })
+  return {refresh(s,reason){signal=s;problem=reason;draw()}}
+})()

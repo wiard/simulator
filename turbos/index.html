@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Turbo’s en sprinters · Simulator</title>
-<link rel="stylesheet" href="../style.css?v=3">
+<link rel="stylesheet" href="../style.css?v=4">
 <style>
 [hidden]{display:none!important}
 nav a[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:white}
@@ -79,6 +79,8 @@ input:disabled{opacity:.63}
 <p>Turbo’s en sprinters. Dit is een simulatie, geen order.</p></div>
 <div class="quote"><small>Laatste slot · geen live koers</small><strong id="last"></strong></div>
 </section>
+<section id="proef" class="block" aria-label="Adyen-proef" hidden></section>
+<p id="watchLink" hidden><a href="#watch">Turbo’s toetsen en vergelijken ↓</a></p>
 <nav id="tabs" role="tablist" aria-label="Berekeningen">
 <a href="#voorbeeld" role="tab" id="tab-example" aria-controls="voorbeeld" aria-selected="true">Rekenvoorbeeld</a>
 <a href="#naspelen" role="tab" id="tab-day" aria-controls="naspelen" aria-selected="false">Beursdag naspelen</a>
@@ -107,6 +109,24 @@ input:disabled{opacity:.63}
 </details>
 <p>De invoer is een voorbeeld. Productgegevens wijzigen dagelijks en verschillen per uitgever. Neem ze over van de productpagina. De spread kan bij de opening en bij beweeglijke koersen breder zijn.</p>
 </form>
+<section id="watch" class="block" hidden aria-label="Adyen-turbo’s vergelijken">
+<div class="over">Adyen &nbsp; / &nbsp; Handmatige invoer</div>
+<h2>Turbo’s toetsen</h2>
+<p>Neem richting, financieringsniveau, stop-loss, ratio en jaarrente hierboven over van de uitgever. Vul hieronder de koersen van hetzelfde moment in. De lijst blijft op dit apparaat tot je de pagina herlaadt.</p>
+<form id="manual">
+<div class="grid">
+<label class="span">ISIN van het product<input id="isin" pattern="[A-Za-z]{2}[A-Za-z0-9]{9}[0-9]" maxlength="12" placeholder="12 tekens" required></label>
+<label>Adyen (€)<input id="underlying" type="number" step="any" min=".000001" required></label>
+<label>Vandaag · Amsterdam<input id="observed" type="time" required></label>
+<label>Biedprijs (€)<input id="bid" type="number" step="any" min=".000001" required></label>
+<label>Laatprijs (€)<input id="ask" type="number" step="any" min=".000001" required></label>
+<div class="actions span"><button type="submit">Toets turbo</button><small id="manualStatus" role="status"></small></div>
+</div>
+</form>
+<p id="watchHint"></p>
+<div id="items"></div>
+<small>De toets gebruikt je eigen bied- en laatprijs. De simulator rekent met een theoretische middenprijs en de ingevoerde spread. Groen zegt alleen dat de criteria zijn gehaald.</small>
+</section>
 <p id="warning" role="alert" hidden></p>
 <div id="results">
 <section id="voorbeeld" role="tabpanel" aria-labelledby="tab-example">
@@ -200,9 +220,13 @@ input:disabled{opacity:.63}
 <p>Historische dagkoersen van <a id="source">Yahoo Finance</a>, uit dezelfde momentopname als de aandelensimulator. Alle bedragen volgen de noteringsvaluta. Bedragen worden alleen voor weergave afgerond.</p>
 </details>
 </div>
+<p class="footnote">Signalen volgen vaste rekenregels op historische, vertraagde of handmatig ingevoerde koersen. Geen beleggingsadvies. Turbo’s kunnen waardeloos worden. <a href="https://marketdata.euronext.com/data-reporting-service/trades-file">Bron en voorwaarden van Euronext</a></p>
 </main>
+<script src="../signals.js"></script>
+<script src="../proef.js"></script>
 <script src="../markets.js"></script>
-<script src="turbo.js"></script>
+<script src="turbo.js?v=4"></script>
+<script src="lijst.js"></script>
 <script>
 'use strict'
 const $=id=>document.getElementById(id)
@@ -449,7 +473,7 @@ function sizing(){
 for(const form of document.forms)form.addEventListener('submit',e=>e.preventDefault())
 document.addEventListener('input',e=>{
   const id=e.target.id
-  if(id==='stock')return
+  if(id==='stock'||e.target.closest('#manual'))return
   if(id==='step')return dayView()
   if(id==='side')defaults()
   if(id==='size')sizing()
@@ -477,11 +501,14 @@ function load(item){
     $('error').hidden=false
     text('error','De dagkoersen voor '+item.name+' ontbreken of zijn onvolledig. Alleen slotkoersen onderschatten het knock-outrisico.')
   }
-  function ready(){
+  async function ready(){
     if(token!==request)return
     const raw=stockData[symbol]
     if(!raw||raw.length<2)return fail()
-    days=raw.map(([d,o,h,l,c])=>({d,o,h,l,c}))
+    if(symbol==='ADYEN.AS')await Proef.read()
+    if(token!==request)return
+    $('watchLink').hidden=$('watch').hidden=symbol!=='ADYEN.AS'
+    days=Proef.start(symbol,raw.map(([d,o,h,l,c])=>({d,o,h,l,c})),Lijst.refresh)
     if(days.some(b=>!(b.l>0&&b.l<=Math.min(b.o,b.c)&&b.h>=Math.max(b.o,b.c))))return fail()
     market=item
     unit=item.us?'$':'€'

@@ -78,12 +78,28 @@ function settings(){
 }
 
 
+function renderStudy(cfg){
+  const results=Proef.options.map(({factor,rows})=>{
+    const i=rows.findIndex(x=>x.entry)
+    const counts=[num(factor,1)+' × ATR',rows.filter(x=>x.narrow).length,rows.filter(x=>x.entry).length]
+    if(i<0||i===days.length-1)return [...counts,'Geen instap','—','—','—']
+    const r=simulate(days.slice(i+1),{...cfg,mode:'whole',initial:Infinity})
+    return [...counts,date(r.first.date),money(r.pnl),money(r.hold),amount(-r.drawdown,0)]
+  })
+  show('studyTable',table(['Grens','Smalle banden','Signalen','Instap','Netto','Vasthouden','Terugval'],results,0))
+}
+
 function render(){
   if(el('app').hidden)return
   const cfg=settings()
   const {qty,gain,dip,fee,bps}=cfg
   const buy=val('buy')
   const valid=el('inputs').checkValidity()
+  if(market.symbol==='ADYEN.AS'){
+    const sold=val('sold')>0&&el('sold').checkValidity()
+    Proef.plan(valid?{sold,price:sold?val('sold')*(1-dip/100):exitLevel(buy,cfg)}:null)
+    if(valid)renderStudy(cfg)
+  }
   el('results').hidden=!valid
   el('warning').hidden=valid
   if(!valid){show('warning','Controleer de gemarkeerde bedragen.');return}
@@ -164,12 +180,15 @@ function loadMarket(item){
     el('loading').hidden=true
     el('error').hidden=false
   }
-  const ready=()=>{
+  const ready=async ()=>{
     if(current!==request)return
     const raw=stockData[symbol]
     if(!raw?.length||!raw.some(row=>row[6]?.length===item.intervals))return failed()
+    if(symbol==='ADYEN.AS')await Proef.read()
+    if(current!==request)return
     market=item
-    days=unpack(market,raw)
+    days=Proef.start(symbol,unpack(market,raw))
+    el('study').hidden=symbol!=='ADYEN.AS'
     recent=days.filter(b=>b.bars)
     last=days.at(-1)
     names={ny:item.us?'Vanaf opening':'Vanaf New York',late:item.late+' – '+item.close,
