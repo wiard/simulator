@@ -21,6 +21,10 @@
   const key='denkmachine.resultaat.v1.'
   let demo=true,book,totals,priorLevel
   const memory={}
+  const series={} // Koersdata per symbool voor voorstellen
+  let turboProducts=[] // Turbo-productdata
+  let proposals={} // Huidige voorstellen
+  let undoTimer=null // Timer voor ongedaan maken
   function load(){
     const id=demo?'voorbeeld':'eigen'
     try{
@@ -43,6 +47,88 @@
       localStorage.setItem(key+id,JSON.stringify(book))
       $('notice').textContent='Opgeslagen in deze browser.'
     }catch{$('notice').textContent='Opslag geblokkeerd. Wijzigingen gelden alleen tot herladen.'}
+  }
+  // Laad koersdata voor voorstellen
+  async function loadSeries(symbol){
+    if(series[symbol])return series[symbol]
+    try{
+      const response=await fetch('prices/'+symbol+'.js?v=3')
+      const text=await response.text()
+      const match=text.match(/stockData\[[^\]]+\]\s*=\s*(\[[\s\S]*?\]);/)
+      if(match)series[symbol]=JSON.parse(match[1]).map(([d,o,h,l,c])=>({d,o,h,l,c}))
+    }catch{}
+    return series[symbol]||[]
+  }
+  // Laad turbo-productdata
+  async function loadTurbos(){
+    if(turboProducts.length)return turboProducts
+    try{
+      const indexRes=await fetch('data/turbos-index.json')
+      const files=await indexRes.json()
+      for(const file of files.slice(-3)){
+        const res=await fetch('data/'+file)
+        const data=await res.json()
+        turboProducts.push(...data)
+      }
+    }catch{}
+    return turboProducts
+  }
+  // Genereer voorstellen
+  async function generateProposals(){
+    if(!demo)return {}
+    const now=Date.now()
+    // Laad koersdata voor top 5 aandelen
+    await Promise.all(selection.top.slice(0,5).map(s=>loadSeries(s.symbol)))
+    // Laad vijfminutendata (bars) als die beschikbaar zijn
+    for(const s of selection.top.slice(0,5)){
+      const rows=series[s.symbol]
+      if(rows?.length&&typeof stockData!=='undefined'&&stockData[s.symbol]){
+        // Probeer vijfminutendata te laden uit de globale stockData
+        const raw=stockData[s.symbol]
+        if(raw?.[0]?.length>5){
+          rows.length=0
+          rows.push(...raw.map(r=>({d:r[0],o:r[1],h:r[2],l:r[3],c:r[4],bars:r[5]})))
+        }
+      }
+    }
+    const stock=Voorstel.stock(selection,series,book,now)
+    // Turbo's: laad productdata
+    await loadTurbos()
+    const turbo=Voorstel.turbo(turboProducts,series,book,now)
+    return {stock,turbo}
+  }
+  // Verwerk een ja/nee beslissing
+  function handleDecision(kind,yes){
+    const q=proposals[kind]
+    if(!q||q.action==='Wachten')return
+    const now=Date.now()
+    try{
+      book=Demoboek.decide(book,q,yes,now)
+      save(book.input)
+      showUndo(q.key)
+      render()
+    }catch(e){
+      $('notice').textContent=e.message
+    }
+  }
+  // Toon "Ongedaan maken" knop
+  function showUndo(key){
+    clearTimeout(undoTimer)
+    const notice=$('notice')
+    notice.innerHTML='Beslissing opgeslagen. <button type="button" id="undoBtn">Ongedaan maken</button> (10 sec)'
+    const btn=$('undoBtn')
+    if(btn)btn.onclick=()=>{
+      try{
+        book=Demoboek.undo(book,key,Date.now())
+        save(book.input)
+        notice.textContent='Ongedaan gemaakt.'
+        clearTimeout(undoTimer)
+        render()
+      }catch(e){notice.textContent=e.message}
+    }
+    undoTimer=setTimeout(()=>{
+      notice.textContent=''
+    },10000)
   }
   function breakdown(t){
     return '<article class="panel ledger"><h2>Opbouw vermogen</h2>'+
@@ -251,7 +337,7 @@
     }
   }
   let expiry
-  function render(){
+  async function render(){
     clearTimeout(expiry)
     let [page,id]=location.hash.slice(1).split('/')
     if(!Object.hasOwn(titles,page))page='overzicht'
@@ -270,7 +356,9 @@
     })
     const i=ids.indexOf(page)
     $('sourceState').textContent=demo?'Demogegevens · Geen live orders':'Eigen invoer · Geen live koppeling'
-    const content=page==='overzicht'?Dashboard.build({book,t:totals,money,percent,tone,sum,row,escape,demo,date,selection,cycles:phases(),turbo:turboCheck()}):i>=0?detail(i):more(page,Number(id)||0)
+    // Genereer voorstellen voor de demo
+    if(page==='overzicht'&&demo)proposals=await generateProposals()
+    const content=page==='overzicht'?Dashboard.build({book,t:totals,money,percent,tone,sum,row,escape,demo,date,selection,cycles:phases(),turbo:turboCheck(),proposals}):i>=0?detail(i):more(page,Number(id)||0)
     $('screen').innerHTML=page==='overzicht'?content:
       '<div class="heading"><a class="back" href="#overzicht">← Overzicht</a><h1 tabindex="-1">'+titles[page]+'</h1></div>'+content
     if(page==='handel')CryptoTrial.bind(book,()=>{save(book.input);render()})
@@ -303,6 +391,13 @@
       Dashboard.growth(book,money,tone)
     }
     for(const button of document.querySelectorAll('[data-edit]'))button.onclick=edit
+    // Event handlers voor voorstel ja/nee knoppen
+    for(const btn of document.querySelectorAll('.v-decision [data-choice]')){
+      btn.onclick=()=>{
+        const kind=btn.closest('[data-kind]')?.dataset.kind||btn.closest('[data-machine]')?.dataset.machine
+        handleDecision(kind,btn.dataset.choice==='ja')
+      }
+    }
   }
 
   function edit(){

@@ -22,10 +22,14 @@ const Dashboard=(()=>{
   }
 
   function build(env){
-    const {book,t:totals,money,percent,tone,sum,row,escape,demo,date,selection}=env
+    const {book,t:totals,money,percent,tone,sum,row,escape,demo,date,selection,proposals}=env
     const {names}=Portfolio
     const ids=['aandelen','turbos','crypto']
-    const stats=Insights.performance(book.trades||[],book.history)
+    // Gebruik eigen voorstellen als er keuzes zijn, anders de demo-statistieken
+    const hasOwnDecisions=Demoboek.list(book).some(r=>r.yes&&r.q.action==='Kopen'&&r.result)
+    const stats=hasOwnDecisions?
+      Insights.performance(Demoboek.stats(book,true).map(r=>({at:r.at,i:r.i,name:r.name,cost:r.cost,net:r.net})),book.history):
+      Insights.performance(book.trades||[],book.history)
     const candidates=demo&&date?Insights.candidates(selection,env.cycles):[]
     const abs=Insights.contributions(totals.accounts)
     const rounded=Insights.roundedShares(abs)
@@ -44,6 +48,21 @@ const Dashboard=(()=>{
       return `<a class="candidate" href="#analyse/${i}"><span class="stamp">${mark}</span>
         <span class="pick"><b>${escape(stock.name)}</b><small>Aandeel · Risico ${risk.toLowerCase()}</small></span>
         <strong class="up">${action}</strong>${glyph('next')}</a>`
+    }
+    // Machine met ja/nee knoppen voor voorstellen
+    function machineWithProposal(i,proposal,href){
+      const hasProposal=proposal&&proposal.action!=='Wachten'
+      const action=hasProposal?proposal.action:(proposal?.action||'Wachten')
+      const detail=hasProposal?(proposal.kind==='turbo'?'Turbo · '+escape(proposal.name):escape(proposal.name)):
+        (proposal?.why||'Geen voorstel')
+      const buttons=hasProposal?
+        `<div class="v-decision" data-kind="${proposal.kind}">
+          <button type="button" class="v-yes" data-choice="ja">${action}</button>
+          <button type="button" class="v-no" data-choice="nee">Nee</button>
+        </div>`:
+        `<a href="${href}"><span>Wachten ${glyph('next')}</span></a>`
+      return `<div class="machine m${i}" data-machine="${proposal?.kind||['stock','turbo','crypto'][i]}">${glyph(types[i])}<b>${names[i]}</b>
+        <small>${detail.length>40?detail.slice(0,37)+'…':detail}</small>${buttons}</div>`
     }
     function machine(i,action,detail,href){
       return `<a class="machine m${i}" href="${href}">${glyph(types[i])}<b>${names[i]}</b><small>${detail}</small>
@@ -95,8 +114,10 @@ const Dashboard=(()=>{
         </article>
         <article class="panel actions">${heading('target',demo?'Actie in de demo':'Actie vandaag')}
           <div class="machines">
-            ${machine(0,candidates.length?'Kopen':'Afwachten',candidates.length?candidates.length+' koopvoorstellen':'Geen bevestiging','#aandelen')}
-            ${machine(1,env.turbo?.action||'Wachten',env.turbo?'Stop op '+percent(env.turbo.stop,false):'Knock-outrisico',env.turbo?'#turbos':'turbos/index.html#watch')}
+            ${demo&&proposals?.stock?machineWithProposal(0,proposals.stock,'aandelen/'):
+              machine(0,candidates.length?'Kopen':'Afwachten',candidates.length?candidates.length+' koopvoorstellen':'Geen bevestiging','#aandelen')}
+            ${demo&&proposals?.turbo?machineWithProposal(1,proposals.turbo,'turbos/'):
+              machine(1,env.turbo?.action||'Wachten',env.turbo?'Stop op '+percent(env.turbo.stop,false):'Knock-outrisico',env.turbo?'#turbos':'turbos/index.html#watch')}
             ${machine(2,CryptoTrial.status(book.paper),'Geen wallet','#crypto')}
           </div>
         </article>
