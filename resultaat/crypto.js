@@ -37,6 +37,14 @@ const Paper=(()=>{
     }
     return {reports,stopped,next,initial,limit,order}
   }
-  return {simulate,initial,limit,order}
+  // Zelfde invoer, afzonderlijke proef voor een belegger zonder automatische uitvoering.
+  function investment(quotes,held){
+    if(quotes.length<10)return 'Afwachten'
+    const average=n=>quotes.slice(-n).reduce((a,q)=>a+q.price,0)/n
+    const price=quotes.at(-1).price,fast=average(5),slow=average(10)
+    if(held)return price<slow&&fast<slow?'Verkopen':'Vasthouden'
+    return price>fast&&fast>slow?'Kopen':'Afwachten'
+  }
+  return {simulate,investment,initial,limit,order}
 })()
 if(typeof module!=='undefined')module.exports=Paper

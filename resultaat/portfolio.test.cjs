@@ -139,3 +139,12 @@ test('Normale proefverkoop, geen hefboom en controle op opeenvolgende dagen',()=
   assert.throws(()=>Paper.simulate(quotes([100,0])))
   assert.throws(()=>Paper.simulate(quotes([100,101,102]).filter((_,i)=>i!==1)))
 })
+
+test('Beleggingsproef onderscheidt positie en ontbrekende historie',()=>{
+  const up=quotes(rising),down=up.map((q,i)=>({...q,price:200-i*10}))
+  assert.equal(Paper.investment([],true),'Afwachten')
+  assert.equal(Paper.investment(up,false),'Kopen')
+  assert.equal(Paper.investment(up,true),'Vasthouden')
+  assert.equal(Paper.investment(down,true),'Verkopen')
+  assert.equal(Paper.investment(down,false),'Afwachten')
+})
