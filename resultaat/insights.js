@@ -98,10 +98,11 @@ const Insights=(()=>{
       return {action:'Afwachten',why:'Tegenwind in het ingevoerde cyclusscenario ('+headwinds.join(', ')+').'}
     return base
   }
+  function risk(drop){return drop<=-30?"Hoog":drop<=-10?"Middel":"Lager"}
   function candidates(selection,cycles={}){
     return selection.top.map((stock,i)=>({stock,i,...decision(stock,false,cycles[stock.symbol])}))
       .filter(x=>x.action==='Kopen'&&Number.isFinite(x.stock.i.drop))
-      .slice(0,5).map(x=>({...x,risk:x.stock.i.drop<=-30?'Hoog':x.stock.i.drop<=-10?'Middel':'Lager'}))
+      .slice(0,5).map(x=>({...x,risk:risk(x.stock.i.drop)}))
   }
   function turbo(result,now,market){
     if(!result||market.freshness(result.at,now)||!['long','short'].includes(result.side)||
@@ -110,6 +111,6 @@ const Insights=(()=>{
     return {...result,action:result.color==='red'?'Niet geschikt':result.color==='green'?
       (result.side==='short'?'Short':'Long'):'Wachten'}
   }
-  return {turbo,periods,boundary,demoBook,growth,contributions,roundedShares,performance,candidates,decision,factors}
+  return {risk,turbo,periods,boundary,demoBook,growth,contributions,roundedShares,performance,candidates,decision,factors}
 })()
 if(typeof module!=='undefined')module.exports=Insights

@@ -141,4 +141,4 @@ function simulate(bars, cfg) {
     blocked,uncertain,drawdown,...curve.at(-1)}
 }
 
-if(typeof module!=='undefined') module.exports={costs,net,nyStats,simulate,exitLevel,replay}
+if(typeof module!=='undefined') module.exports={costs,net,nyStats,simulate,exitLevel,replay,sale}

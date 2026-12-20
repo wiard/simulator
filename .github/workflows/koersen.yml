@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - run: node --test test.cjs turbos/turbo.test.cjs proef.test.mjs ranking.test.mjs chart.test.cjs resultaat/portfolio.test.cjs
+      - run: node --test test.cjs turbos/turbo.test.cjs proef.test.mjs ranking.test.mjs chart.test.cjs resultaat/portfolio.test.cjs voorstel.test.cjs
       - name: Herstel laatst bewaarde reeks buiten main
         run: |
           git ls-remote --heads origin refs/heads/koersdata > "$RUNNER_TEMP/ref"
@@ -74,6 +74,8 @@ jobs:
           cp turbos/index.html turbos/turbo.js turbos/lijst.js _site/turbos/
           cp data/adyen.json data/top.js data/ohlc-index.json _site/data/
           find data -name '*-ohlc.json' -exec cp {} _site/data/ \;
+          find data -name 'turbos-*.json' -exec cp {} _site/data/ \;
+          node scripts/turbobestanden.cjs _site/data
           cp top.js _site/
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'schedule' || steps.save.outputs.changed == 'yes'
