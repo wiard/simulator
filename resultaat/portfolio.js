@@ -1,8 +1,8 @@
 'use strict'
 const Portfolio=(()=>{
   const names=['Aandelen','Turbo’s','Crypto']
-  const fields=['start','deposit','gain','loss','open','cost']
-  const zero=()=>({start:0,deposit:0,gain:0,loss:0,open:0,cost:0})
+  const fields=['start','deposit','withdraw','gain','loss','open','cost']
+  const zero=()=>({start:0,deposit:0,withdraw:0,gain:0,loss:0,open:0,cost:0})
   const empty=()=>({goal:0,accounts:names.map(zero)})
   // Alle bedragen zijn eurocenten. Dit voorbeeld staat geheel los van opgeslagen invoer.
   const example=()=>({goal:12500000,accounts:[
@@ -18,20 +18,21 @@ const Portfolio=(()=>{
     check(data.goal)
     if(data.accounts?.length!==names.length)throw Error('Drie onderdelen vereist.')
     const totals=zero()
-    const accounts=data.accounts.map((account,i)=>{
+    const accounts=data.accounts.map((original,i)=>{
+      const account={withdraw:0,...original}
       for(const field of fields){
         check(account[field],field==='open')
         totals[field]+=account[field]
       }
       const net=account.gain-account.loss+account.open-account.cost
       const capital=account.start+account.deposit
-      const balance=capital+net
+      const balance=capital-account.withdraw+net
       if(balance<0)throw Error(names[i]+' heeft een negatief saldo. Controleer de inleg en het verlies.')
       return {...account,capital,net,balance,rate:capital?100*net/capital:null}
     })
     const net=accounts.reduce((s,a)=>s+a.net,0)
     const capital=totals.start+totals.deposit
-    const balance=capital+net
+    const balance=capital-totals.withdraw+net
     return {...totals,capital,net,balance,accounts,rate:capital?100*net/capital:null,
       progress:data.goal?100*balance/data.goal:null}
   }

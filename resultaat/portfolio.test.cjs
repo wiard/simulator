@@ -57,3 +57,85 @@ test('Terugblik wacht twintig sessies en controleert het vastgelegde slot',()=>{
   rows[20][4]=100
   assert.deepEqual(evaluate(record,rows),{move:0,correct:null})
 })
+
+const I=require('./insights')
+const Paper=require('./crypto')
+const Market=require('../signals')
+test('Voorbeeld sluit exact aan op geldpot, bijdragen en demobesluiten',()=>{
+  const b=I.demoBook(),t=calculate(b.input),m=I.performance(b.trades,b.history)
+  assert.deepEqual([t.balance,t.net,t.rate,t.progress],[1284000,284000,28.4,32.1])
+  assert.deepEqual(t.accounts.map(a=>a.net),[168000,72000,44000])
+  assert.deepEqual(I.roundedShares(I.contributions(t.accounts)),[59,25,16])
+  assert.deepEqual([m.wins,m.losses,m.flat,Math.round(m.rate)],[28,11,3,72])
+  assert.equal(m.net,242000)
+  assert.equal(m.net+t.open,t.net)
+  assert.equal(m.cost,t.cost)
+  assert.equal(I.growth(b.history,'half',b.history[0].at).net,284000)
+})
+test('Geldstromen verklaren saldi zonder winst of terugval te vertekenen',()=>{
+  const old=example(),next=example()
+  next.accounts[0].withdraw=250000
+  next.accounts[1].deposit+=100000
+  next.accounts[2].open-=2500
+  const h=[{at:2,input:next},{at:1,input:old}]
+  const g=I.growth(h,'all',3)
+  assert.equal(g.net,-2500)
+  assert.equal(g.flow,-150000)
+  assert.equal(g.balance,-152500)
+  assert.equal(I.performance([],h).drawdown,2500)
+  assert.equal(I.performance([{net:0,cost:0}],h).rate,null)
+  assert.equal(I.growth(h.slice(1),'half',3).net,undefined)
+  assert.deepEqual(I.roundedShares(I.contributions([{net:-30},{net:10},{net:0}])),[-75,25,0])
+  next.accounts[0].withdraw=9000000
+  assert.throws(()=>calculate(next))
+})
+test('Periodes volgen maandag, maandgrenzen en schrikkeldagen',()=>{
+  const at=new Date(2024,7,31,15)
+  const expected={day:[7,31],week:[7,26],month:[7,1],quarter:[4,31],half:[1,29],year:[0,1]}
+  for(const [key,[m,d]] of Object.entries(expected))assert.equal(I.boundary(key,at),+new Date(2024,m,d))
+  assert.equal(I.boundary('all',at),-Infinity)
+})
+test('Elke ongunstige cyclus blokkeert uitsluitend nieuwe proefkopen',()=>{
+  const s={symbol:'X',v:75,i:{c:105,ma50:100,ma200:91,rsi:50,hist:1,priorHist:0,drop:-11}}
+  assert.equal(I.candidates({top:Array(7).fill(s)}).length,5)
+  for(let i=0;i<4;i++){
+    const cycle=Array(4).fill('unknown')
+    cycle[i]='down'
+    assert.equal(I.candidates({top:[s]},{X:cycle}).length,0)
+    assert.equal(I.decision(s,true,cycle).action,'Vasthouden')
+  }
+})
+test('Producttoets vervalt buiten beursuren of na 30 minuten',()=>{
+  const at=Date.parse('2026-12-18T10:00:00Z')
+  const t={color:'green',at,side:'long',id:'NL1234567890',stop:6,leverage:8}
+  assert.equal(I.turbo(t,at,Market).action,'Long')
+  assert.equal(I.turbo({...t,side:'short'},at,Market).action,'Short')
+  assert.equal(I.turbo({...t,color:'red'},at,Market).action,'Niet geschikt')
+  assert.equal(I.turbo({...t,color:'orange'},at,Market).action,'Wachten')
+  assert.equal(I.turbo(t,at+1800001,Market),null)
+  const end=Date.parse('2026-12-18T16:30:00Z')
+  assert.equal(I.turbo({...t,at:end-60000},end,Market),null)
+})
+const quotes=prices=>prices.map((price,i)=>({day:'2026-12-'+String(i+1).padStart(2,'0'),price}))
+const rising=[100,110,120,130,140,150,160,170,180,190,200]
+test('BTC-proef handelt pas op het volgende slot en verrekent elke kost eenmaal',()=>{
+  const {reports:r}=Paper.simulate(quotes([...rising,150,210]))
+  assert.equal(r[9].next,'Kopen')
+  assert.equal(r[10].cash,74937) // 100000 - 25000 - 63
+  assert.equal(r[10].units,125)
+  assert.equal(r[11].next,'Noodstop') // 125 × 150 = 18750, verkoopkosten 47
+  assert.equal(r[11].balance,74937+18750-47)
+  assert.equal(r[12].balance,r[11].balance)
+  assert.equal(r[12].units,0)
+  assert.equal(r[12].paid,110)
+  assert.equal(r.reduce((v,d)=>v+d.dayNet,0),r.at(-1).net)
+})
+test('Normale proefverkoop, geen hefboom en controle op opeenvolgende dagen',()=>{
+  const {reports:r}=Paper.simulate(quotes([...rising,180,220]))
+  assert.equal(r[11].next,'Verkopen')
+  assert.equal(r[12].action,'Verkocht')
+  assert.equal(r[12].balance,74937+27500-69)
+  assert.equal(r[12].open,0)
+  assert.throws(()=>Paper.simulate(quotes([100,0])))
+  assert.throws(()=>Paper.simulate(quotes([100,101,102]).filter((_,i)=>i!==1)))
+})
