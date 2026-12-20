@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Turbo’s en sprinters · Simulator</title>
-<link rel="stylesheet" href="../style.css?v=4">
+<link rel="stylesheet" href="../style.css?v=5">
 <style>
 [hidden]{display:none!important}
 nav a[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:white}
@@ -79,8 +79,26 @@ input:disabled{opacity:.63}
 <p>Turbo’s en sprinters. Dit is een simulatie, geen order.</p></div>
 <div class="quote"><small>Laatste slot · geen live koers</small><strong id="last"></strong></div>
 </section>
+<section class="block" id="watchLink" aria-label="Verkeerslicht voor Adyen-turbo’s" hidden>
+<div class="pulse">
+<div>
+<div class="over">Verkeerslicht · Adyen-turbo’s</div>
+<strong id="watchState" role="status"></strong>
+</div>
+<a class="testLink" href="#watch">Turbo toetsen ↓</a>
+</div>
+<div id="items"></div>
+<div class="lampKey" aria-label="Betekenis van de kleuren">
+<b>Uitleg</b>
+<span class="green">Alle criteria gehaald</span>
+<span class="orange">Let op</span>
+<span class="red">Risicogrens overschreden</span>
+<span>Geen actuele toets</span>
+</div>
+<small id="watchHint"></small>
+</section>
+<p id="adyenOnly" hidden>De lampjes zijn beschikbaar voor <a href="?aandeel=ADYEN.AS">Adyen-turbo’s →</a></p>
 <section id="proef" class="block" aria-label="Adyen-proef" hidden></section>
-<p id="watchLink" hidden><a href="#watch">Turbo’s toetsen en vergelijken ↓</a></p>
 <nav id="tabs" role="tablist" aria-label="Berekeningen">
 <a href="#voorbeeld" role="tab" id="tab-example" aria-controls="voorbeeld" aria-selected="true">Rekenvoorbeeld</a>
 <a href="#naspelen" role="tab" id="tab-day" aria-controls="naspelen" aria-selected="false">Beursdag naspelen</a>
@@ -123,8 +141,7 @@ input:disabled{opacity:.63}
 <div class="actions span"><button type="submit">Toets turbo</button><small id="manualStatus" role="status"></small></div>
 </div>
 </form>
-<p id="watchHint"></p>
-<div id="items"></div>
+<a href="#watchLink">Bekijk de lampjes ↑</a><br>
 <small>De toets gebruikt je eigen bied- en laatprijs. De simulator rekent met een theoretische middenprijs en de ingevoerde spread. Groen zegt alleen dat de criteria zijn gehaald.</small>
 </section>
 <p id="warning" role="alert" hidden></p>
@@ -226,7 +243,7 @@ input:disabled{opacity:.63}
 <script src="../proef.js"></script>
 <script src="../markets.js"></script>
 <script src="turbo.js?v=4"></script>
-<script src="lijst.js"></script>
+<script src="lijst.js?v=5"></script>
 <script>
 'use strict'
 const $=id=>document.getElementById(id)
@@ -507,6 +524,7 @@ function load(item){
     if(!raw||raw.length<2)return fail()
     if(symbol==='ADYEN.AS')await Proef.read()
     if(token!==request)return
+    $('adyenOnly').hidden=symbol==='ADYEN.AS'
     $('watchLink').hidden=$('watch').hidden=symbol!=='ADYEN.AS'
     days=Proef.start(symbol,raw.map(([d,o,h,l,c])=>({d,o,h,l,c})),Lijst.refresh)
     if(days.some(b=>!(b.l>0&&b.l<=Math.min(b.o,b.c)&&b.h>=Math.max(b.o,b.c))))return fail()

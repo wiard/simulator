@@ -23,7 +23,11 @@ const Lijst=(()=>{
   function draw(){
     const now=Date.now(), clock=Adyen.clock(now)
     const reason=problem||(!clock.open?(clock.known?'Beurs gesloten':'Kalender controleren'):'')
-    text('watchHint',reason?reason+' · de toets blijft grijs.':'De toets gebruikt koersen van maximaal '+Turbo.criteria.maxAge+' minuten oud.')
+    $('watchState').classList.toggle('empty',!items.size)
+    text('watchState',items.size ? (items.size===1?'1 turbo getoetst':items.size+' turbo’s getoetst') :
+      (reason||'Nog geen turbo ingevuld'))
+    text('watchHint',items.size?'Klik op een lampje voor de berekening of op een ISIN om de simulator in te vullen.':
+      'Vul een turbo in om het eigen lampje te zien. Alleen tijdens beursuren met koersen van maximaal '+Turbo.criteria.maxAge+' minuten oud kan het groen, oranje of rood worden.')
     const list=Array.from(items.values(),p=>({p,...Turbo.assess(p,signal,
       reason||Adyen.freshness(p.at,now,Turbo.criteria.maxAge))}))
     list.sort((a,b)=>order.indexOf(a.color)-order.indexOf(b.color)||b.distance-a.distance)
@@ -74,7 +78,7 @@ const Lijst=(()=>{
     const observed=$('observed').value
     const id=$('isin').value.toUpperCase()
     const bid=read('bid'),ask=read('ask'),spot=read('underlying')
-    if(items.delete(id))draw()
+
     if(observed>time)return text('manualStatus','Vul een tijdstip in dat al voorbij is.')
     if(bid>ask)return text('manualStatus','Biedprijs hoger dan laatprijs.')
     const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3,5))
@@ -85,6 +89,9 @@ const Lijst=(()=>{
     items.set(id,p)
     text('manualStatus',id+' getoetst')
     draw()
+    const result=container.querySelector('[data-id="'+id+'"] summary')
+    result.focus({preventScroll:true})
+    result.scrollIntoView({block:'center'})
   })
   return {refresh(s,reason){signal=s;problem=reason;draw()}}
 })()
