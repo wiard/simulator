@@ -119,7 +119,7 @@ const Dashboard=(()=>{
           <div class="meter-row">
             <div class="meter">
               <svg viewBox="0 0 180 104" aria-hidden="true">
-                <path d="M12 92a78 78 0 0 1 156 0" stroke="#264259"/>
+                <path d="M12 92a78 78 0 0 1 156 0" stroke="var(--meter-track)"/>
                 <path d="M12 92a78 78 0 0 1 156 0" stroke="var(--green)" pathLength="100" stroke-dasharray="${stats.rate||0} 101" opacity="${stats.rate?1:0}"/>
               </svg><b>${score}</b>
             </div>
