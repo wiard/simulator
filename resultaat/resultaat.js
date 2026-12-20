@@ -98,13 +98,13 @@
       <b class="action ${s.action==='Kopen'?'up':'wait'}">${s.action}</b>${arrow}</a>`
     }).join('')
     return `<article class="panel"><h2>Historische proef · ${date}</h2><p>Vijf kandidaten uit de aandelenselectie. De proef gaat uit van een lege positie. Dit zijn geen actuele opdrachten.</p>${list||'Onvoldoende gegevens.'}
-      <a class="link" href="../index.html#topFive">Open de volledige selectie →</a></article>`
+      <a class="link" href="aandelen/index.html#topFive">Open de volledige selectie →</a></article>`
   }
   function detail(i){
     const a=totals.accounts[i]
     const links=[
-      ['Aandelensimulator','../index.html#simulator','Test een verkoopdoel, terugkoop of langer aanhouden.'],
-      ['Turbo toetsen','../turbos/index.html#watch','Toets richting, spread, hefboom, financiering en de afstand tot de stop-loss. Bij knock-out kan de hele inzet verloren gaan.'],
+      ['Aandelensimulator','aandelen/index.html#simulator','Test een verkoopdoel, terugkoop of langer aanhouden.'],
+      ['Turbo toetsen','turbos/index.html#watch','Toets richting, spread, hefboom, financiering en de afstand tot de stop-loss. Bij knock-out kan de hele inzet verloren gaan.'],
       ['Handelsstatus','#handel','Geen koersen of wallet gekoppeld. Je ziet alleen de ingevoerde bedragen. Er worden geen transacties uitgevoerd.']
     ][i]
     return `<div class="pair"><article class="panel module">${icon(i)}<div class="eyebrow">Vermogen in ${names[i]}</div>
@@ -123,7 +123,7 @@
       <p>Met een voorbeeldpositie · <b>${held.action}</b>. ${held.why}</p>
       ${row('Technisch',s.t+'/100')}${row('Fundamenteel',s.v+'/100')}${row('Contrair',s.c+'/100')}
       <p>Een koersdaling kan doorzetten. De score zegt niets over de kans op winst. Controleer de huidige koers en het risico voordat je een beslissing neemt.</p>
-      <a class="link" href="../index.html?aandeel=${encodeURIComponent(s.symbol)}#lange-termijn">Bekijk de koershistorie →</a>
+      <a class="link" href="aandelen/index.html?aandeel=${encodeURIComponent(s.symbol)}#lange-termijn">Bekijk de koershistorie →</a>
       <h3>Proefbesluit volgen</h3>
       <p>Leg één scenario per aandeel en beursdag vast. De terugblik meet de koersrichting na twintig beursdagen. Er wordt geen order geplaatst.</p>
       ${(book.records||[]).some(r=>r.symbol===s.symbol&&r.day===selection.day)?'<a class="link" href="#historie">Vastgelegd · Bekijk historie →</a>':
@@ -146,7 +146,7 @@
       if(stockData[symbol])return resolve()
       const script=document.createElement('script')
       script.onload=script.onerror=()=>resolve()
-      script.src='../prices/'+symbol+'.js?v=3'
+      script.src='prices/'+symbol+'.js?v=3'
       document.head.append(script)
     })))
     let correct=0,count=0
@@ -183,7 +183,7 @@
         'Aandelen volgen de bestaande trend- en herstelstrategie. De historische selectie combineert koersgedrag en bedrijfscijfers.',
         'Bij turbo’s beoordeel je het product afzonderlijk. Een gunstig aandeel kan nog steeds een turbo met een te krappe stop-loss hebben.',
         'Voor crypto ontbreken actuele marktgegevens. De economische, sector- en bedrijfscyclus worden nog niet apart gemeten.'
-      ],'<a class="link" href="../index.html#backtest">Vergelijk historische strategieën →</a>')
+      ],'<a class="link" href="aandelen/index.html#backtest">Vergelijk historische strategieën →</a>')
       case 'risico':return info('Open resultaat en verlies',[
         'Het open resultaat kan nog veranderen. Een turbo kan bij een knock-out waardeloos worden. Crypto kan sterk in waarde schommelen.',
         'Zonder aantallen, posities en actuele koersen is het maximale portefeuilleverlies niet vast te stellen.'
@@ -207,7 +207,7 @@
     document.title=titles[page]+' · Denkmachine'
     $('mode').textContent=demo?'Rekenvoorbeeld':'Eigen bedragen'
     document.querySelectorAll('nav a').forEach(a=>{
-      if(a.hash==='#'+page)a.setAttribute('aria-current','page')
+      if(a.hash==='#'+page||a.getAttribute('href')===page+'/index.html')a.setAttribute('aria-current','page')
       else a.removeAttribute('aria-current')
     })
     const i=ids.indexOf(page)

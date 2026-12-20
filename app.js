@@ -218,6 +218,9 @@ function loadMarket(item,focusSimulator=false){
     el('loading').hidden=true
     el('app').hidden=false
     render()
+    if(current===1&&location.hash){
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'})
+    }
     if(focusSimulator){
       el('simulator').focus({preventScroll:true})
       el('simulator').scrollIntoView({block:'start'})
@@ -231,7 +234,7 @@ function loadMarket(item,focusSimulator=false){
   if(stockData[symbol])return ready()
   // Only symbols from the local list can become script paths.
   const script=document.createElement('script')
-  script.src='prices/'+symbol+'.js?v=3'
+  script.src='../prices/'+symbol+'.js?v=3'
   script.onload=ready
   script.onerror=failed
   document.head.append(script)

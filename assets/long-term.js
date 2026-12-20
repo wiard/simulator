@@ -9,7 +9,7 @@
   async function json(path){
     if(location.protocol==='file:')return null
     try{
-      const response=await fetch('data/'+path,{signal:AbortSignal.timeout(8000)})
+      const response=await fetch('../data/'+path,{signal:AbortSignal.timeout(8000)})
       return response.ok?await response.json():null
     }catch{return null}
   }
@@ -18,7 +18,7 @@
     if(stockData[symbol])return Promise.resolve(stockData[symbol])
     return new Promise(resolve=>{
       const script=document.createElement('script')
-      script.src='prices/'+symbol+'.js?v=3'
+      script.src='../prices/'+symbol+'.js?v=3'
       script.onload=()=>resolve(stockData[symbol]||[])
       script.onerror=()=>resolve([])
       document.head.append(script)

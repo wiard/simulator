@@ -34,7 +34,7 @@ async function run(){
       p.on('response',resp=>{if(resp.status()>=400)errors.push(resp.url())})
       for(const turbo of [false,true]){
         const name=turbo?'turbos':'aandelen'
-        await p.goto(base+(turbo?'/turbos/':'/'))
+        await p.goto(base+(turbo?'/turbos/':'/aandelen/'))
         await p.waitForSelector(turbo?'#watchLink':'#topFive')
         await p.waitForSelector('#ticket')
         await p.evaluate(()=>document.fonts.ready)

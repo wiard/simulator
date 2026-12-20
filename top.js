@@ -46,7 +46,7 @@
     stock.type='button'
     stock.onclick=()=>choose(x)
     const turbo=node('a','','Bekijk turbo’s →')
-    turbo.href='./turbos/index.html?aandeel='+encodeURIComponent(x.symbol)
+    turbo.href='../turbos/index.html?aandeel='+encodeURIComponent(x.symbol)
     actions.append(stock,turbo)
     panel.append(grid,note,actions)
     return panel

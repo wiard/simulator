@@ -2,184 +2,73 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aandelensimulator · AEX en Nasdaq</title>
-<link rel="stylesheet" href="style.css?v=8">
-<link rel="stylesheet" href="assets/chart.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denkmachine · Resultaat in beeld</title>
+<script>
+// Behoud eerder gedeelde simulatorlinks, inclusief de ticker en het gekozen onderdeel.
+if(new URLSearchParams(location.search).has('aandeel')||
+    ['#inputs','#backtest','#dag','#lange-termijn','#topFive','#simulator','#proef','#study'].includes(location.hash)){
+  location.replace('aandelen/index.html'+location.search+location.hash)
+}
+</script>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="resultaat/resultaat.css">
 </head>
 <body>
-<main>
-<nav aria-label="Simulators">
-<a href="./index.html" aria-current="page"><strong>Aandelen</strong></a>
-<a href="./turbos/index.html" data-turbos><span class="lamps" aria-hidden="true"><i class="green"></i><i class="orange"></i><i class="red"></i></span> Turbo’s</a>
-</nav>
 <header>
-<strong><span class="mark">A</span> Aandelensimulator</strong>
-<label class="picker">Aandeel<select id="stock" aria-label="Kies een aandeel"></select></label>
-<span id="venue"></span>
+  <div class="wrap bar">
+    <a class="brand" href="#overzicht" aria-label="Denkmachine overzicht">
+      <svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true">
+        <path d="M5 6h13a15 15 0 0 1 0 30H5V16m10 0v10h4a5 5 0 0 0 0-10h-4L5 6m10 20L5 36" stroke="currentColor" stroke-width="2.7" fill="none" stroke-linejoin="round"/>
+        <circle cx="5" cy="16" r="3" fill="currentColor"/><circle cx="33" cy="21" r="4" fill="currentColor"/>
+      </svg>DENKMACHINE
+    </a>
+    <nav aria-label="Onderdeel">
+      <a href="#overzicht">Overzicht</a>
+      <a href="aandelen/index.html">Aandelen</a>
+      <a href="turbos/index.html">Turbo’s</a>
+      <a href="#crypto">Crypto</a>
+    </nav>
+    <button id="mode" aria-label="Portefeuille kiezen"></button>
+  </div>
 </header>
-<section id="topFive" class="block" aria-labelledby="topTitle" hidden>
-<div class="topHeader">
-<div><div class="over">Denkmachine &nbsp; / &nbsp; Aandelenselectie</div><h2 id="topTitle">Top 5 aandelen</h2></div>
-<div class="topDate"><small>Laatste gezamenlijke beursdag</small><strong id="topDay"></strong></div>
-</div>
-<p id="selectionInfo"></p>
-<div class="rankGrid rankHead" aria-hidden="true"><span>Aandeel</span><span>Technisch</span><span>Fundamenteel</span><span>Contrair</span><span>Score</span></div>
-<div id="rankList"></div>
-<details id="selectionNotes">
-<summary>Hoe komt de selectie tot stand?</summary>
-<p>Alle scores lopen van 0 tot 100. Iedere onderneming krijgt twee scores. Trend weegt techniek, bedrijfscijfers en contraire criteria voor 45%, 40% en 15%. Bij contrair zijn de gewichten 20%, 40% en 40%. De hoogste uitkomst bepaalt de plaats. Bij gelijke scores gaat de hoogste fundamentele score voor.</p>
-<p>De technische analyse kijkt naar SMA 50 en 200, RSI 14, MACD, steun en uitbraak over 20 dagen en de koersbeweging over 60 sessies tegenover de andere aandelen uit dezelfde regio in deze lijst. Dit is een gelijkgewogen vergelijking binnen de selectie. De contraire analyse beloont onder meer een daling vanaf de top van 252 sessies, een lagere koers-winstverhouding, achterblijven bij sectorgenoten, bedrijfsgroei en tekenen van herstel.</p>
-<p>We gebruiken de twee laatste beschikbare volledige boekjaren. De K/W gebruikt de laatste jaarwinst per aandeel. We vergelijken die met de koers van 252 sessies geleden gedeeld door de voorgaande jaarwinst en met de mediaan van sectorgenoten. Zonder bruikbare sectorgenoten gebruiken we de bredere groep. Voor banken en verzekeraars meten we onder andere rendement en groei van het eigen vermogen. Eenmalige baten kunnen de score verhogen.</p>
-<p>Minimaal 60 punten fundamenteel, twee positieve jaarwinsten per aandeel en complete gegevens vereist. Alphabet telt één keer mee. De scores zijn rekenregels, geen winstkansen of persoonlijk advies. De lijst schuift pas door zodra alle fondsen dezelfde nieuwe beursdag hebben.</p>
-<div id="excluded"></div>
-<p>Jaarcijfers via <a href="https://aandelenpagina.nl/bronnen">aandelenpagina.nl</a>, <a href="https://filings.xbrl.org/">filings.xbrl.org (XBRL International)</a> en <a href="https://www.sec.gov/edgar/search/">SEC EDGAR</a>. Koersreeksen uit de simulator via Yahoo Finance. <a href="https://github.com/wiard/simulator/blob/main/ranking.mjs">Volledige rekenregels</a>.</p>
-</details>
-</section>
-<p id="loading" role="status">Koersen laden…</p>
-<p id="error" role="alert" hidden>De historische koersen konden niet worden geladen. Vernieuw de pagina om het opnieuw te proberen.</p>
-<noscript>Schakel JavaScript in voor de simulator.</noscript>
-<div id="app" hidden>
-<section class="hero" id="simulator" tabindex="-1">
-<div><div class="over"><span id="ticker"></span> &nbsp; / &nbsp; <span id="asof"></span></div>
-<h1 id="title"></h1>
-<p>Simulatie van één handelspositie. Geen echte orders.</p></div>
-<div class="quote"><small>Slotkoers · geen live koers</small><strong id="last"></strong></div>
-</section>
-<section id="proef" class="block" aria-label="Adyen-proef" hidden></section>
-<nav aria-label="Onderdelen">
-<a href="#inputs">Rekenvoorbeeld</a>
-<a href="#dag">Beursdag naspelen</a>
-<a href="#backtest">Strategieën vergelijken</a>
-<a href="./turbos/index.html" data-turbos><span class="lamps" aria-hidden="true"><i class="green"></i><i class="orange"></i><i class="red"></i></span> Turbo’s <span aria-hidden="true">→</span></a>
-</nav>
-<form id="inputs">
-<div class="grid">
-<label>Aandelen<input id="qty" type="number" min="1" max="10000" value="100" required></label>
-<label>Rekenprijs per stuk (<span class="currency"></span>)<input id="buy" type="number" min="1" max="10000" step=".001" required></label>
-<label>Koersdoel per verkoop<select id="gain"><option value="1">+1%</option><option value="1.5">+1,5%</option><option value="2">+2%</option></select></label>
-<label>Terugval na verkoop (%)<input id="dip" type="number" min=".1" max="50" step=".1" value="1" required></label>
-</div>
-<details><summary>Kosten en uitvoering <span id="costlabel"></span></summary>
-<div class="grid">
-<label>Vast per order (<span class="currency"></span>)<input id="fee" type="number" value="5" min="0" max="500" step=".01" required></label>
-<label>Extra per kant (basispunten)<input id="bps" type="number" min="0" max="40" step="1" value="5" required></label>
-<p class="span">Alle bedragen zijn in de noteringsvaluta, zonder omrekening. Rekenaannames voor brokerkosten en koersverschil bij uitvoering. 5 basispunten is 0,05% van de orderwaarde. Bedragen na kosten zijn vóór belasting.</p>
-</div></details>
-</form>
-<p id="warning" role="alert" hidden></p>
-<div id="results">
-<section class="split">
-<article>
-<div class="over">01 &nbsp; / &nbsp; Eén ronde</div>
-<h2 id="ticket"></h2>
-<div id="ladder" class="scroll"></div>
-<p>De terugkoop geldt op zijn vroegst de volgende beursdag. Geen daling tot de limiet betekent wachten. Bedragen zijn afgerond voor weergave.</p>
-<label class="line"><span>Werkelijke verkoopprijs (<span class="currency"></span>)</span><input id="sold" type="number" min=".01" max="100000" step=".001" placeholder="Vul prijs in"></label>
-<strong id="rebuy" aria-live="polite"></strong>
-</article>
-<article class="aside">
-<div class="over">02 &nbsp; / &nbsp; Bij verlies aanhouden</div>
-<h2 id="riskTitle"></h2>
-<div id="risk"></div>
-<p id="long"></p>
-</article>
-</section>
-<section class="block">
-<div id="dag" class="over">03 &nbsp; / &nbsp; Beursdag naspelen</div>
-<h2>Wanneer werd je doel geraakt?</h2>
-<div class="grid">
-<label>Beursdag<select id="session"></select></label>
-<label>Instap<select id="startPrice"><option value="open">Bij opening</option><option value="own">Eigen rekenprijs</option></select></label>
-<div class="span" id="dayplan"></div>
-</div>
-<div class="line" id="clockline"><strong id="clock"></strong><small id="nowPrice"></small></div>
-<div id="sessionChart"></div>
-<div class="legend"><span>━ Koers per 5 min</span><span class="target">┄ Verkoopdoel</span><span id="nyLabel"></span></div>
-<label class="timebar"><span id="zoneLabel"></span><input id="step" type="range" min="0" step="1"></label>
-<div id="jumps"><button type="button" id="startDay">Opening</button><button type="button" id="startNY">New York</button><button type="button" id="beforeClose">Laatste vijf minuten</button><button type="button" id="endDay">Slotveiling</button></div>
-<div id="outcomes" aria-live="polite"></div>
-<p id="replayNote"></p>
-</section>
-<section class="block">
-<div class="over">04 &nbsp; / &nbsp; Vanaf de opening in New York</div>
-<h2>Blijft de stijging tot het slot staan?</h2>
-<p id="sample"></p>
-<div class="split compact"><div id="freq"></div><div id="explain"></div></div>
-</section>
-<section class="block" id="backtest">
-<div class="over">05 &nbsp; / &nbsp; Historische proef</div>
-<h2>Verkopen en terugkopen of vasthouden?</h2>
-<div class="grid">
-<label>Periode<select id="period"><option value="60">Alle vijfminutendata</option><option value="20">Laatste 20 sessies</option><option value="3y">Drie jaar · dagkoersen</option></select></label>
-<label>Eerste aankoop<select id="entry"><option value="open">Eerste opening</option><option value="limit">Limiet op rekenprijs</option></select></label>
-<label class="span">Verkoopvenster<select id="mode"><option value="late">Laatste vijf minuten</option><option value="ny">Vanaf opening New York</option><option value="auction">Alleen in de slotveiling</option><option value="whole">Hele dag · dagkoersen</option></select></label>
-</div>
-<details id="study" hidden>
-<summary>Adyen · wat als je na het eerste dagsignaal instapte?</summary>
-<p>Elke rij gebruikt alle beschikbare dagkoersen en de ingestelde aantallen, doelen, terugval en kosten. Eerste koop bij de opening na het eerste signaal. Daarna geldt de gewone terugkooplimiet. Verkoop gedurende de hele dag. Vasthouden begint op dezelfde dag.</p>
-<div id="studyTable" class="scroll"></div>
-<p>De grens bepaalt wanneer de band van de laatste 20 sessies smal is. De startdata kunnen verschillen. Deze terugblik voorspelt geen rendement.</p>
-</details>
-<p id="basis"></p>
-<div id="comparison" class="scroll"></div>
-<div id="detail">
-<div id="totals"></div>
-<div class="legend"><span>━━ Handelsdeel</span><span>┄┄ Vasthouden</span><small>Resultaat na kosten (<span class="currency"></span>)</small></div>
-<div id="chart"></div>
-<p id="status"></p>
-<div id="windows"></div>
-<details><summary id="loglabel"></summary><div id="log" class="scroll"></div></details>
-</div>
-</section>
-<details class="block"><summary>Spelregels, beperkingen en bronnen</summary>
-<p>De rekenprijs is een voorbeeld. Bij de historische proef bepaalt de eerste opening of de ingestelde kooplimiet de instap. Die limiet blijft geldig totdat hij wordt geraakt. Bij een lagere opening telt de betere prijs. Geen extra aankoop zolang er stukken zijn. Na verkoop volgt vanaf de volgende beursdag een nieuwe kooplimiet onder de gerealiseerde verkoopprijs. Alleen beschikbare opbrengst en eerder resultaat worden hergebruikt.</p>
-<p>Bij een bruto koersstijging tot het doel binnen het gekozen venster veronderstelt het model verkoop tegen het doel of een betere openingsprijs van het interval. Als de kosten de winst bij dat doel volledig zouden opeten, verhoogt het model de verkoopgrens tot één cent boven het kostendekkende niveau per aandeel. Zonder verkoop blijft de positie staan, ook als zij licht in de plus staat. In de slotveiling telt alleen het officiële slot als dat het doel haalt. Zonder Amerikaanse opening vervalt alleen het New York-venster. Met dagkoersen telt de hele sessie, inclusief veiling. Valt een intradaykoop in hetzelfde interval als de piek, dan moet het slot van dat interval het doel bevestigen. Een koersaanraking garandeert geen uitvoering. Tickgrootte, wachtrij, gedeeltelijke uitvoering, belasting en rente zijn buiten beschouwing gelaten.</p>
-<p>De waardering aan het einde van elke dag veronderstelt verkoop tegen het slot minus kosten. De grootste terugval meet het verlies vanaf de hoogste eerdere dagwaarde, inclusief startwaarde. De proef gebruikt achteraf gekozen instellingen op één aandeel. De uitkomst is geen voorspelling. De scenario’s zijn aannames. Dividend, valutawissels en wisselkoersrisico vallen buiten de simulatie.</p>
-<p>Alle tijden volgen de plaatselijke beurstijd. Verkorte handelsdagen tellen alleen mee bij de dagkoersen. De grafiek laat een gat zien als een vijfminutenkoers ontbreekt of meer dan een halve cent buiten het dagbereik valt. Het model voert in dat interval geen transacties uit. Bij het naspelen blijft de laatst bekende koers dan de indicatieve waarde. Alleen volledige vensters vanaf de Amerikaanse opening tellen voor onderdeel 04.</p>
-<p>De <a href="https://live.euronext.com/nl/product/indices/NL0000000107-XAMS/market-information">AEX-selectie</a> volgt de <a href="https://www.euronext.com/en/about/media/euronext-press-releases/euronext-announces-december-2026-quarterly-review-results-aexr">herziening van 21 december 2026</a> met Randstad. Voor <a href="https://wdp.eu/en/investors/shareholder-information/share/">WDP</a> gebruiken we het gezamenlijke orderboek met Brussel als referentiemarkt.</p>
-<p>Koersen van <a id="source">Yahoo Finance</a> · <a href="https://www.nasdaq.com/market-activity/stock-market-holiday-schedule">Nasdaq</a> · <a href="https://www.nyse.com/trade/hours-calendars">NYSE</a> · <a href="https://www.euronext.com/en/trading/trading-hours-holidays">Euronext</a>. Historische momentopname zonder live koersfeed. Instellingen vervallen bij herladen.</p>
-</details>
-</div></div>
-<p class="footnote">Signalen volgen vaste rekenregels op historische, vertraagde of handmatig ingevoerde koersen. Geen beleggingsadvies. Turbo’s kunnen waardeloos worden. <a href="https://marketdata.euronext.com/data-reporting-service/trades-file">Bron en voorwaarden van Euronext</a></p>
-<section id="lange-termijn" aria-labelledby="lt-title">
-<h2 id="lt-title">Lange termijn</h2>
-<template id="lt-template">
-  <article class="lt-card">
-    <div class="lt-head">
-      <div class="lt-name"><h3></h3><span class="lt-symbol"></span></div>
-      <div class="lt-quote"><small>Laatste slot</small><strong></strong></div>
-      <div class="lt-return" aria-live="polite"><small>Rendement</small><strong></strong></div>
-    </div>
-    <div class="lt-tools">
-      <div class="lt-periods" role="group" aria-label="Periode"></div>
-      <div class="lt-legend">
-        <label><input type="checkbox" name="fast">SMA50</label>
-        <label><input type="checkbox" name="slow">SMA200</label>
-        <label hidden><input type="checkbox" name="log">Log-schaal</label>
-      </div>
-    </div>
-    <div class="lt-plot">Koersen laden…</div>
-    <small class="lt-source"></small>
-  </article>
-</template>
-</section>
+<main class="wrap">
+  <noscript>Schakel JavaScript in voor het lokale portefeuilleoverzicht.</noscript>
+  <div id="notice" role="status"></div>
+  <div id="screen"></div>
+  <section class="deeper" aria-label="Inzicht">
+    <h2>Meer inzicht</h2>
+    <nav aria-label="Verdieping">
+      <a href="#analyse">Analyse</a>
+      <a href="#strategie">Strategie</a>
+      <a href="#risico">Risico</a>
+      <a href="#algoritme">Algoritme</a>
+      <a href="#historie">Historie</a>
+      <a href="#prestaties">Prestaties</a>
+    </nav>
+  </section>
 </main>
-<script src="signals.js"></script>
-<script src="proef.js"></script>
-<script src="markets.js?v=3"></script><script src="model.js?v=3"></script><script src="app.js?v=7"></script>
-<script>
-function updateTurboLinks(){
-  const symbol=document.getElementById('stock').value
-  for(const link of document.querySelectorAll('[data-turbos]')){
-    link.search=symbol?'?aandeel='+encodeURIComponent(symbol):''
-  }
-}
-document.getElementById('stock').addEventListener('change',updateTurboLinks)
-updateTurboLinks()
-</script>
+<footer class="wrap"><span>DENKMACHINE · Resultaat in beeld. Intelligentie op de achtergrond.</span><span>Lokale simulatie · Geen live koersen of orders</span></footer>
+<dialog id="edit" aria-labelledby="editTitle">
+  <form id="values">
+    <div class="row"><h2 id="editTitle">Bedragen bewerken</h2><button class="close" type="button" aria-label="Sluiten">×</button></div>
+    <p id="formInfo"></p>
+    <div id="fields"></div>
+    <p>Gebruik euro’s. Vul verlies en kosten als positieve bedragen in. Alleen het open resultaat mag negatief zijn.</p>
+    <p id="error" role="alert"></p>
+    <div class="row"><button type="button" class="cancel">Annuleren</button><button type="submit" class="primary">Opslaan</button></div>
+  </form>
+</dialog>
+<dialog id="choose" aria-labelledby="chooseTitle">
+  <div class="row"><h2 id="chooseTitle">Portefeuille kiezen</h2><button class="close" aria-label="Sluiten">×</button></div>
+  <p>De twee portefeuilles blijven gescheiden. Je eigen cijfers worden alleen in deze browser bewaard. Er is geen koppeling met een broker of wallet.</p>
+  <button id="demo">Rekenvoorbeeld</button>
+  <button id="own">Eigen bedragen</button>
+</dialog>
+<script src="markets.js"></script>
 <script src="data/top.js"></script>
-<script src="top.js?v=2"></script>
-<script src="assets/chart.js"></script>
-<script src="assets/long-term.js"></script>
-</body></html>
+<script src="resultaat/portfolio.js"></script>
+<script src="resultaat/pot.js"></script>
+<script src="resultaat/resultaat.js"></script>
+</body>
+</html>

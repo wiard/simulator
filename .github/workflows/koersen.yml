@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - run: node --test test.cjs turbos/turbo.test.cjs proef.test.mjs ranking.test.mjs chart.test.cjs
+      - run: node --test test.cjs turbos/turbo.test.cjs proef.test.mjs ranking.test.mjs chart.test.cjs resultaat/portfolio.test.cjs
       - name: Herstel laatst bewaarde reeks buiten main
         run: |
           git ls-remote --heads origin refs/heads/koersdata > "$RUNNER_TEMP/ref"
@@ -66,7 +66,9 @@ jobs:
       - name: Verzamel publieke bestanden
         if: github.event_name != 'schedule' || steps.save.outputs.changed == 'yes'
         run: |
-          mkdir -p _site/turbos _site/data
+          mkdir -p _site/turbos _site/data _site/aandelen _site/resultaat
+          cp aandelen/index.html _site/aandelen/
+          cp resultaat/*.js resultaat/*.css _site/resultaat/
           cp index.html style.css app.js model.js markets.js signals.js proef.js _site/
           cp -R prices assets _site/
           cp turbos/index.html turbos/turbo.js turbos/lijst.js _site/turbos/

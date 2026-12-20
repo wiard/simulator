@@ -1,16 +1,25 @@
-# Aandelensimulator voor de AEX en Nasdaq
+# Denkmachine
 
-Open [index.html](index.html) rechtstreeks in je browser voor de historische versie. Gebruik voor de proef met vertraagde koersen de lokale webserver hieronder. De pagina werkt lokaal, zonder account of broker. Er worden geen orders geplaatst of signalen naar andere systemen verstuurd. De vaste positie blijft buiten het model.
+[Overzicht](index.html) opent bij het eerste bezoek met een bewerkbaar rekenvoorbeeld. De navigatie leidt naar [Aandelen](aandelen/index.html) en [Turbo’s](turbos/index.html). Links naar de oude homepage met een ticker of simulatoronderdeel openen de aandelensimulator. De bijdragen en actiekaarten openen de verdiepingsschermen.
+
+## Bedragen en proefbesluiten
+
+- Kies rechtsboven tussen het rekenvoorbeeld en een lege eigen portefeuille. Pas de cumulatieve bedragen per onderdeel aan met **Bedragen bewerken**. De laatste keuze, bedragen, maximaal 100 standen en maximaal 100 proefbesluiten per portefeuille staan in de lokale browseropslag. Zonder opslag blijven wijzigingen alleen op de geopende pagina. Publicatie en het lokale voorbeeld hebben elk hun eigen opslag.
+- De geldpot toont het saldo ten opzichte van een instelbaar doel. Startkapitaal en stortingen verhogen het vermogen. Alleen gerealiseerde winst min gerealiseerd verlies plus open resultaat min kosten telt mee als nettoresultaat. Voer brutoresultaten in en tel kosten één keer. Het percentage is nettoresultaat gedeeld door alle inleg, zonder tijdweging. Er is geen model voor opnames of negatieve rekeningsaldi.
+- De actiekaarten gebruiken de gedateerde aandelenselectie en illustratieve regels uit [portfolio.js](resultaat/portfolio.js). Via **Analyse** kun je een proefbesluit vastleggen. **Historie** en **Prestaties** vergelijken de richting met het slot na twintig beschikbare beursdagen, zonder een order of een wijziging in je saldo. De terugblik is geen onafhankelijke toets. Bij een afwijkend of ontbrekend referentieslot volgt geen oordeel.
+- Dit is een lokale simulatie met handmatige totalen. Er is geen koppeling met DEGIRO, crypto-exchanges of wallets. Er is geen automatische handel of actuele cryptodata. Het formulier vraagt nooit om sleutels of inloggegevens.
+
+Start lokaal de webserver zoals hieronder uitgelegd en open [het overzicht](http://127.0.0.1:8765/). Controleer bijvoorbeeld dat een extra storting het vermogen verhoogt en de nettowinst gelijk laat.
 
 ## Kies een aandeel
 
-De keuzelijst bevat de 30 aandelen van de [AEX per 21 december 2026](https://www.euronext.com/en/about/media/euronext-press-releases/euronext-announces-december-2026-quarterly-review-results-aexr) en Apple, Microsoft, NVIDIA en de aandelenklassen A en C van Alphabet (Google). De simulator laadt de gekozen koersreeks. De grafieken onderaan laden andere reeksen pas bij het scrollen. Je kunt op de website rechtstreeks een aandeel openen met `?aandeel=ASML.AS` of `?aandeel=NVDA`. De standaardkeuze is Adyen.
+De keuzelijst bevat de 30 aandelen van de [AEX per 21 december 2026](https://www.euronext.com/en/about/media/euronext-press-releases/euronext-announces-december-2026-quarterly-review-results-aexr) en Apple, Microsoft, NVIDIA en de aandelenklassen A en C van Alphabet (Google). De simulator laadt de gekozen koersreeks. De grafieken onderaan laden andere reeksen pas bij het scrollen. Je kunt op de website rechtstreeks een aandeel openen met `/aandelen/?aandeel=ASML.AS` of `/aandelen/?aandeel=NVDA`. De standaardkeuze is Adyen.
 
 Bij wisselen blijft het aantal aandelen staan en wordt de rekenprijs het laatste slot van het gekozen fonds. De verkoopprijs wordt leeggemaakt. De simulatie rekent in EUR voor de AEX en USD voor Nasdaq. De vaste kosten gelden in diezelfde valuta. Het model bevat geen valutaomrekening, dividend of belasting. [WDP](https://wdp.eu/en/investors/shareholder-information/share/) heeft een gezamenlijk orderboek met Brussel als referentiemarkt.
 
 ## Lange termijn
 
-Open [de grafieken](http://127.0.0.1:8765/#lange-termijn) via de lokale webserver. Elke notering in `markets.js` krijgt een eigen kaart. De bij het openen gekozen notering staat vooraan. Je periodekeuze wordt per ticker in deze browser bewaard. De grafiek reageert op de muis, aanraking en de pijltjestoetsen.
+Open [de grafieken](http://127.0.0.1:8765/aandelen/#lange-termijn) via de lokale webserver. Elke notering in `markets.js` krijgt een eigen kaart. De bij het openen gekozen notering staat vooraan. Je periodekeuze wordt per ticker in deze browser bewaard. De grafiek reageert op de muis, aanraking en de pijltjestoetsen.
 
 De grafiek leest de OHLC-dagreeks uit `prices/<ticker>.js`, net als de simulator. Een optioneel archief voegt alleen oudere beursdagen toe. Bij Adyen tellen latere dagsloten uit `data/adyen.json` mee. Het koersrendement per aandeel loopt van het eerste beschikbare slot op of na de kalendergrens tot het laatste slot, in de noteringsvaluta, zonder dividend en kosten. Een week speling aan het begin vangt weekenden en feestdagen op. Bij een te korte reeks blijft het gekozen venster leeg. Max gebruikt de volledige beschikbare historie.
 
@@ -52,11 +61,11 @@ Verkorte en onvolledige sessies zonder volledige tijdas staan alleen in de dagge
 
 ## Gratis proef met Adyen
 
-Open in Terminal de map van de simulator. Start de tests met Node 22 of hoger en bekijk beide pagina’s op [localhost](http://127.0.0.1:8765/) en [Turbo’s](http://127.0.0.1:8765/turbos/). Stop de lokale server met Ctrl+C.
+Open in Terminal de map van de simulator. Start de tests met Node 22 of hoger en bekijk [Overzicht](http://127.0.0.1:8765/), [Aandelen](http://127.0.0.1:8765/aandelen/) en [Turbo’s](http://127.0.0.1:8765/turbos/). Stop de lokale server met Ctrl+C.
 
 ```sh
 cd /Users/wiardvasen/adyen-lab
-node --test test.cjs turbos/turbo.test.cjs proef.test.mjs
+node --test test.cjs turbos/turbo.test.cjs proef.test.mjs ranking.test.mjs chart.test.cjs resultaat/portfolio.test.cjs
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
@@ -90,7 +99,7 @@ De workflow vraagt tijdens de sessie vanaf 09.20 uur elke 15 minuten gegevens op
 
 ## Top 5 aandelen
 
-De homepage toont één gedateerde selectie uit 30 AEX-fondsen en vier Amerikaanse ondernemingen. Alphabet A vertegenwoordigt beide aandelenklassen. Een klik op de naam vult de simulator en een klik op de punten opent de berekening en bronlinks.
+De aandelenpagina toont één gedateerde selectie uit 30 AEX-fondsen en vier Amerikaanse ondernemingen. Alphabet A vertegenwoordigt beide aandelenklassen. Een klik op de naam vult de simulator en een klik op de punten opent de berekening en bronlinks.
 
 [ranking.mjs](ranking.mjs) neemt de nieuwste datum die in alle 34 dagreeksen voorkomt. Per beurs gebruiken we het gelijkgewogen koersverloop van de overige geselecteerde aandelen als vergelijkingsgroep. Dit is geen officiële beursindex. De sectoren in [universe.json](data/universe.json) zijn brede groepen. Bij ontbrekende sectorgenoten wordt een bredere referentiegroep gebruikt. Voor de K/W-vergelijking gebruiken we de slotkoers van 252 sessies eerder met de voorgaande jaarwinst. Het is een benadering en geen historisch gepubliceerde K/W.
 
@@ -101,4 +110,4 @@ De bedragen in [financials.json](data/financials.json) staan in miljoenen van de
 - Met `node fundamentals.mjs` haal je de openbare jaarcijfers op. Gebruik dit pas als de slotreeksen zijn bijgewerkt en controleer de wijzigingen. Er is geen betaalde API gekoppeld.
 - Na het vernieuwen van de koersbestanden via het bestaande `update.mjs` draait `node select.mjs` automatisch. Na een andere gegevensimport kun je dit ook apart uitvoeren. De afzonderlijke Adyen-feed verandert de top vijf niet. Er is geen automatische dagelijkse download voor alle 34 aandelen. De selectie blijft staan zolang een gezamenlijk nieuw slot ontbreekt.
 - De eerste lijst per peildatum blijft bewaard in [selections.json](data/selections.json). We vullen geen fictieve selecties voor eerdere datums in. De informatie onder de ranglijst toont de koersverandering per aandeel over maximaal 250 latere sessies. Dit zijn ongewogen veranderingen in lokale valuta zonder dividend, transactiekosten of belasting.
-- Test met `node --test test.cjs turbos/turbo.test.cjs proef.test.mjs ranking.test.mjs` en open de homepage lokaal. Publiceer de bijgewerkte gegevensbestanden samen met de koersreeksen.
+- Test met `node --test test.cjs turbos/turbo.test.cjs proef.test.mjs ranking.test.mjs chart.test.cjs resultaat/portfolio.test.cjs` en open de aandelenpagina lokaal. Publiceer de bijgewerkte gegevensbestanden samen met de koersreeksen.
