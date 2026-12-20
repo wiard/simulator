@@ -4,63 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Turbo’s en sprinters · Simulator</title>
-<link rel="stylesheet" href="../style.css?v=5">
-<style>
-[hidden]{display:none!important}
-nav a[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:white}
-nav a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.check{display:flex;align-items:center;gap:8px;font-weight:500}
-.check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
-#inputs .check{margin-top:12px}
-#costs,#strategy .grid,.stats{margin-top:14px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.stats div{display:grid;align-content:start;gap:2px}
-.stats b{font-size:clamp(16px,1.8vw,22px);letter-spacing:-.03em;overflow-wrap:anywhere}
-.stats small{font-size:13px}
-#warning,.problem{color:#a5361e}
-#historyForm{margin-top:16px}
-#historyForm .check{margin-top:12px}
-#jumps{justify-content:flex-start;align-items:center;margin:14px 0}
-#jumps output{margin-left:auto;font-weight:600}
-#daily{max-height:390px}
-#daily th{position:sticky;top:0;background:#f4f7f4}
-#daily tr[aria-current]{background:var(--pale);font-weight:600}
-.aside .line strong{text-align:right;overflow-wrap:anywhere;max-width:60%}
-.aside .line span{font-size:14px}
-#numbers .line{padding:9px 0;border-bottom:1px solid var(--edge)}
-#strategy p,#compareText{line-height:1.6}
-#bars .track{height:10px}
-#bars .loss{background:#ad421e}
-#bars .line{margin:12px 0 0}
-#chart text{fill:var(--muted);font-size:12px}
-#chart .markLine{stroke:var(--accent);stroke-width:2;fill:none}
-#chart .stopLine{stroke:#ad421e;stroke-width:1.7;stroke-dasharray:6 4;fill:none}
-#chart .wick{stroke:#80aba0}
-#chart .knock{fill:#ad421e}
-.legend .stopKey{color:#ad421e}
-input:disabled{opacity:.63}
-@media(max-width:680px){
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #jumps output{width:100%;margin-left:0}
-  .aside .line strong{font-size:16px}
-  .hero{gap:4px}
-  .grid label{min-width:0}
-  #priceTable table,#comparison table,#priceTable tbody,#comparison tbody{display:block}
-  #priceTable thead,#comparison thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
-  #priceTable tr,#comparison tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;border-top:1px solid var(--edge);padding:11px 0}
-  #priceTable td,#comparison td{text-align:left;border:0;padding:0;white-space:normal;overflow-wrap:anywhere}
-  #priceTable td:first-child,#comparison td:first-child{grid-column:1/-1;font-weight:650;font-size:15px}
-  #priceTable td:not(:first-child)::before,#comparison td:not(:first-child)::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}
-  #priceTable td:nth-child(n+4),#comparison td:nth-child(n+8){font-weight:600}
-  #daily td:first-child,#daily th:first-child{position:sticky;left:0;background:#f4f7f4}
-  #daily th:first-child{z-index:1}
-  #daily tr[aria-current] td:first-child{background:var(--pale)}
-}
-</style>
+<link rel="stylesheet" href="../style.css?v=8">
 </head>
 <body>
 <main>
-<nav aria-label="Simulators" style="margin:18px 0 0">
+<nav aria-label="Simulators">
 <a href="../index.html">Aandelen</a>
 <a href="./index.html" aria-current="page"><strong>Turbo’s</strong></a>
 </nav>
@@ -257,7 +205,11 @@ const priceFormat=new Intl.NumberFormat('nl-NL',{minimumFractionDigits:2,maximum
 const num=n=>numberFormat.format(n)
 const cash=n=>unit+' '+num(Math.abs(n)<.005?0:n)
 const price=n=>unit+' '+priceFormat.format(n)
-const profit=n=>'<span class="'+(n<0?'minus':'plus')+'">'+cash(n)+'</span>'
+const profit=(n,percent=false)=>{
+  const sign=Math.abs(n)<.005?'':n<0?'−':'+'
+  const value=percent?num(Math.abs(n))+'%':cash(Math.abs(n))
+  return sign?'<span class="'+(n<0?'minus':'plus')+'">'+sign+value+'</span>':value
+}
 const lines=items=>items.map(([a,b])=>'<div class="line"><span>'+a+'</span><strong>'+b+'</strong></div>').join('')
 const stats=items=>items.map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')
 function table(headers,rows,labels=true){
@@ -285,13 +237,13 @@ function example(p,lot){
   html('priceTable',table(['Mutatie','Koers aandeel','Product¹','Turbo netto','Aandeel netto'],
     [-2,-1,1,2,3].map(pct=>{
       const s=Turbo.scenario(p,lot,pct/100)
-      return [(pct>0?'+':'')+pct+'%',price(s.spot),s.hit?'KO · '+price(s.hit.residual):price(Turbo.quote(p,s.spot).mid),
+      return [(pct>0?'+':'−')+Math.abs(pct)+'%',price(s.spot),s.hit?'KO · '+price(s.hit.residual):price(Turbo.quote(p,s.spot).mid),
         profit(s.pnl),profit(s.stock.pnl)]
     })))
   text('entryNote','¹ Middenprijs of restwaarde bij knock-out (KO). Directe koersbeweging zonder gap. Resultaten na kosten bij een startbedrag van '+cash(lot.budget)+'. Onbelegd '+cash(lot.cash)+'.')
   html('risk',lines([
     ['Koers aandeel',price(stop)],['Restwaarde per product',price(rest)],
-    ['Totale uitbetaling',cash(rest*lot.qty)],['Verlies incl. kosten',cash(lot.debit-rest*lot.qty)],
+    ['Totale uitbetaling',cash(rest*lot.qty)],['Verlies incl. kosten',profit(rest*lot.qty-lot.debit)],
     ['Financiering · 30 dagen',cash(Turbo.holdingCost(p,lot.qty,30))]
   ]))
   html('carry',table(['Duur','Nieuw niveau','Kosten'],[[1,'Dag'],[7,'Week'],[30,'Maand']].map(([n,label])=>
@@ -346,7 +298,7 @@ function dayView(){
     ...(hit?[[hit.gap?'Gap bij opening':'Uitvoering',price(hit.execution)]]:[]),
     [hit?'Restwaarde per stuk':'Biedprijs per stuk',price(r.perUnit)],
     [hit?'Uitbetaling':'Netto bij verkoop',cash(r.proceeds)],
-    ['Resultaat incl. kosten',cash(r.pnl)],['Aandeel ter vergelijking',cash(r.stock.pnl)]
+    ['Resultaat incl. kosten',profit(r.pnl)],['Aandeel ter vergelijking',profit(r.stock.pnl)]
   ]))
   text('dayNote',hit?'De uitbetaling staat vast. Een later herstel verandert het resultaat van de turbo niet.':
     'De waardering veronderstelt verkoop tegen het bod bij het slot. De financiering is al verwerkt in het niveau.')
@@ -383,7 +335,7 @@ function compareView(p,bars,budget){
       cases.map(([name,variant,r])=>[name,variant?variant.lot.qty:num(r.qty),variant?price(variant.product.fn):'—',
         variant?price(variant.product.sl):'—',variant?num(variant.lot.leverage)+'×':'1×',
         variant?.hit?(variant.hit.gap?'Gap · ':'')+date(variant.hit.d):'—',
-        cash(r.value),profit(r.pnl),num(100*r.pnl/budget)+'%'])))
+        cash(r.value),profit(r.pnl),profit(100*r.pnl/budget,true)])))
     const max=Math.max(1,...cases.map(([,v,r])=>Math.abs(r.pnl)))
     html('bars',cases.map(([name,v,r])=>lines([[name,profit(r.pnl)]])+
       '<div class="track"><div class="'+(r.pnl<0?'loss':'')+'" style="width:'+100*Math.abs(r.pnl)/max+'%"></div></div>').join(''))

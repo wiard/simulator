@@ -68,7 +68,7 @@ jobs:
         run: |
           mkdir -p _site/turbos _site/data
           cp index.html style.css app.js model.js markets.js signals.js proef.js _site/
-          cp -R prices _site/
+          cp -R prices assets _site/
           cp turbos/index.html turbos/turbo.js turbos/lijst.js _site/turbos/
           cp data/adyen.json data/top.js _site/data/
           cp top.js _site/

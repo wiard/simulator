@@ -115,9 +115,9 @@
     function showResults(){
       const table=node('table')
       for(const row of [['Aandeel','1 dag','5 dgn','20 dgn','60 dgn','250 dgn'],
-        ...history[Number(select.value)].stocks.map(s=>[s.symbol,...s.returns.map(x=>x==null?'—':num(x)+'%')])]){
+        ...history[Number(select.value)].stocks.map(s=>[s.symbol,...s.returns.map(x=>x==null?'—':(x<0?'−':x>0?'+':'')+num(Math.abs(x))+'%')])]){
         const tr=node('tr')
-        for(const v of row)tr.append(node(row[0]==='Aandeel'?'th':'td','',v))
+        for(const v of row)tr.append(node(row[0]==='Aandeel'?'th':'td',v.startsWith('−')?'minus':v.startsWith('+')?'plus':'',v))
         table.append(tr)
       }
       result.replaceChildren(table)
