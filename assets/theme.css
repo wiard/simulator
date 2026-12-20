@@ -125,20 +125,6 @@
   --text-muted: var(--sub);
   --blue-600: var(--blue);
   --navy-900: var(--ink);
-  --navy-700: var(--ink);
-  --positive: var(--green);
-  --positive-text: var(--green);
-  --positive-dark: var(--green);
-  --negative: var(--red);
-  --negative-dark: var(--red);
-  --warning: var(--amber);
-  --text: var(--ink);
-  --surface: var(--panel);
-  --bg: var(--canvas);
-  --blue-50: var(--hover);
-  --blue-700: var(--light-blue);
-  --dark-muted: var(--sub);
-  --dark-label: var(--blue);
 }
 .m0{--accent:var(--green);--deep:#064524}
 .m1{--accent:var(--amber);--deep:#4d2d05}

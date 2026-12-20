@@ -5,32 +5,31 @@
 .lt-head{gap:32px;min-height:56px}
 .lt-name{flex:1;flex-wrap:wrap;gap:8px 12px}
 .lt-name h3{margin:0}
-.lt-symbol{font-size:12px;letter-spacing:.04em;font-weight:600;background:var(--blue-50);color:var(--navy-700);padding:4px 8px;border-radius:4px}
+.lt-symbol{font-size:12px;letter-spacing:.04em;font-weight:600;background:var(--hover);color:var(--light-blue);padding:4px 8px;border-radius:8px}
 .lt-quote,.lt-return{text-align:right}
-.lt-head strong{display:block;color:var(--navy-900);font-size:24px;line-height:1.25}
+.lt-head strong{display:block;color:var(--ink);font-size:24px;line-height:1.25}
 .lt-return{min-width:248px}
-.lt-return strong.plus{color:var(--positive)}
-.lt-return strong.minus{color:var(--negative)}
-.lt-tools{justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--border);margin:16px 0;padding-top:16px}
-.lt-periods button{border:1px solid var(--border);background:var(--surface);border-radius:24px;font-size:14px;font-weight:500;line-height:20px;padding:8px 16px;white-space:nowrap}
-.lt-periods button:hover,.lt-periods [aria-pressed=true]{color:var(--blue-600);border-color:var(--blue-600);background:var(--blue-50)}
+.lt-return strong.plus{color:var(--green)}
+.lt-return strong.minus{color:var(--red)}
+.lt-tools{justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--rule);margin:16px 0;padding-top:16px}
+.lt-periods button{white-space:nowrap}
 .lt-legend{gap:16px;flex-wrap:wrap}
 .lt-legend label{cursor:pointer;min-height:32px}
 .lt-legend input{margin:0;width:16px;height:16px;cursor:pointer}
-.lt-legend label:has([name=fast])::after,.lt-legend label:has([name=slow])::after{content:'';width:20px;border-top:2px solid var(--navy-700)}
-.lt-legend label:has([name=slow])::after{border-color:var(--warning)}
-.lt-plot{height:280px;position:relative;display:grid;place-items:center;text-align:center;color:var(--text-muted)}
+.lt-legend label:has([name=fast])::after,.lt-legend label:has([name=slow])::after{content:'';width:20px;border-top:2px solid color-mix(in srgb,var(--ink) 60%,transparent)}
+.lt-legend label:has([name=slow])::after{border-color:var(--amber)}
+.lt-plot{height:280px;position:relative;display:grid;place-items:center;text-align:center;color:var(--sub)}
 .lt-plot svg{width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:crosshair;outline-offset:2px}
-.lt-plot text{fill:var(--text-muted);font:400 12px var(--sans);font-variant-numeric:tabular-nums}
-.lt-grid{stroke:var(--border)}
+.lt-plot text{fill:var(--sub);font:400 12px var(--sans);font-variant-numeric:tabular-nums}
+.lt-grid{stroke:var(--rule)}
 .lt-plot polyline{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.lt-fast{stroke:var(--navy-700)}
-.lt-slow{stroke:var(--warning)}
-.lt-plot .lt-c{stroke:var(--blue-600);stroke-width:2.5}
-.lt-area{fill:var(--blue-600);fill-opacity:.08}
-.lt-end{stroke:var(--surface);stroke-width:2;fill:var(--blue-600)}
-.lt-guide{stroke:var(--text-muted);stroke-dasharray:4 3}
-.lt-tip{position:absolute;pointer-events:none;max-width:100%;padding:8px 12px;background:var(--navy-900);color:var(--surface);border-radius:8px;font-size:14px;font-weight:500;box-shadow:var(--shadow)}
+.lt-fast{stroke:var(--ink);stroke-opacity:.6}
+.lt-slow{stroke:var(--amber)}
+.lt-plot .lt-c{stroke:var(--blue);stroke-width:2.5}
+.lt-area{fill:var(--blue);fill-opacity:.08}
+.lt-end{stroke:var(--panel);stroke-width:2;fill:var(--blue)}
+.lt-guide{stroke:var(--sub);stroke-dasharray:4 3}
+.lt-tip{position:absolute;pointer-events:none;max-width:100%;padding:8px 12px;background:var(--control);border:1px solid var(--card-focus);color:var(--ink);border-radius:8px;font-size:14px;font-weight:500;box-shadow:var(--shadow)}
 .lt-source{display:block;font-size:13px;margin-top:16px}
 @media(max-width:800px){
   .lt-head{display:grid;grid-template-columns:auto 1fr;gap:12px 16px}
@@ -43,7 +42,6 @@
   #lange-termijn{margin-top:32px}
   #lt-title{margin-bottom:16px}
   .lt-head strong{font-size:18px}
-  .lt-return strong.plus{color:var(--positive-text)}
   .lt-head small{font-size:13px}
   .lt-periods{width:100%;gap:4px}
   .lt-periods button{flex:auto;font-size:13px;padding:8px 4px}

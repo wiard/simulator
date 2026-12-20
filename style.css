@@ -2,36 +2,34 @@
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.5 var(--sans);font-variant-numeric:tabular-nums}
-main{width:min(1200px,100% - 32px);margin:0 auto 64px;position:relative}
+body{margin:0;min-height:100vh;background:var(--page);color:var(--ink);font:400 16px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+main{width:min(1640px,96%);margin:0 auto 64px;position:relative}
 b,strong{font-weight:600}
-h1,h2,h3{color:var(--navy-900);font-weight:600;line-height:1.2;margin:8px 0 16px;overflow-wrap:anywhere}
+h1,h2,h3{color:var(--ink);font-weight:600;line-height:1.2;margin:8px 0 16px;overflow-wrap:anywhere}
 h1{font-size:40px;margin-bottom:8px;letter-spacing:-.025em}
 h2{font-size:24px;letter-spacing:-.015em}
 h3{font-size:18px}
-p,small{color:var(--text-muted)}
+p,small{color:var(--sub)}
 p{margin:16px 0;overflow-wrap:anywhere}
 p:last-child{margin-bottom:0}
-small{font-size:14px;font-weight:400}
-.over{color:var(--blue-600);font-size:12px;line-height:1.2;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
-main a,summary,.legend span:first-child,#rebuy{color:var(--blue-600)}
-main a:hover,summary:hover{color:var(--blue-700)}
+main small{font-size:14px;font-weight:400}
+.over{color:var(--blue);font-size:12px;line-height:1.2;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+main a,summary,.legend span:first-child,#rebuy{color:var(--blue)}
+main a:hover,summary:hover{color:var(--light-blue)}
 button,input,select{font:inherit;font-variant-numeric:tabular-nums;color:inherit}
 button,summary,select{cursor:pointer}
-:focus-visible,input:focus,select:focus{outline:2px solid var(--blue-600);outline-offset:2px}
-#isin,#observed,#topDay,#session,#from,#until,#daily td:first-child,#log td:first-child,#log td:nth-child(2),#studyTable td:nth-child(4),#simulator #asof,
-.productRow div button,#sessionChart text[y="225"],#chart text:is([y="204"],[y="205"]){font-family:var(--mono);font-weight:500}
-
+:focus-visible,input:focus,select:focus{outline:2px solid var(--blue);outline-offset:2px}
 /* Fondskiezer en beurs onder de gedeelde kopbalk. */
 .market-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;color:var(--sub)}
 .picker{display:flex;align-items:center;gap:12px;width:min(460px,100%);min-width:0}
 .picker select{margin:0;min-width:0;flex:1;background:var(--control);border:1px solid var(--control-line);border-radius:24px;padding-inline:16px;font-weight:500}
 #venue{font-size:14px}
 main nav,#jumps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-main nav a:where(:not(.simulate)),#jumps button{padding:8px 16px;border:1px solid var(--border);background:var(--surface);color:var(--navy-900);border-radius:24px;font:500 14px/1.5 var(--sans);text-decoration:none}
-main nav a:where(:not(.simulate)):hover,#jumps button:hover,main nav a:where(:not(.simulate))[aria-selected=true],
+main nav a,#jumps button,.lt-periods button{padding:8px 16px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:24px;font:500 14px/1.5 var(--sans);text-decoration:none}
+main nav a:hover,#jumps button:hover,.lt-periods button:hover{background:var(--hover);color:var(--green)}
+main nav a[aria-selected=true],.lt-periods button[aria-pressed=true],
 #app:not(:has(#dag:target,#backtest:target)) a[href="#inputs"],
-#app:has(#dag:target) a[href="#dag"],#app:has(#backtest:target) a[href="#backtest"]{color:var(--blue-600);background:var(--blue-50);border-color:var(--blue-600)}
+#app:has(#dag:target) a[href="#dag"],#app:has(#backtest:target) a[href="#backtest"]{color:var(--ink);background:var(--active);border-color:var(--active-line);box-shadow:var(--active-glow)}
 #loading{margin:32px 0}
 #inputs,#dag,#backtest,#watch,#watchLink,#simulator{scroll-margin:24px}
 #simulator{outline:none}
@@ -39,61 +37,58 @@ main nav a:where(:not(.simulate)):hover,#jumps button:hover,main nav a:where(:no
 .hero{margin:32px 0 24px;flex-wrap:wrap}
 .hero p{margin:0}
 .quote{text-align:right}
-.quote strong{display:block;color:var(--navy-900);font-size:32px;line-height:1.2}
-form,article,.block{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:8px;padding:24px;min-width:0}
-.block,.split,#historyForm{margin-top:16px}
-.grid,.split,#totals,.stats,#outcomes,.rankBreakdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.quote strong{display:block;color:var(--ink);font-size:32px;line-height:1.2}
+form,article,.block{background:var(--panel) var(--card);border:1px solid var(--rule);box-shadow:var(--shadow);border-radius:var(--radius);padding:clamp(16px,1.6vw,28px);min-width:0}
+.block,.split,#historyForm{margin-top:var(--gap)}
+.grid,.split,#totals,.stats,#outcomes,.rankBreakdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
 .split{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
 .span{grid-column:span 2}
 label,summary{font-size:14px;font-weight:500}
 label{display:block}
 .grid label{min-width:0;align-self:end}
-input,select{display:block;padding:0 12px;color:var(--text);font-size:16px;font-weight:400;background:var(--surface);width:100%;border:1px solid var(--border);border-radius:8px;margin-top:8px;height:44px;accent-color:var(--blue-600)}
-input:invalid{border-color:var(--negative)}
-input:disabled,#jumps button:disabled{background:var(--bg);color:var(--text-muted);border-color:var(--border);cursor:default}
-input::placeholder{color:var(--text-muted);opacity:1}
+input,select{display:block;padding:0 12px;color:var(--ink);font-size:16px;font-weight:400;background:var(--canvas);width:100%;border:1px solid var(--rule);border-radius:8px;margin-top:8px;height:44px;accent-color:var(--blue)}
+select:hover,input:hover{border-color:var(--card-focus)}
+input:invalid{border-color:var(--red)}
+input:disabled,#jumps button:disabled{background:var(--canvas);color:var(--sub);border-color:var(--rule);cursor:default}
+input::placeholder{color:var(--sub);opacity:1}
 .check{display:flex;align-items:center;gap:8px;margin-top:16px}
 .check input{width:18px;height:18px;margin:0;flex:none}
 details{margin-top:16px}
 details[open] summary{margin-bottom:16px}
-#costlabel{font-weight:400;color:var(--text-muted);margin-left:8px}
+#costlabel{font-weight:400;color:var(--sub);margin-left:8px}
 .scroll{overflow:auto;max-width:100%}
 table{width:100%;border-spacing:0;white-space:nowrap;font-size:14px}
-td,th{padding:12px 8px;border-bottom:1px solid var(--border);text-align:right}
-th,.rankHead{font-size:13px;color:var(--text-muted);font-weight:500}
+td,th{padding:12px 8px;border-bottom:1px solid var(--rule);text-align:right}
+th,.rankHead{font-size:13px;color:var(--sub);font-weight:500}
 td:first-child,th:first-child{text-align:left;padding-left:16px}
 :is(#ladder,#priceTable,#studyTable) :is(td,th):first-child{text-align:right}
-.hot,#daily tr[aria-current]{background:var(--blue-50);font-weight:600}
-.hot td:first-child,#daily [aria-current] td:first-child{box-shadow:inset 3px 0 var(--blue-600)}
-.plus{color:var(--positive-text)}
-:is(#totals,.outcome) strong .plus{color:var(--positive)}
-.minus,#warning,#error,.problem,.stopKey,.target,.caution{color:var(--negative)}
+tbody tr:hover,.rankItem:hover>.rankGrid,.productRow:hover{background:var(--hover)}
+.hot,#daily tr[aria-current]{background:var(--hover);font-weight:600}
+.hot td:first-child,#daily [aria-current] td:first-child{box-shadow:inset 3px 0 var(--blue)}
+.plus{color:var(--green)}
+.minus,#warning,#error,.problem,.stopKey,.target,.caution{color:var(--red)}
 .line input{width:144px;max-width:50%}
 .line strong{text-align:right;overflow-wrap:anywhere}
 #rebuy{display:block;margin-top:8px}
-.aside{background:var(--navy-900);color:var(--surface);border-color:var(--navy-900)}
-.aside h2{color:inherit}
-.aside .over{color:var(--dark-label)}
-.aside p{color:var(--dark-muted)}
-.aside .line,#numbers .line{border-bottom:1px solid var(--navy-700);padding:16px 0}
+.aside{border-color:color-mix(in srgb,var(--accent) 56%,var(--rule));box-shadow:var(--shadow),inset 0 0 24px color-mix(in srgb,var(--accent) 6%,transparent)}
+.aside .over{color:var(--accent)}
+.aside .line,#numbers .line{border-bottom:1px solid var(--rule);padding:16px 0}
 .aside strong{font-size:18px;max-width:60%}
-.aside .minus{color:var(--negative-dark)}
-.aside .plus{color:var(--positive-dark)}
-#explain,#targetState,.outcome,.rankAnalysis{background:var(--blue-50);border-radius:8px;padding:16px}
+#explain,#targetState,.outcome,.rankAnalysis{background:var(--control);border-radius:14px;padding:16px}
 #explain p:first-child{margin-top:0}
-.track,.rankTrack{height:8px;background:var(--border);margin:8px 0 16px;border-radius:8px;overflow:hidden}
-.track div,.rankTrack span{display:block;height:100%;background:var(--blue-600);border-radius:inherit}
+.track,.rankTrack{height:8px;background:var(--track);margin:8px 0 16px;border-radius:8px;overflow:hidden}
+.track div,.rankTrack span{display:block;height:100%;background:var(--blue);border-radius:inherit}
 #totals{margin:24px 0}
 #totals strong,.outcome strong{display:block;font-size:24px;overflow-wrap:anywhere}
 .legend{justify-content:flex-start;flex-wrap:wrap;font-size:14px}
-main svg{display:block;width:100%;fill:var(--navy-900)}
+main svg{display:block;width:100%;fill:var(--sub)}
 #log{max-height:352px}
 #dayplan{align-self:end;padding:8px 0}
 #clockline{margin:24px 0 8px;flex-wrap:wrap}
 #clock,.pulse strong,.stats b{font-size:18px;line-height:1.2}
-#sessionChart svg,#chart text{font-size:12px;fill:var(--text-muted)}
-.gridline{stroke:var(--border)}
-.goal,#chart .stopLine{stroke:var(--negative);stroke-width:1.7;stroke-dasharray:6 4;fill:none}
+#sessionChart svg,#chart text{font-size:12px;fill:var(--sub)}
+.gridline{stroke:var(--rule)}
+.goal,#chart .stopLine{stroke:var(--red);stroke-width:1.7;stroke-dasharray:6 4;fill:none}
 #nyLabel{background:var(--ny-session);padding:4px 8px}
 .timebar{margin-top:16px}
 #step{height:32px;padding:0;cursor:ew-resize}
@@ -105,14 +100,14 @@ main svg{display:block;width:100%;fill:var(--navy-900)}
 .pulse,.figures,.actions,.productRow{flex-wrap:wrap}
 .pulse strong{margin-top:8px}
 .feed{text-align:right}
-#quoteTime,#proef .over,#app>.hero #asof:not(span){font-family:var(--date-text)}
 .figures{justify-content:flex-start;gap:16px 32px}
-.figures span{font-size:14px;color:var(--text-muted)}
-.figures b{font-size:16px;color:var(--text)}
+.figures span{font-size:14px;color:var(--sub)}
+.figures b{font-size:16px;color:var(--ink)}
 #targetState{margin-top:16px;font-size:14px}
 #copyright:not(:empty){display:block;font-size:12px;margin-top:8px}
-.footnote{font-size:14px;margin:24px auto}
-#study{border-bottom:1px solid var(--border);padding-bottom:16px;margin-top:16px}
+.footnote{margin:24px auto}
+.footnote,#quoteSource,#copyright,.block p:has(#source){font-size:13px;color:var(--sub)}
+#study{border-bottom:1px solid var(--rule);padding-bottom:16px;margin-top:16px}
 
 /* Turbo’s en verkeerslicht */
 #strategy .grid,.stats,#items:not(:empty){margin-top:16px}
@@ -121,39 +116,39 @@ main svg{display:block;width:100%;fill:var(--navy-900)}
 #naspelen #jumps{justify-content:flex-start}
 #jumps output{margin-left:auto;font-weight:600}
 #daily{max-height:392px}
-#daily th{position:sticky;top:0;background:var(--bg)}
-#bars .loss{background:var(--negative)}
+#daily th{position:sticky;top:0;background:var(--canvas)}
+#bars .loss{background:var(--red)}
 #bars .line{margin-top:16px}
-#chart .markLine{stroke:var(--blue-600);stroke-width:2;fill:none}
-#chart .wick{stroke:var(--stale)}
-#chart .knock{fill:var(--negative)}
+#chart .markLine{stroke:var(--blue);stroke-width:2;fill:none}
+#chart .wick{stroke:var(--sub)}
+#chart .knock{fill:var(--red)}
 #manual{border:0;box-shadow:none;padding:0;margin:16px 0}
-#manual input:invalid:not(:focus){border-color:var(--border)}
+#manual input:invalid:not(:focus){border-color:var(--rule)}
 .actions{align-self:end;justify-content:flex-start;gap:8px}
 .actions small{flex:1;min-width:112px}
-.productRow button{font-weight:500;border:none;background:none;padding:0;color:var(--blue-600)}
-.productRow{align-items:flex-start;border-top:1px solid var(--border);padding:16px 0}
+.productRow button{font-weight:500;border:none;background:none;padding:0;color:var(--blue)}
+.productRow{align-items:flex-start;border-top:1px solid var(--rule);padding:16px 0}
 .productRow small{display:block;margin-top:8px}
-.productRow>button{color:var(--text-muted);font-size:14px}
+.productRow>button{color:var(--sub);font-size:14px}
 .productRow details{margin:0;min-width:32%;font-size:14px}
 .light,#watchState,.lampKey span{display:flex;align-items:center;gap:8px}
-.light{color:var(--text)}
+.light{color:var(--ink)}
 .light::-webkit-details-marker{display:none}
 .light::after,.rankTotal::after{content:'＋'}
 details[open]>.light::after,[aria-expanded=true] .rankTotal::after{content:'−'}
-#watchLink,.lamps{--lamp:var(--stale)}
-.green{--lamp:var(--positive)}
-.orange{--lamp:var(--warning)}
-.red{--lamp:var(--negative)}
+#watchLink,.lamps{--lamp:var(--sub)}
+.green{--lamp:var(--green)}
+.orange{--lamp:var(--amber)}
+.red{--lamp:var(--red)}
 .light::before,.lampKey span::before,.lamps i,#watchState.empty::before{content:"";flex:none;width:12px;height:12px;background:var(--lamp);border-radius:50%}
 .lamps{display:inline-flex;gap:4px;vertical-align:middle;margin-right:8px}
 .lamps i{width:8px;height:8px}
-.lampKey{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;font-size:14px;border-top:1px solid var(--border);margin:16px 0 8px;padding-top:16px}
-.lampKey b{color:var(--text-muted)}
+.lampKey{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;font-size:14px;border-top:1px solid var(--rule);margin:16px 0 8px;padding-top:16px}
+.lampKey b{color:var(--sub)}
 #items details{scroll-margin:64px}
 
 /* Dagselectie */
-#topFive{--rank-cols:minmax(210px,1.8fr) repeat(3,minmax(110px,1fr)) 104px;margin-top:24px}
+#topFive{--rank-cols:minmax(210px,1.8fr) repeat(3,minmax(110px,1fr)) 104px;margin-top:4px}
 .topHeader h2{margin-bottom:0}
 .topDate{text-align:right}
 .topDate strong{display:block;font-size:18px}
@@ -162,37 +157,40 @@ details[open]>.light::after,[aria-expanded=true] .rankTotal::after{content:'−'
 .rankHead{padding-bottom:8px}
 .rankHead span:first-child{padding-left:48px}
 .rankHead span:last-child{text-align:right;padding-right:24px}
-.rankItem{border-top:1px solid var(--border)}
+.rankItem{border-top:1px solid var(--rule)}
 .rankPick,.rankButton{display:grid;min-width:0;background:none;border:0;text-align:left;padding:0}
 .rankPick:focus-visible,.rankButton:focus-visible{outline-offset:-2px;border-radius:8px}
 .rankPick{grid-template-columns:48px 1fr;align-content:center;padding:12px 8px 12px 0;line-height:1.25}
 .rankPick small{font-size:13px;margin-top:4px}
-.rankPick:hover strong{text-decoration:underline;color:var(--blue-600)}
-.place{grid-row:span 2;align-self:center;display:grid;place-items:center;width:32px;height:32px;background:var(--blue-50);border-radius:8px;color:var(--navy-700);font-weight:600}
-.rankItem:first-child .place{background:var(--blue-600);color:var(--surface)}
+.rankPick:hover strong{text-decoration:underline;color:var(--blue)}
+.place{grid-row:span 2;align-self:center;display:grid;place-items:center;width:32px;height:32px;background:var(--hover);border-radius:8px;color:var(--ink);font-weight:600}
+.rankItem:first-child .place{background:var(--blue);color:var(--on-accent);box-shadow:0 0 14px color-mix(in srgb,var(--blue) 23%,transparent)}
 .rankButton{grid-column:2/-1;grid-template-columns:subgrid;align-items:center}
-.rankButton:hover,.rankButton[aria-expanded=true]{background:var(--bg)}
+.rankButton[aria-expanded=true]{background:var(--hover)}
 .rankMetric{display:flex;align-items:center;gap:8px;font-size:14px}
 .rankMetric b{width:24px;text-align:right}
 .rankMetric small{display:none}
 .rankTrack{width:55%;height:6px;margin:0}
-.rankTotal{display:grid;grid-template-columns:1fr 24px;text-align:right;line-height:1.2;color:var(--blue-600)}
+.rankTotal{display:grid;grid-template-columns:1fr 24px;text-align:right;line-height:1.2;color:var(--blue)}
 .rankTotal b{font-size:20px}
 .rankTotal small{font-size:12px}
 .rankTotal::after{grid-column:2;grid-row:1/3;align-self:center;font-size:18px}
 .rankAnalysis{margin-bottom:16px}
 .rankAnalysis p{margin-top:0}
 .rankBreakdown h3{margin:8px 0}
-.rankFactor{display:grid;grid-template-columns:1fr auto;font-size:14px;border-top:1px solid var(--border);padding:8px 0;gap:0 8px}
+.rankFactor{display:grid;grid-template-columns:1fr auto;font-size:14px;border-top:1px solid var(--rule);padding:8px 0;gap:0 8px}
 .rankFactor small{grid-column:1/-1;font-size:13px}
 .rankAnalysis nav{margin:16px 0 0}
-#selectionNotes{border-top:1px solid var(--border);margin-top:0;padding-top:16px}
-.actions button,.testLink,.simulate{background:var(--blue-600);color:var(--surface);border:0;border-radius:8px;padding:12px 16px;font-size:14px;line-height:20px;font-weight:600;text-decoration:none}
-.actions button:hover,.testLink:hover,.simulate:hover{background:var(--blue-700);color:var(--surface)}
+#selectionNotes{border-top:1px solid var(--rule);margin-top:0;padding-top:16px}
+.actions button,.testLink,.simulate{background:var(--blue);color:var(--on-accent);border:0;border-radius:24px;padding:12px 16px;font-size:14px;line-height:20px;font-weight:600;text-decoration:none}
+.actions button:hover,.testLink:hover,.simulate:hover{background:var(--light-blue);color:var(--on-accent)}
 
 @media(max-width:1100px){
   .split{grid-template-columns:1fr}
   .grid,#totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:880px){
+  main{width:calc(100% - 32px)}
 }
 @media(max-width:800px){
   form,article,.block{padding:16px}
@@ -209,7 +207,6 @@ details[open]>.light::after,[aria-expanded=true] .rankTotal::after{content:'−'
   .topHeader{align-items:flex-start;flex-direction:column;gap:8px}
   .topDate{display:flex;flex-wrap:wrap;text-align:left;align-items:center;gap:8px}
   .topDate small,.topDate strong{font-size:13px}
-  #topFive{margin-top:16px}
   #selectionInfo,.rankAnalysis p{font-size:14px}
   .rankGrid{grid-template-columns:1fr 80px;position:relative;padding-bottom:8px}
   .rankHead{display:none}
@@ -226,9 +223,9 @@ details[open]>.light::after,[aria-expanded=true] .rankTotal::after{content:'−'
   .productRow details{width:100%;order:3}
   #jumps output{width:100%;margin-left:0}
   #dayplan{padding:0}
-  #daily td:first-child,#daily th:first-child{position:sticky;left:0;background:var(--bg)}
+  #daily td:first-child,#daily th:first-child{position:sticky;left:0;background:var(--canvas)}
   #daily th:first-child{z-index:1}
-  #daily tr[aria-current] td:first-child{background:var(--blue-50)}
+  #daily tr[aria-current] td:first-child{background:var(--hover)}
 }
 @media(max-width:620px){
   .market-tools{flex-direction:column;align-items:flex-start;gap:8px}
