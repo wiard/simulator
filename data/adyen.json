@@ -1,0 +1,19 @@
+{
+  "source": "https://marketdata.euronext.com/data-reporting-service/trades-file",
+  "isin": "NL0012969182",
+  "at": "2026-12-18T16:36:31.272424Z",
+  "price": 817.1,
+  "count": 8219,
+  "delay": 15,
+  "days": [
+    {
+      "d": "2026-12-18",
+      "o": 807.9,
+      "h": 819.6,
+      "l": 805.5,
+      "c": 817.1
+    }
+  ],
+  "notice": "© 2026 Euronext N.V. All Rights Reserved. The information, data, analysis and delayed (pre- and post-)trade data contained herein (i) include the proprietary information of Euronext and its content providers, (ii) may not be copied or further disseminated, by any media whatsoever, except as specifically authorized by Euronext, (iii) do not constitute investment advice, (iv) are provided solely for informational purposes and (v) are not warranted to be complete, accurate or timely.",
+  "fetched": "2026-12-20T08:35:15.968Z"
+}

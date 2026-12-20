@@ -3,6 +3,32 @@
 // Bedragen in noteringsvaluta. Rente en variabele orderkosten als fracties.
 // Alleen de invoer en weergave ronden af, de berekening gebruikt volle precisie.
 const Turbo = (() => {
+  const criteria=Object.freeze({minATR:3,redATR:1.5,maxSpread:.5,redSpread:1.5,maxCarry:1,maxAge:30})
+
+  // Beoordeel een handmatig overgenomen bied/laatpaar. De simulator blijft theoretisch.
+  function assess(p,signal,unavailable='') {
+    const gray=reason=>({color:'gray',label:reason,checks:[],distance:0})
+    try{validate(p)}catch(e){return gray(e.message)}
+    if(!positive(p.bid)||!positive(p.ask)||p.ask<p.bid || !positive(signal?.atr) ||
+      !['stijgend','dalend','consoliderend'].includes(signal.trend))return gray('Onvoldoende gegevens')
+    const distance=Math.abs(p.spot-level(p)), buffer=distance/signal.atr
+    const spread=100*(p.ask-p.bid)/p.ask
+    const carry=100*holdingCost(p,1,30)/((p.ask+p.bid)/2)
+    if(!Number.isFinite(carry+buffer+spread))return gray('Ongeldige gegevens')
+    const c=criteria
+    const direction=signal.trend===(p.side==='long'?'stijgend':'dalend')
+    const checks=[
+      ['Richting',direction,signal.trend+' · '+p.side],
+      ['Afstand tot stop',buffer>=c.minATR-1e-10,buffer,' × ATR',c.minATR,'≥'],
+      ['Spread',spread<=c.maxSpread+1e-10,spread,'%',c.maxSpread,'≤'],
+      ['Financiering in 30 dagen',carry<=c.maxCarry+1e-10,carry,'%',c.maxCarry,'≤'],
+      ['Koersen',!unavailable,unavailable||'Hoogstens '+c.maxAge+' minuten oud']
+    ]
+    const red=buffer<c.redATR-1e-10 || spread>c.redSpread+1e-10
+    const color=unavailable?'gray':red?'red':checks.every(x=>x[1])?'green':'orange'
+    return {checks,distance,color,label:unavailable||({red:'Risicogrens overschreden',orange:'Let op',green:'Voldoet aan alle criteria'})[color]}
+  }
+
   function check(condition, message) {
     if (!condition) throw new RangeError(message)
   }
@@ -150,7 +176,7 @@ const Turbo = (() => {
     return {stock:a.end.stock,tight:a,wide:b}
   }
 
-  return {validate,quote,after,holdingCost,open,residual,knockout,result,share,scenario,trade,replay,rebase,compare}
+  return {assess,criteria,validate,quote,after,holdingCost,open,residual,knockout,result,share,scenario,trade,replay,rebase,compare}
 })()
 
 if (typeof module!=='undefined') module.exports=Turbo

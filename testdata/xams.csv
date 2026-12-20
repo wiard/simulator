@@ -1,0 +1,8 @@
+TradingDateTime,PublicationDateTime,MifidInstrumentID,MifidPrice,MifidQuantity,MifidPriceNotation,MifidCurrency,MmtMarketMechanism,MmtNegotiationIndicator,MmtModificationIndicator,MmtBenchMarkIndicator,MmtContributionToPrice,MmtAlgorithmicIndicator,MmtPublicationMode,Venue,ThirdCountryTradingVenueExecution,TradeUniqueIdentifier,MissingPrice,MmtContingentTransactionIndicator,VenueOfPublication
+"2026-12-18T08:01:00.000000Z","2026-12-18T08:01:00.000000Z","NL0012969182","800","1","MONE","EUR","1","-","-","-","-","-","-","XAMS","","08:01","","-","XAMS"
+"2026-12-18T08:02:00.000000Z","2026-12-18T08:02:00.000000Z","NL0000000000","1","1","MONE","EUR","1","-","-","-","-","-","-","XAMS","","08:02","","-","XAMS"
+"2026-12-18T09:00:00.000000Z","2026-12-18T09:00:00.000000Z","NL0012969182","830","1","MONE","EUR","1","-","-","-","-","-","-","XAMS","","09:00","","-","XAMS"
+"2026-12-18T10:00:00.000000Z","2026-12-18T10:00:00.000000Z","NL0012969182","790","1","MONE","EUR","1","-","-","-","-","-","-","XAMS","","10:00","","-","XAMS"
+"2026-12-18T11:00:00.000000Z","2026-12-18T11:00:00.000000Z","NL0012969182","999","1","MONE","EUR","3","-","-","-","-","-","-","XAMS","","11:00","","-","XAMS"
+"2026-12-18T12:00:00.000000Z","2026-12-18T12:00:00.000000Z","NL0012969182","2","1","MONE","EUR","1","-","-","-","-","-","-","XPAR","","12:00","","-","XPAR"
+"2026-12-18T16:35:00.000000Z","2026-12-18T16:35:00.000000Z","NL0012969182","810","1","MONE","EUR","1","-","-","-","-","-","-","XAMS","","16:35","","-","XAMS"
