@@ -1,3 +1,4 @@
+import Universe from './assets/universe.js'
 import {execFileSync} from 'node:child_process'
 import {readFileSync,writeFileSync,renameSync,existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
@@ -12,13 +13,14 @@ const date=t=>new Date(t*1000).toISOString().slice(0,10)
 const offline=process.env.QUOTE_DIR
 function download(m,interval){
   const range=interval==='1d'?'5y':'60d'
-  const url='https://query1.finance.yahoo.com/v8/finance/chart/'+m.symbol+'?interval='+interval+'&range='+range
-  const raw=offline?readFileSync(join(offline,m.symbol+'-'+interval+'.json')):
+  const ticker=m.ticker||m.symbol
+  const url='https://query1.finance.yahoo.com/v8/finance/chart/'+ticker+'?interval='+interval+'&range='+range
+  const raw=offline?readFileSync(join(offline,ticker+'-'+interval+'.json')):
     execFileSync('curl',['-fsSL','--max-time','25','-A','Mozilla/5.0',url],{maxBuffer:4000000})
   const result=JSON.parse(raw).chart.result[0]
   const meta=result.meta
-  const exchange=m.us?'NMS':m.symbol==='WDP.BR'?'BRU':'AMS'
-  if(meta.symbol!==m.symbol||meta.currency!==m.currency||meta.exchangeName!==exchange||
+  const exchange=m.exchangeCode||(m.us?'NMS':m.symbol==='WDP.BR'?'BRU':'AMS')
+  if(meta.symbol!==ticker||meta.currency!==m.currency||meta.exchangeName!==exchange||
       meta.dataGranularity!==interval)throw Error('Onjuist fonds, interval, valuta of beurs')
   return result
 }
@@ -34,20 +36,27 @@ function build(m){
   const daily=download(m,'1d')
   const now=new Intl.DateTimeFormat('sv-SE',{timeZone:m.zone,dateStyle:'short',timeStyle:'short'}).format(new Date())
   const rows=[]
+  const closeOnly=m.kind==='crypto'
   for(const [i,t] of daily.timestamp.entries()){
     const d=date(t)
     if(d>now.slice(0,10)||(d===now.slice(0,10)&&now.slice(-5)<(m.us?'16:30':'18:00')))continue
     const prev=rows.at(-1)?.[0]
-    const values=bar(daily.indicators.quote[0],i)
+    const quote=daily.indicators.quote[0]
+    if(closeOnly&&quote.close[i]==null)continue
+    // Het ETN heeft losse officiële slotprijzen buiten het intradaybereik.
+    // Alleen geobserveerde slotkoersen voor de grafiek, geen verzonnen OHLC.
+    const values=closeOnly?[null,null,null,Number.isFinite(quote.close[i])?Number(quote.close[i].toFixed(6)):null]:bar(quote,i)
+    if(closeOnly&&!(Number.isFinite(values[3])&&values[3]>0))throw Error('Ongeldig ETN-slot')
     if(!values||(prev&&(d<=prev||Date.parse(d)-Date.parse(prev)>7*86400000)))
       throw Error('Onverwachte koersen of datum op '+d)
     rows.push([d,...values])
   }
   const end=rows.at(-1)[0]
   const start=(Number(end.slice(0,4))-3)+end.slice(4)
-  const sample=rows.filter(b=>b[0]>start)
-  if(sample.length<200 || (sample.length<700&&!['MICC.AS','CVC.AS'].includes(m.symbol)))
+  const sample=closeOnly?rows:rows.filter(b=>b[0]>start)
+  if(sample.length<200 || (!closeOnly&&sample.length<700&&!['MICC.AS','CVC.AS'].includes(m.symbol)))
     throw Error('Onvolledige historie')
+  if(closeOnly)return snapshot(m,sample,end,0)
   const days=new Map(sample.map(b=>[b[0],b]))
   const intra=download(m,'5m')
   const local=clock(m.zone)
@@ -77,6 +86,9 @@ function build(m){
     count++
   }
   if(count<30||!sample.slice(-3).some(b=>b.length===7))throw Error('Onvoldoende intradaysessies')
+  return snapshot(m,sample,end,count)
+}
+function snapshot(m,sample,end,count){
   const output=fileURLToPath(new URL('./prices/'+m.symbol+'.js',import.meta.url))
   const prefix='stockData['+JSON.stringify(m.symbol)+']='
   if(existsSync(output)){
@@ -87,9 +99,10 @@ function build(m){
   const content=prefix+'[\n'+sample.map(b=>JSON.stringify(b)).join(',\n')+'\n]\n'
   return {output,content,info:[m.symbol,end,sample.length,count,sample.at(-1)[4]]}
 }
+const marketsToUpdate=[...instruments,{...Universe.crypto,zone:'Europe/Paris'}]
 const requested=process.argv.slice(2)
-if(requested.some(s=>!instruments.some(m=>m.symbol===s)))throw Error('Onbekend symbool')
-const selected=instruments.filter(m=>!requested.length||requested.includes(m.symbol))
+if(requested.some(s=>!marketsToUpdate.some(m=>m.symbol===s)))throw Error('Onbekend symbool')
+const selected=marketsToUpdate.filter(m=>!requested.length||requested.includes(m.symbol))
 // Validate the complete selection before replacing any existing data.
 const batch=selected.map(m=>{
   try{return build(m)}catch(e){throw Error(m.symbol+' · '+e.message)}

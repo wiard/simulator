@@ -28,5 +28,30 @@
         "score": 67.6
       }
     ]
+  },
+  {
+    "day": "2026-12-21",
+    "stocks": [
+      {
+        "symbol": "ADYEN.AS",
+        "close": 839.6,
+        "score": 63.6
+      },
+      {
+        "symbol": "CVC.AS",
+        "close": 14.57,
+        "score": 62
+      },
+      {
+        "symbol": "HAL.AS",
+        "close": 180,
+        "score": 60.2
+      },
+      {
+        "symbol": "INGA.AS",
+        "close": 26.79,
+        "score": 50.4
+      }
+    ]
   }
 ]

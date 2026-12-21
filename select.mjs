@@ -6,7 +6,7 @@ const root=fileURLToPath(new URL('.',import.meta.url))
 const json=path=>JSON.parse(readFileSync(root+path,'utf8'))
 const universe=json('data/universe.json'),financials=json('data/financials.json')
 const series={}
-for(const symbol of Object.keys(universe)){
+for(const {symbol} of markets.instruments){
   const text=readFileSync(root+'prices/'+symbol+'.js','utf8')
   const prefix='stockData['+JSON.stringify(symbol)+']='
   if(!text.startsWith(prefix))throw Error('Onjuist symbool '+symbol)
@@ -20,20 +20,17 @@ const prefix='const stockSelection='
 const archive=root+'data/selections.json'
 const records=existsSync(archive)?json('data/selections.json'):[]
 if(records.at(-1)?.day>selection.day)throw Error('Gemeenschappelijke peildatum zou achteruitgaan')
-if(records.at(-1)?.day===selection.day && existsSync(path)){
-  console.log('Zelfde peildatum · eerdere selectie behouden')
-}else{
-  const snapshot={day:selection.day,stocks:selection.top.map(x=>({symbol:x.symbol,close:x.i.c,score:x.total}))}
-  records.push(snapshot)
-  selection.history=records.slice(0,-1).slice(-250).reverse().map(({day,stocks})=>({
-    day,stocks:stocks.map(({symbol,close})=>{
-      const later=series[symbol].filter(b=>b[0]>day && b[0]<=selection.day)
-      return {symbol,returns:[1,5,20,60,250].map(n=>later[n-1]?100*(later[n-1][4]/close-1):null)}
-    })
-  }))
-  const content=prefix+JSON.stringify(selection)+'\n'
-  writeFileSync(path+'.new',content)
-  writeFileSync(archive+'.new',JSON.stringify(records,null,2)+'\n')
-  renameSync(archive+'.new',archive)
-  renameSync(path+'.new',path)
-}
+const snapshot={day:selection.day,stocks:selection.top.map(x=>({symbol:x.symbol,close:x.i.c,score:x.total}))}
+if(records.at(-1)?.day!==selection.day)records.push(snapshot)
+// Bewaar ook het oorspronkelijke archief van vóór de beperking van de selectie.
+selection.history=records.filter(r=>r.day<selection.day).slice(-250).reverse().map(({day,stocks})=>({
+  day,stocks:stocks.filter(({symbol})=>series[symbol]).map(({symbol,close})=>{
+    const later=series[symbol].filter(b=>b[0]>day && b[0]<=selection.day)
+    return {symbol,returns:[1,5,20,60,250].map(n=>later[n-1]?100*(later[n-1][4]/close-1):null)}
+  })
+})).filter(r=>r.stocks.length)
+const content=prefix+JSON.stringify(selection)+'\n'
+writeFileSync(path+'.new',content)
+writeFileSync(archive+'.new',JSON.stringify(records,null,2)+'\n')
+renameSync(archive+'.new',archive)
+renameSync(path+'.new',path)

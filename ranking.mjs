@@ -130,9 +130,10 @@ export function rank(series,universe,financials,markets){
   })
   const measured=all.filter(x=>x.i)
   const results=all.map(x=>x.reason?x:{...x,...score(x,measured)})
-  const eligible=results.filter(x=>!x.reason).sort((a,b)=>b.total-a.total||b.v-a.v||a.symbol.localeCompare(b.symbol))
+  const scored=results.filter(x=>Number.isFinite(x.total)).sort((a,b)=>b.total-a.total||b.v-a.v||a.symbol.localeCompare(b.symbol))
+  const eligible=scored.filter(x=>!x.reason)
   const seen=new Set()
-  const top=eligible.filter(x=>!seen.has(x.key)&&seen.add(x.key)).slice(0,5)
-  return {day,count:all.length,qualified:eligible.length,top,
+  const top=eligible.filter(x=>!seen.has(x.key)&&seen.add(x.key))
+  return {day,count:all.length,qualified:eligible.length,top,below:scored.filter(x=>x.reason),
     excluded:results.filter(x=>x.reason).map(({name,reason})=>({name,reason}))}
 }

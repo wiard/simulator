@@ -1,6 +1,6 @@
 'use strict'
 // AEX as of the review effective 21 December 2026, plus Nasdaq listings.
-const instruments = [
+const legacyListings = [
   ['AALB.AS','Aalberts'], ['ABN.AS','ABN AMRO'], ['ADYEN.AS','Adyen'],
   ['AGN.AS','Aegon'], ['AD.AS','Ahold Delhaize'], ['AKZA.AS','AkzoNobel'],
   ['MT.AS','ArcelorMittal'], ['ASM.AS','ASM International'], ['ASML.AS','ASML'],
@@ -13,7 +13,9 @@ const instruments = [
   ['UMG.AS','Universal Music Group'], ['WDP.BR','Warehouses De Pauw'], ['WKL.AS','Wolters Kluwer'],
   ['AAPL','Apple'], ['GOOGL','Google · Alphabet A'], ['GOOG','Google · Alphabet C'],
   ['MSFT','Microsoft'], ['NVDA','NVIDIA']
-].map(([symbol,name])=>{
+]
+const activeUniverse=typeof module==='undefined'?Universe:require('./assets/universe')
+const instruments=activeUniverse.stocks.map(({symbol,name})=>{
   const us=!symbol.includes('.')
   return {symbol,name,us,exchange:us?'Nasdaq':symbol==='WDP.BR'?'Brussel':'Amsterdam',currency:us?'USD':'EUR',
     zone:us?'America/New_York':'Europe/Amsterdam',open:us?'09:30':'09:00',

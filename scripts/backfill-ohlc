@@ -53,7 +53,7 @@ function save(file,value){
 }
 
 function main(dir,symbols){
-  if(!dir)throw Error('Gebruik: node scripts/backfill-ohlc MAP [ADYEN.AS NVDA ...]')
+  if(!dir)throw Error('Gebruik: node scripts/backfill-ohlc MAP [ADYEN.AS HAL.AS ...]')
   const index=path.join(root,'data','ohlc-index.json')
   const list=new Set(json(index))
   const chosen=symbols.length?[...new Set(symbols)]:instruments.map(m=>m.symbol)

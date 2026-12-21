@@ -18,7 +18,7 @@ const mockSelection = (day) => ({
   day,
   top: [
     { symbol: 'ADYEN.AS', name: 'Adyen', currency: 'EUR', us: false, total: 85, i: { c: 1200, drop: -15 } },
-    { symbol: 'ASML.AS', name: 'ASML', currency: 'EUR', us: false, total: 82, i: { c: 800, drop: -8 } }
+    { symbol: 'INGA.AS', name: 'ING', currency: 'EUR', us: false, total: 82, i: { c: 800, drop: -8 } }
   ]
 })
 

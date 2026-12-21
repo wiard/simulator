@@ -58,8 +58,8 @@ test('Voorstel.budget berekent beschikbaar bedrag per soort',()=>{
 })
 
 test('Voorstel.stock wacht bij verkeerde dag of ontbrekende data',()=>{
-  const selection={day:'2026-12-18',top:[{symbol:'TEST',name:'Test',i:{c:100}}]}
-  const series={TEST:days(201,'2026-01-01')}
+  const selection={day:'2026-12-18',top:[{symbol:'INGA.AS',name:'ING',i:{c:100}}]}
+  const series={'INGA.AS':days(201,'2026-01-01')}
   const account={start:50000000,deposit:0,withdraw:0,gain:0,loss:0,open:0,cost:0}
   const book={input:{goal:0,accounts:[account,{...account},{...account}]}}
 
@@ -146,7 +146,7 @@ test('Voorstel.trial vindt beste parameters op traindata',()=>{
 
 const {now,raw,symbol,quote}=fixture
 const series={[symbol]:markets.unpack(markets.instruments.find(m=>m.symbol===symbol),raw)}
-const selection={day:'2026-12-18',top:[{symbol,name:'ASML',currency:'EUR',total:70,i:{c:104,drop:-8}}]}
+const selection={day:'2026-12-18',top:[{symbol,name:'ING',currency:'EUR',total:70,i:{c:104,drop:-8}}]}
 const example=I.demoBook()
 const proposals=D.proposals(example,selection,series,[quote],now)
 

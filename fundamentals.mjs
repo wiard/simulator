@@ -1,9 +1,13 @@
+import Universe from './assets/universe.js'
 import {readFileSync,writeFileSync,renameSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {setTimeout as wait} from 'node:timers/promises'
 
 // In miljoenen euro, zoals gerapporteerd door de onderneming (WKL aangepast).
 const supplements2025={
+  // HAL 2025, p. 98. Operationele kasstroom min materiële en immateriële investeringen.
+  // 2683 - 1155,9 - 35,8 en 2623,9 - 1320,4 - 80,5.
+  HAL:{fcf:[1491.3,1223],url:'https://www.halholding.com/xmlpages/tan/files?p_file_id=897#page=98'},
   "WKL": {
     "fcf": [
       1348,
@@ -41,11 +45,14 @@ const supplements2025={
   }
 }
 const universe=JSON.parse(readFileSync('data/universe.json','utf8'))
-const reports={}
+const reports=JSON.parse(readFileSync('data/financials.json','utf8'))
+const requested=process.argv.slice(2)
+if(requested.some(s=>!Universe.isStock(s)))throw Error('Onbekend aandeel')
 const asNumber=v=>v==null||v===''||!Number.isFinite(+v)?null:+v
-for(const [symbol,[key]] of Object.entries(universe)){
+for(const {symbol,currency} of Universe.stocks){
+  if(requested.length&&!requested.includes(symbol))continue
+  const [key]=universe[symbol]
   const s=symbol.split('.')[0]
-  const currency=symbol.includes('.')?'EUR':'USD'
   const url='https://api.aandelenpagina.nl/api/v1/instruments/'+key+'/financials?limit=4&currency='+currency
   const path=process.env.REPORTS_DIR
   if(!path)await wait(2200)

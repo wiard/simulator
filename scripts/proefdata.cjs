@@ -2,7 +2,7 @@
 // Alleen voor tests. De simulator en het publicatieproces laden dit bestand niet.
 const Adyen=require('../signals')
 const now=Date.parse('2026-12-21T11:00:00Z')
-const symbol='ASML.AS'
+const symbol='INGA.AS'
 const dates=['2026-12-18']
 while(dates.length<220)dates.unshift(Adyen.previous(dates[0]))
 const raw=dates.map((day,i)=>{

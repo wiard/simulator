@@ -1227,5 +1227,42 @@
     ],
     "diluted": true,
     "link": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810&type=10-K"
+  },
+  "HAL.AS": {
+    "end": "2025-12-31",
+    "prior": "2024-12-31",
+    "currency": "EUR",
+    "type": "industrial",
+    "revenue": [
+      12516.7,
+      12373
+    ],
+    "profit": [
+      1596.9,
+      1209.7
+    ],
+    "operating": [
+      2431.1,
+      1870.9
+    ],
+    "equity": [
+      17736.3,
+      16907.7
+    ],
+    "assets": [
+      28141.9,
+      27342.5
+    ],
+    "fcf": [
+      1491.3,
+      1223
+    ],
+    "eps": [
+      17.68,
+      13.39
+    ],
+    "diluted": true,
+    "link": "https://filings.xbrl.org/5493000O3IE3DNOY3R07/2025-12-31/ESEF/NL/0/HAL-2025-12-31-1-en/reports/ixbrlviewer.html",
+    "extra": "https://www.halholding.com/xmlpages/tan/files?p_file_id=897#page=98"
   }
 }

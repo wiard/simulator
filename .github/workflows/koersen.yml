@@ -1,4 +1,4 @@
-name: Adyen en GitHub Pages
+name: Denkmachine en GitHub Pages
 on:
   workflow_dispatch:
   push:
@@ -38,12 +38,22 @@ jobs:
           if test -s "$RUNNER_TEMP/ref"; then
             git fetch --depth=1 origin refs/heads/koersdata
             git show FETCH_HEAD:adyen.json > data/adyen.json
+            if git cat-file -e FETCH_HEAD:dagbestand.json 2>/dev/null; then
+              git show FETCH_HEAD:dagbestand.json > "$RUNNER_TEMP/oud.json"
+              node scripts/dagbestand.cjs herstel "$RUNNER_TEMP/oud.json"
+              node select.mjs
+            fi
             git rev-parse FETCH_HEAD > "$RUNNER_TEMP/parent"
           fi
           cp data/adyen.json "$RUNNER_TEMP/before"
+          node scripts/dagbestand.cjs bewaar "$RUNNER_TEMP/before.json"
+      - name: Dagkoersen uit assets/universe.js na het slot
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '5 18 * * 1-5'
+        run: node update.mjs
       - name: Vertraagde XAMS-transacties
         if: github.event_name != 'push'
         run: |
+          if ! node -e "process.exit(require('./assets/universe').isStock('ADYEN.AS') ? 0 : 1)"; then exit 0; fi
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             node quotes.mjs --manual
           else
@@ -52,14 +62,17 @@ jobs:
       - name: Bewaar uitsluitend gewijzigde gegevens op koersdata
         id: save
         run: |
-          if ! cmp -s data/adyen.json "$RUNNER_TEMP/before"; then
+          node scripts/dagbestand.cjs bewaar "$RUNNER_TEMP/dagbestand.json"
+          if ! cmp -s data/adyen.json "$RUNNER_TEMP/before" || ! cmp -s "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/dagbestand.json"; then
+            node --test test.cjs ranking.test.mjs
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             blob=$(git hash-object -w data/adyen.json)
-            tree=$(printf '100644 blob %s\tadyen.json\n' "$blob" | git mktree)
+            daily=$(git hash-object -w "$RUNNER_TEMP/dagbestand.json")
+            tree=$(printf '100644 blob %s\tadyen.json\n100644 blob %s\tdagbestand.json\n' "$blob" "$daily" | git mktree)
             args=()
             if test -s "$RUNNER_TEMP/parent"; then args=(-p "$(cat "$RUNNER_TEMP/parent")"); fi
-            commit=$(git commit-tree "$tree" "${args[@]}" -m 'Vernieuw vertraagde Adyen-koersen')
+            commit=$(git commit-tree "$tree" "${args[@]}" -m 'Vernieuw vertraagde koersgegevens')
             git push origin "$commit:refs/heads/koersdata"
             echo 'changed=yes' >> "$GITHUB_OUTPUT"
           fi
@@ -70,10 +83,11 @@ jobs:
           cp aandelen/index.html _site/aandelen/
           cp resultaat/*.js resultaat/*.css _site/resultaat/
           cp index.html style.css app.js model.js markets.js signals.js proef.js _site/
-          cp -R prices assets _site/
+          cp -R assets _site/
+          mkdir -p _site/prices
+          node scripts/dagbestand.cjs publiceer
           cp turbos/index.html turbos/turbo.js turbos/lijst.js _site/turbos/
           cp data/adyen.json data/top.js data/ohlc-index.json _site/data/
-          find data -name '*-ohlc.json' -exec cp {} _site/data/ \;
           find data -name 'turbos-*.json' -exec cp {} _site/data/ \;
           node scripts/turbobestanden.cjs _site/data
           cp top.js _site/

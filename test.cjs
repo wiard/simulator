@@ -76,10 +76,12 @@ function readDays(m){
   assert.ok(data.startsWith(prefix))
   return unpack(m,JSON.parse(data.slice(prefix.length)))
 }
-test('Alle AEX- en Nasdaq-noteringen zijn uniek',()=>{
-  assert.equal(new Set(instruments.map(m=>m.symbol)).size,35)
-  assert.equal(instruments.filter(m=>m.currency==='EUR').length,30)
-  assert.deepEqual(instruments.filter(m=>m.us).map(m=>m.symbol),['AAPL','GOOGL','GOOG','MSFT','NVDA'])
+test('De twee simulatoren gebruiken alleen de vier gekozen aandelen',()=>{
+  const universe=require('./assets/universe')
+  assert.deepEqual(instruments.map(m=>m.symbol),['ADYEN.AS','INGA.AS','CVC.AS','HAL.AS'])
+  assert.deepEqual(universe.stocks.map(x=>x.symbol),instruments.map(x=>x.symbol))
+  assert.ok(instruments.every(m=>m.currency==='EUR'&&!m.us))
+  assert.equal(universe.crypto.symbol,'SOL-EUR')
 })
 for(const m of instruments)test(m.symbol+' · handelsuren en koersen',()=>{
   const days=readDays(m)
