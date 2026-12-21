@@ -100,9 +100,11 @@ const Insights=(()=>{
   }
   function risk(drop){return drop<=-30?"Hoog":drop<=-10?"Middel":"Lager"}
   function candidates(selection,cycles={}){
-    return selection.top.map((stock,i)=>({stock,i,...decision(stock,false,cycles[stock.symbol])}))
+    const universe=typeof module==='undefined'?Universe:require('../assets/universe')
+    return selection.top.map((stock,i)=>({stock,i})).filter(x=>universe.isStock(x.stock.symbol))
+      .map(({stock,i})=>({stock,i,...decision(stock,false,cycles[stock.symbol])}))
       .filter(x=>x.action==='Kopen'&&Number.isFinite(x.stock.i.drop))
-      .slice(0,5).map(x=>({...x,risk:risk(x.stock.i.drop)}))
+      .map(x=>({...x,risk:risk(x.stock.i.drop)}))
   }
   function turbo(result,now,market){
     if(!result||market.freshness(result.at,now)||!['long','short'].includes(result.side)||

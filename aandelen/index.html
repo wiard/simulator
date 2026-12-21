@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aandelensimulator · AEX en Nasdaq</title>
+<title>Aandelensimulator · Amsterdam</title>
 <link rel="stylesheet" href="../style.css?v=11">
 <link rel="stylesheet" href="../assets/chart.css?v=2">
 </head>
@@ -20,7 +20,7 @@
 <form id="demo-limits">
 <div class="grid">
 <label>Inleg per positie (% van demo)<input id="demo-limit" type="number" min="0.01" max="100" step="0.01" required></label>
-<label>USD per euro · optioneel<input id="demo-fx" type="number" step="any" min="0.0001" max="100" placeholder="Voor Amerikaanse aandelen"></label>
+<label hidden>USD per euro · optioneel<input id="demo-fx" type="number" step="any" min="0.0001" max="100" placeholder="Voor Amerikaanse aandelen"></label>
 <button type="submit">Voorstel bijwerken</button>
 </div>
 <p>Deze grenzen bepalen het voorstel. Handmatig rekenen hieronder verandert je demoportefeuille niet.</p>
@@ -130,7 +130,7 @@
 <p>Bij een bruto koersstijging tot het doel binnen het gekozen venster veronderstelt het model verkoop tegen het doel of een betere openingsprijs van het interval. Als de kosten de winst bij dat doel volledig zouden opeten, verhoogt het model de verkoopgrens tot één cent boven het kostendekkende niveau per aandeel. Zonder verkoop blijft de positie staan, ook als zij licht in de plus staat. In de slotveiling telt alleen het officiële slot als dat het doel haalt. Zonder Amerikaanse opening vervalt alleen het New York-venster. Met dagkoersen telt de hele sessie, inclusief veiling. Valt een intradaykoop in hetzelfde interval als de piek, dan moet het slot van dat interval het doel bevestigen. Een koersaanraking garandeert geen uitvoering. Tickgrootte, wachtrij, gedeeltelijke uitvoering, belasting en rente zijn buiten beschouwing gelaten.</p>
 <p>De waardering aan het einde van elke dag veronderstelt verkoop tegen het slot minus kosten. De grootste terugval meet het verlies vanaf de hoogste eerdere dagwaarde, inclusief startwaarde. De proef gebruikt achteraf gekozen instellingen op één aandeel. De uitkomst is geen voorspelling. De scenario’s zijn aannames. Dividend, valutawissels en wisselkoersrisico vallen buiten de simulatie.</p>
 <p>Alle tijden volgen de plaatselijke beurstijd. Verkorte handelsdagen tellen alleen mee bij de dagkoersen. De grafiek laat een gat zien als een vijfminutenkoers ontbreekt of meer dan een halve cent buiten het dagbereik valt. Het model voert in dat interval geen transacties uit. Bij het naspelen blijft de laatst bekende koers dan de indicatieve waarde. Alleen volledige vensters vanaf de Amerikaanse opening tellen voor onderdeel 04.</p>
-<p>De <a href="https://live.euronext.com/nl/product/indices/NL0000000107-XAMS/market-information">AEX-selectie</a> volgt de <a href="https://www.euronext.com/en/about/media/euronext-press-releases/euronext-announces-december-2026-quarterly-review-results-aexr">herziening van 21 december 2026</a> met Randstad. Voor <a href="https://wdp.eu/en/investors/shareholder-information/share/">WDP</a> gebruiken we het gezamenlijke orderboek met Brussel als referentiemarkt.</p>
+<p>HAL Trust staat sinds 7 december 2026 op Euronext Amsterdam als <a href="https://live.euronext.com/en/product/equities/CWN3916K1077-XAMS">HAL Holding N.V.</a> De koersreeks gebruikt HAL.AS.</p>
 <p>Koersen van <a id="source">Yahoo Finance</a> · <a href="https://www.nasdaq.com/market-activity/stock-market-holiday-schedule">Nasdaq</a> · <a href="https://www.nyse.com/trade/hours-calendars">NYSE</a> · <a href="https://www.euronext.com/en/trading/trading-hours-holidays">Euronext</a>. Historische momentopname zonder live koersfeed. Instellingen vervallen bij herladen.</p>
 </details>
 </div></div>
@@ -140,7 +140,7 @@
 <p id="demo-uitleg"></p>
 <section id="topFive" class="block" aria-labelledby="topTitle" hidden>
 <div class="topHeader">
-<div><div class="over">Denkmachine &nbsp; / &nbsp; Aandelenselectie</div><h2 id="topTitle">Top 5 aandelen</h2></div>
+<div><div class="over">Denkmachine &nbsp; / &nbsp; Aandelenselectie</div><h2 id="topTitle">Selectie</h2></div>
 <div class="topDate"><small>Laatste gezamenlijke beursdag</small><strong id="topDay"></strong></div>
 </div>
 <p id="selectionInfo"></p>
@@ -151,32 +151,14 @@
 <p>Alle scores lopen van 0 tot 100. Iedere onderneming krijgt twee scores. Trend weegt techniek, bedrijfscijfers en contraire criteria voor 45%, 40% en 15%. Bij contrair zijn de gewichten 20%, 40% en 40%. De hoogste uitkomst bepaalt de plaats. Bij gelijke scores gaat de hoogste fundamentele score voor.</p>
 <p>De technische analyse kijkt naar SMA 50 en 200, RSI 14, MACD, steun en uitbraak over 20 dagen en de koersbeweging over 60 sessies tegenover de andere aandelen uit dezelfde regio in deze lijst. Dit is een gelijkgewogen vergelijking binnen de selectie. De contraire analyse beloont onder meer een daling vanaf de top van 252 sessies, een lagere koers-winstverhouding, achterblijven bij sectorgenoten, bedrijfsgroei en tekenen van herstel.</p>
 <p>We gebruiken de twee laatste beschikbare volledige boekjaren. De K/W gebruikt de laatste jaarwinst per aandeel. We vergelijken die met de koers van 252 sessies geleden gedeeld door de voorgaande jaarwinst en met de mediaan van sectorgenoten. Zonder bruikbare sectorgenoten gebruiken we de bredere groep. Voor banken en verzekeraars meten we onder andere rendement en groei van het eigen vermogen. Eenmalige baten kunnen de score verhogen.</p>
-<p>Minimaal 60 punten fundamenteel, twee positieve jaarwinsten per aandeel en complete gegevens vereist. Alphabet telt één keer mee. De scores zijn rekenregels, geen winstkansen of persoonlijk advies. De lijst schuift pas door zodra alle fondsen dezelfde nieuwe beursdag hebben.</p>
+<p>Voor een voorstel zijn minimaal 60 punten fundamenteel, twee positieve jaarwinsten per aandeel en complete gegevens vereist. De scores zijn rekenregels, geen winstkansen of persoonlijk advies. De lijst schuift pas door zodra alle fondsen dezelfde nieuwe beursdag hebben.</p>
 <div id="excluded"></div>
 <p>Jaarcijfers via <a href="https://aandelenpagina.nl/bronnen">aandelenpagina.nl</a>, <a href="https://filings.xbrl.org/">filings.xbrl.org (XBRL International)</a> en <a href="https://www.sec.gov/edgar/search/">SEC EDGAR</a>. Koersreeksen uit de simulator via Yahoo Finance. <a href="https://github.com/wiard/simulator/blob/main/ranking.mjs">Volledige rekenregels</a>.</p>
 </details>
 </section>
 <section id="lange-termijn" aria-labelledby="lt-title">
 <h2 id="lt-title">Lange termijn</h2>
-<template id="lt-template">
-  <article class="lt-card">
-    <div class="lt-head">
-      <div class="lt-name"><h3></h3><span class="lt-symbol"></span></div>
-      <div class="lt-quote"><small>Laatste slot</small><strong></strong></div>
-      <div class="lt-return" aria-live="polite"><small>Rendement</small><strong></strong></div>
-    </div>
-    <div class="lt-tools">
-      <div class="lt-periods" role="group" aria-label="Periode"></div>
-      <div class="lt-legend">
-        <label><input type="checkbox" name="fast">SMA50</label>
-        <label><input type="checkbox" name="slow">SMA200</label>
-        <label hidden><input type="checkbox" name="log">Log-schaal</label>
-      </div>
-    </div>
-    <div class="lt-plot">Koersen laden…</div>
-    <small class="lt-source"></small>
-  </article>
-</template>
+
 </section>
 
 </details>
@@ -184,6 +166,7 @@
 </main>
 <script src="../signals.js"></script>
 <script src="../proef.js"></script>
+<script src="../assets/universe.js"></script>
 <script src="../markets.js?v=3"></script><script src="../model.js?v=3"></script><script src="../app.js?v=9"></script>
 <script>
 function updateTurboLinks(){

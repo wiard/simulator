@@ -96,12 +96,13 @@ test('Periodes volgen maandag, maandgrenzen en schrikkeldagen',()=>{
   assert.equal(I.boundary('all',at),-Infinity)
 })
 test('Elke ongunstige cyclus blokkeert uitsluitend nieuwe proefkopen',()=>{
-  const s={symbol:'X',v:75,i:{c:105,ma50:100,ma200:91,rsi:50,hist:1,priorHist:0,drop:-11}}
-  assert.equal(I.candidates({top:Array(7).fill(s)}).length,5)
+  const s={symbol:'INGA.AS',v:75,i:{c:105,ma50:100,ma200:91,rsi:50,hist:1,priorHist:0,drop:-11}}
+  const top=require('../assets/universe').stocks.map(m=>({...s,symbol:m.symbol}))
+  assert.equal(I.candidates({top:[...top,{...s,symbol:'NVDA'}]}).length,4)
   for(let i=0;i<4;i++){
     const cycle=Array(4).fill('unknown')
     cycle[i]='down'
-    assert.equal(I.candidates({top:[s]},{X:cycle}).length,0)
+    assert.equal(I.candidates({top:[s]},{[s.symbol]:cycle}).length,0)
     assert.equal(I.decision(s,true,cycle).action,'Vasthouden')
   }
 })

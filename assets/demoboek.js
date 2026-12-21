@@ -2,6 +2,7 @@
 // Dezelfde portefeuille als het overzicht. Alleen het voorbeeld kan voorstellen boeken.
 const Demoboek=(()=>{
   const node=typeof module!=='undefined'
+  const U=node?require('./universe'):Universe
   const V=node?require('./voorstel'):Voorstel
   const P=node?require('../resultaat/portfolio'):Portfolio
   const A=node?require('../signals'):Adyen
@@ -9,7 +10,7 @@ const Demoboek=(()=>{
   const T=node?require('../turbos/turbo'):Turbo
   const M=node?require('../model'):{costs,sale}
   const cents=n=>Math.round(100*n)
-  const list=b=>b.decisions||[]
+  const list=b=>(b.decisions||[]).filter(r=>U.isStock(r.q.symbol))
   const index=q=>q.kind==='stock'?0:1
   const open=(b,kind)=>list(b).find(r=>r.yes&&r.q.kind===kind&&r.q.action==='Kopen'&&!r.result)
   const account=(b,q)=>b.input.accounts[index(q)]
@@ -30,7 +31,7 @@ const Demoboek=(()=>{
     a.cost+=exit.fee
   }
   function decide(old,q,yes,now){
-    if(!['Kopen','Verkopen'].includes(q.action)||list(old).some(r=>r.q.key===q.key))
+    if(!U.isStock(q.symbol)||!['Kopen','Verkopen'].includes(q.action)||list(old).some(r=>r.q.key===q.key))
       throw Error('Dit voorstel is al verwerkt of vervallen.')
     if(q.kind==='turbo'&&A.freshness(q.at??q.p.at,now))throw Error('Productkoers verlopen.')
     if(q.kind==='stock'&&q.day!==V.asOf(now))throw Error('Dit dagsignaal is verlopen.')
@@ -54,8 +55,8 @@ const Demoboek=(()=>{
   }
   function undo(old,key,now){
     const b=structuredClone(old)
-    const i=list(b).findIndex(r=>r.q.key===key)
-    const r=list(b)[i]
+    const i=(b.decisions||[]).findIndex(r=>U.isStock(r.q.symbol)&&r.q.key===key)
+    const r=b.decisions?.[i]
     if(!r||now<r.at||now-r.at>=10000)throw Error('De tien seconden zijn verstreken.')
     const {q}=r
     if(r.yes){

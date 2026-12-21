@@ -3,6 +3,7 @@
 // Bedragen in het kasboek zijn eurocenten. Koersen staan in de noteringsvaluta.
 const Voorstel=(()=>{
   const node=typeof module!=='undefined'
+  const U=node?require('./universe'):Universe
   const A=node?require('../signals'):Adyen
   const T=node?require('../turbos/turbo'):Turbo
   const M=node?require('../model'):{costs,exitLevel,net,simulate,sale}
@@ -46,9 +47,9 @@ const Voorstel=(()=>{
   }
   function stock(selection,series,book,now){
     const missing=why=>wait('stock',why)
-    if(!selection?.day||selection.day!==asOf(now))return {...missing('De top 5 is niet van de laatste afgesloten beursdag.'),short:'Selectie verouderd'}
+    if(!selection?.day||selection.day!==asOf(now))return {...missing('De selectie is niet van de laatste afgesloten beursdag.'),short:'Selectie verouderd'}
     const notes=[]
-    for(const s of selection.top.slice(0,5)){
+    for(const s of selection.top.filter(x=>U.isStock(x.symbol))){
       const rows=series[s.symbol]
       if(!rows?.length||rows.at(-1).d!==selection.day||rows.length<201||
          Math.abs(rows.at(-1).c-s.i.c)>.005001)return missing('Onvoldoende actuele koershistorie voor '+s.name+'.')
@@ -106,7 +107,7 @@ const Voorstel=(()=>{
     if(!current.length)return missing('De productkoersen zijn ouder dan 30 minuten of ongeldig.')
     const signals=new Map(),green=[]
     for(const p of current){
-      if(!p.symbol.endsWith('.AS'))continue
+      if(!U.isStock(p.symbol))continue
       if(!signals.has(p.symbol)){
         const rows=series[p.symbol]||[]
         signals.set(p.symbol,A.complete(rows,now)?A.analyse(rows).at(-1):null)

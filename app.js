@@ -160,13 +160,13 @@ function render(){
 }
 
 const picker=el('stock')
-for(const [us,label] of [[false,'AEX · EUR'],[true,'Nasdaq · USD']]){
+for(const [us,label] of [[false,'Amsterdam · EUR'],[true,'Nasdaq · USD']]){
   const group=document.createElement('optgroup')
   group.label=label
   for(const item of instruments.filter(item=>item.us===us)){
     group.append(new Option(item.name+' · '+item.symbol,item.symbol))
   }
-  picker.append(group)
+  if(group.children.length)picker.append(group)
 }
 
 let request=0

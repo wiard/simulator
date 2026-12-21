@@ -1,6 +1,16 @@
 'use strict'
 const Lijst=(()=>{
-  const items=new Map()
+  const groups=new Map()
+  let items=new Map(),symbol
+  function select(next){
+    if(!Universe.isStock(next))throw Error('Onbekend aandeel')
+    if(symbol===next)return
+    symbol=next
+    if(!groups.has(symbol))groups.set(symbol,new Map())
+    items=groups.get(symbol)
+    form.reset()
+    text('manualStatus','')
+  }
   const form=document.getElementById('manual')
   const container=document.getElementById('items')
   const order=['green','orange','red','gray']
@@ -11,7 +21,7 @@ const Lijst=(()=>{
     try{
       if(!best||best.color==='gray')return sessionStorage.removeItem(key)
       const {p,color,distance}=best
-      sessionStorage.setItem(key,JSON.stringify({color,id:p.id,side:p.side,at:p.at,
+      sessionStorage.setItem(key,JSON.stringify({symbol,color,id:p.id,side:p.side,at:p.at,
         leverage:p.spot/Math.abs(p.spot-p.fn),stop:100*distance/p.spot}))
     }catch{}
   }
@@ -104,5 +114,7 @@ const Lijst=(()=>{
     result.focus({preventScroll:true})
     result.scrollIntoView({block:'center'})
   })
-  return {refresh(s,reason){signal=s;problem=reason;draw()}}
+  // Adyen ververst via de bestaande proef. De overige fondsen delen dezelfde tijdslimiet.
+  setInterval(()=>{if(symbol&&symbol!=='ADYEN.AS'&&!document.hidden)draw()},30000)
+  return {select,refresh(s,reason){signal=s;problem=reason;draw()}}
 })()

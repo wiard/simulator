@@ -74,7 +74,7 @@ const Demo=(()=>{
       if(data&&Array.isArray(data.history)){
         Portfolio.calculate(data.input)
         for(const row of data.history)Portfolio.calculate(row.input)
-        if(data.paper&&typeof Paper!=='undefined')Paper.simulate(data.paper.quotes)
+        if(data.solanaTrial&&typeof Paper!=='undefined')Paper.simulate(data.solanaTrial.quotes)
         return data
       }
     }catch{}
@@ -101,7 +101,7 @@ const Demo=(()=>{
       const files=await read('turbos-index.json')
       const valid=files.filter(f=>typeof f==='string'&&/^turbos-[a-zA-Z0-9._-]+\.json$/.test(f)&&f!=='turbos-index.json')
       const lists=await Promise.all(valid.map(f=>read(f).catch(()=>[])))
-      return lists.flat().filter(p=>Voorstel.product(p))
+      return lists.flat().filter(p=>Universe.isStock(p?.symbol)&&Voorstel.product(p))
     }catch{return []}
   }
   async function seriesFor(symbol){
@@ -117,7 +117,7 @@ const Demo=(()=>{
   }
   async function prepare(selection,book){
     const quotes=await products()
-    const symbols=new Set([...selection.top.slice(0,5),...quotes,
+    const symbols=new Set([...Universe.stocks,...quotes,
       ...Demoboek.list(book).filter(r=>!r.result&&r.q.action==='Kopen').map(r=>r.q)].map(s=>s.symbol))
     const series={}
     await Promise.all([...symbols].map(async symbol=>{

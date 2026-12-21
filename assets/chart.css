@@ -1,3 +1,9 @@
+.lt-legend label[hidden]{display:none}
+#solana-chart{margin-bottom:20px}
+#solana-chart .lt-periods button{border-radius:24px;padding:8px 14px}
+#solana-chart .lt-periods button[aria-pressed=true]{background:var(--active);border-color:var(--active-line);box-shadow:var(--active-glow)}
+#solana-chart .lt-legend input{padding:0;accent-color:var(--blue)}
+@media(max-width:680px){#solana-chart .lt-periods button{padding:8px 4px;min-height:36px;font-size:13px}}
 #lange-termijn{margin-top:48px;scroll-margin-top:24px}
 #lt-title{margin-bottom:24px}
 .lt-card{margin-top:16px}

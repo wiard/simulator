@@ -49,7 +49,7 @@
     const q=current=next[kind]
     host.innerHTML=VoorstelUI.full(q)
     el('demo-uitleg').innerHTML=VoorstelUI.explanation(q)+' '+(stock?
-      'De eerste kandidaat uit de top vijf met een instapsignaal telt. De eerste twee derde van de sessies bepalen de keuze. De rest toetst die keuze.':
+      'De eerste kandidaat uit de selectie met een instapsignaal telt. De eerste twee derde van de sessies bepalen de keuze. De rest toetst die keuze.':
       'Tijdens beursuren telt alleen groen licht met een koers van maximaal 30 minuten oud. De grootste procentuele afstand tot de stop gaat voor.')
     if(prefill&&q.action!=='Wachten')fill(q)
     if(!stock&&Adyen.clock(Date.now()).open)timer=setTimeout(()=>refresh(),60000)

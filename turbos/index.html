@@ -38,10 +38,10 @@
 <p>Turbo’s en sprinters. Dit is een simulatie, geen order.</p></div>
 <div class="quote"><small>Laatste slot · geen live koers</small><strong id="last"></strong></div>
 </section>
-<section class="block" id="watchLink" aria-label="Verkeerslicht voor Adyen-turbo’s" hidden>
+<section class="block" id="watchLink" aria-label="Verkeerslicht voor turbo’s" hidden>
 <div class="pulse">
 <div>
-<div class="over">Verkeerslicht · Adyen-turbo’s</div>
+<div class="over">Verkeerslicht · <span data-underlying></span></div>
 <strong id="watchState" role="status"></strong>
 </div>
 <a class="testLink" href="#watch">Turbo toetsen ↓</a>
@@ -86,14 +86,14 @@
 </details>
 <p>De invoer is een voorbeeld. Productgegevens wijzigen dagelijks en verschillen per uitgever. Neem ze over van de productpagina. De spread kan bij de opening en bij beweeglijke koersen breder zijn.</p>
 </form>
-<section id="watch" class="block" hidden aria-label="Adyen-turbo's vergelijken">
-<div class="over">Adyen &nbsp; / &nbsp; Handmatige invoer</div>
+<section id="watch" class="block" hidden aria-label="Turbo’s vergelijken">
+<div class="over"><span data-underlying></span> &nbsp; / &nbsp; Handmatige invoer</div>
 <h2>Turbo’s toetsen</h2>
 <p>Neem richting, financieringsniveau, stop-loss, ratio en jaarrente hierboven over van de uitgever. Vul hieronder de koersen van hetzelfde moment in. De lijst blijft op dit apparaat tot je de pagina herlaadt.</p>
 <form id="manual">
 <div class="grid">
 <label class="span">ISIN van het product<input id="isin" pattern="[A-Za-z]{2}[A-Za-z0-9]{9}[0-9]" maxlength="12" placeholder="12 tekens" required></label>
-<label>Adyen (€)<input id="underlying" type="number" step="any" min=".000001" required></label>
+<label><span data-underlying></span> (€)<input id="underlying" type="number" step="any" min=".000001" required></label>
 <label>Vandaag · Amsterdam<input id="observed" type="time" required></label>
 <label>Biedprijs (€)<input id="bid" type="number" step="any" min=".000001" required></label>
 <label>Laatprijs (€)<input id="ask" type="number" step="any" min=".000001" required></label>
@@ -206,6 +206,7 @@
 </main>
 <script src="../signals.js"></script>
 <script src="../proef.js"></script>
+<script src="../assets/universe.js"></script>
 <script src="../markets.js"></script>
 <script src="turbo.js?v=4"></script>
 <script src="lijst.js?v=6"></script>
@@ -493,12 +494,14 @@ function load(item){
     if(!raw||raw.length<2)return fail()
     if(symbol==='ADYEN.AS')await Proef.read()
     if(token!==request)return
-    $('adyenOnly').hidden=symbol==='ADYEN.AS'
-    $('watchLink').hidden=$('watch').hidden=symbol!=='ADYEN.AS'
-    days=Proef.start(symbol,raw.map(([d,o,h,l,c])=>({d,o,h,l,c})),Lijst.refresh)
-    if(days.some(b=>!(b.l>0&&b.l<=Math.min(b.o,b.c)&&b.h>=Math.max(b.o,b.c))))return fail()
+    $('watchLink').hidden=$('watch').hidden=false
+    document.querySelectorAll('[data-underlying]').forEach(n=>n.textContent=item.name)
     market=item
     unit=item.us?'$':'€'
+    Lijst.select(symbol)
+    days=Proef.start(symbol,raw.map(([d,o,h,l,c])=>({d,o,h,l,c})),Lijst.refresh)
+    if(days.some(b=>!(b.l>0&&b.l<=Math.min(b.o,b.c)&&b.h>=Math.max(b.o,b.c))))return fail()
+    if(symbol!=='ADYEN.AS')Lijst.refresh(Adyen.analyse(days).at(-1),Adyen.complete(days,Date.now())?'':'Daggegevens verouderd')
     const last=days.at(-1)
     document.querySelectorAll('.unit').forEach(node=>node.textContent=market.currency)
     text('title',item.name)
@@ -506,6 +509,7 @@ function load(item){
     text('last',price(last.c))
     $('source').href='https://finance.yahoo.com/quote/'+symbol+'/history/'
     set('spot',last.c)
+    if(symbol!=='ADYEN.AS')set('underlying',last.c)
     set('ratio',last.c>=200?10:1)
     set('spread',last.c < 20 ? .01 : .02)
     text('sizeLabel',$('size').value==='budget'?'Inleg incl. kosten ('+item.currency+')':'Aantal producten')
@@ -526,11 +530,11 @@ function load(item){
   script.onerror=fail
   document.head.append(script)
 }
-for(const [us,label] of [[false,'AEX · EUR'],[true,'Nasdaq · USD']]){
+for(const [us,label] of [[false,'Amsterdam · EUR'],[true,'Nasdaq · USD']]){
   const group=document.createElement('optgroup')
   group.label=label
   for(const item of instruments.filter(i=>i.us===us))group.append(new Option(item.name+' · '+item.symbol,item.symbol))
-  $('stock').append(group)
+  if(group.children.length)$('stock').append(group)
 }
 const selected=new URLSearchParams(location.search).get('aandeel')?.toUpperCase()
 $('stock').value=instruments.some(i=>i.symbol===selected)?selected:'ADYEN.AS'

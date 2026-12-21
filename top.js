@@ -1,7 +1,9 @@
 'use strict'
 ;(()=>{
   if(typeof stockSelection==='undefined')return
-  const {day,top,count,excluded,qualified}=stockSelection
+  const {day,count,excluded,qualified}=stockSelection
+  const top=[...stockSelection.top,...(stockSelection.below||[])].filter(x=>Universe.isStock(x.symbol))
+    .sort((a,b)=>b.total-a.total||b.v-a.v||a.symbol.localeCompare(b.symbol))
   const node=(tag,cls,value)=>{
     const n=document.createElement(tag)
     if(cls)n.className=cls
@@ -23,6 +25,7 @@
       '. Afstand tot de jaartop '+retreat+'. '+
       (x.i.c<x.i.ma50?'De koers ligt onder het 50-daags gemiddelde.':'De koers ligt op of boven het 50-daags gemiddelde.'))
     panel.append(detail)
+    if(x.reason)panel.append(node('p','caution','Geen voorstel · '+x.reason))
     if(x.f.eps[0]>2*x.f.eps[1])panel.append(node('p','caution','De winst per aandeel is meer dan verdubbeld. Controleer het jaarverslag op eenmalige effecten.'))
     const grid=node('div','rankBreakdown')
     for(const [name,key,short] of metrics){
@@ -99,7 +102,7 @@
   if(excluded.length){
     const details=node('details')
     details.append(node('summary','',excluded.length+' afgevallen bedrijven'))
-    for(const row of excluded)details.append(node('p','',row.name+' · '+row.reason))
+    for(const row of excluded.filter(r=>Universe.stocks.some(m=>m.name===r.name)))details.append(node('p','',row.name+' · '+row.reason))
     el('excluded').append(details)
   }
   const archive=node('details')
