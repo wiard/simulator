@@ -241,7 +241,7 @@ details[open]>.light::after,[aria-expanded=true] .rankTotal::after{content:'−'
   .picker select{font-size:14px;padding-inline:10px}
   #venue{font-size:12px}
   .grid{grid-template-columns:1fr}
-  #mode{padding-inline:8px}
+  #mode{padding-inline:8px;font-size:14px}
   .span{grid-column:auto}
   #costlabel{display:block;margin:8px 0 0}
   #app>nav{gap:8px}
@@ -257,4 +257,33 @@ details[open]>.light::after,[aria-expanded=true] .rankTotal::after{content:'−'
   .rankMetric b{text-align:left;margin-bottom:4px}
   .rankMetric small{overflow-wrap:anywhere}
   .rankButton{grid-template-columns:1fr 1.35fr 1fr}
+}
+
+/* De volledige simulator blijft beschikbaar onder de demokaart. */
+#voorstel-demo{border-color:var(--card-line);padding:clamp(20px,3vw,48px)}
+.v-intro{max-width:820px;margin:auto}
+.v-intro h1{font-size:clamp(24px,3vw,36px);margin:12px 0 22px}
+.v-intro .over,.v-intro .up{color:var(--green)}
+.v-intro .down{color:var(--red)}
+.v-intro .wait,.usd-note{color:var(--amber)}
+.v-intro>small{display:block;margin-top:16px}
+.v-intro dl{margin:12px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+.v-intro dl>div{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--rule);padding:10px 0}
+.v-intro dt{color:var(--sub)}
+.v-intro dd{margin:0;text-align:right;font-weight:600}
+.v-intro .v-buttons button{flex:1}
+.v-size{font-size:18px;color:var(--ink)}
+.v-size small{margin-left:12px}
+.v-why{background:var(--hover);border-color:var(--blue)}
+#demo-limits{margin-top:16px}
+#demo-limits .grid{align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+#demo-limits button{background:var(--green);color:var(--on-accent)}
+#aanpassen>summary,#berekening>summary{line-height:48px;font-size:18px}
+#aanpassen,#berekening{padding-block:10px}
+#aanpassen[open],#berekening[open]{padding-bottom:18px}
+@media(max-width:920px){.v-intro dl{grid-template-columns:1fr}}
+@media(max-width:560px){
+  #aanpassen[open],#berekening[open]{padding-inline:6px}
+  .v-intro .v-buttons{flex-direction:column}
+  .v-intro dl>div{font-size:14px}
 }

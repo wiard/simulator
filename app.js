@@ -11,7 +11,7 @@ const money=(n,k=0)=>signed(n,amount(Math.abs(n),k))
 const date=d=>d.split('-').reverse().join('-')
 const line=(a,b)=>'<div class="line"><span>'+a+'</span><strong>'+b+'</strong></div>'
 const table=(heads,rows,focus=-1)=>'<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(i===focus?'hot':'')+'">'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
-const options=[1,1.5,2]
+
 function draw(curve){
   const w=Math.max(280,el('chart').clientWidth),h=212
   const values=curve.flatMap(x=>[x.hold,x.pnl])
@@ -110,6 +110,7 @@ function render(){
     el('warning').hidden=false
     show('warning','Kosten overschrijden de beoogde koerswinst. De simulatie verhoogt het doel voor deze aankoop naar '+price(exitLevel(buy,cfg))+'.')
   }
+  const options=[...new Set([1,1.5,2,gain])].sort((a,b)=>a-b)
   const adjusted=options.some(g=>net(buy,buy*(1+g/100),qty,cfg)<=0)
   show('ladder',table(['Doel','Verkoop','Na kosten','Terugkoop'],options.map(g=>{
     const target=exitLevel(buy,{...cfg,gain:g})
@@ -225,7 +226,7 @@ function loadMarket(item,focusSimulator=false){
       el('simulator').focus({preventScroll:true})
       el('simulator').scrollIntoView({block:'start'})
     }
-    if(location.protocol!=='file:'){
+    if(location.protocol!=='file:'&&(focusSimulator||new URLSearchParams(location.search).has('aandeel'))){
       const url=new URL(location.href)
       url.searchParams.set('aandeel',symbol)
       history.replaceState(null,'',url)
@@ -248,7 +249,7 @@ el('jumps').addEventListener('click',e=>{
 })
 let previousMode=el('mode').value
 document.addEventListener('input',e=>{
-  if(e.target===picker)return
+  if(e.target===picker||e.target.closest('#demo-limits'))return
   if(['session','step','startPrice'].includes(e.target.id))return renderDay()
   if(e.target.id==='mode') previousMode=el('mode').value
   if(e.target.id==='period' && el('period').value!=='3y') el('mode').value=previousMode
@@ -258,5 +259,5 @@ window.addEventListener('resize',render)
 const getMarket=symbol=>instruments.find(m=>m.symbol===symbol)||instruments.find(m=>m.symbol==='ADYEN.AS')
 const firstMarket=getMarket(new URLSearchParams(location.search).get('aandeel')?.toUpperCase())
 picker.value=firstMarket.symbol
-picker.addEventListener('change',()=>loadMarket(getMarket(picker.value)))
+picker.addEventListener('change',event=>loadMarket(getMarket(picker.value),event.isTrusted))
 loadMarket(firstMarket)

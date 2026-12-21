@@ -21,11 +21,9 @@
   const key='denkmachine.resultaat.v1.'
   let demo=true,book,totals,priorLevel
   const memory={}
-  const series={} // Koersdata per symbool voor voorstellen
-  let turboProducts=[] // Turbo-productdata
-  let proposals={} // Huidige voorstellen
-  let undoTimer=null // Timer voor ongedaan maken
+  let proposals={},generation=0,refreshTimer
   function load(){
+    if(demo)return Demo.load()
     const id=demo?'voorbeeld':'eigen'
     try{
       const data=memory[id]||JSON.parse(localStorage.getItem(key+id))
@@ -42,93 +40,28 @@
     const id=demo?'voorbeeld':'eigen'
     const snapshot={at:Math.max(Date.now(),(book.history[0]?.at||0)+1),input:next}
     book={...book,input:next,records,history:next===book.input?book.history:[snapshot,...book.history].slice(0,100)}
+    if(demo){
+      $('notice').textContent=Demo.save(book)?'Opgeslagen in deze browser.':'Opslag geblokkeerd. Wijzigingen gelden alleen tot herladen.'
+      return
+    }
     memory[id]=book
     try{
       localStorage.setItem(key+id,JSON.stringify(book))
       $('notice').textContent='Opgeslagen in deze browser.'
     }catch{$('notice').textContent='Opslag geblokkeerd. Wijzigingen gelden alleen tot herladen.'}
   }
-  // Laad koersdata voor voorstellen
-  async function loadSeries(symbol){
-    if(series[symbol])return series[symbol]
-    try{
-      const response=await fetch('prices/'+symbol+'.js?v=3')
-      const text=await response.text()
-      const match=text.match(/stockData\[[^\]]+\]\s*=\s*(\[[\s\S]*?\]);/)
-      if(match)series[symbol]=JSON.parse(match[1]).map(([d,o,h,l,c])=>({d,o,h,l,c}))
-    }catch{}
-    return series[symbol]||[]
-  }
-  // Laad turbo-productdata
-  async function loadTurbos(){
-    if(turboProducts.length)return turboProducts
-    try{
-      const indexRes=await fetch('data/turbos-index.json')
-      const files=await indexRes.json()
-      for(const file of files.slice(-3)){
-        const res=await fetch('data/'+file)
-        const data=await res.json()
-        turboProducts.push(...data)
-      }
-    }catch{}
-    return turboProducts
-  }
-  // Genereer voorstellen
-  async function generateProposals(){
-    if(!demo)return {}
-    const now=Date.now()
-    // Laad koersdata voor top 5 aandelen
-    await Promise.all(selection.top.slice(0,5).map(s=>loadSeries(s.symbol)))
-    // Laad vijfminutendata (bars) als die beschikbaar zijn
-    for(const s of selection.top.slice(0,5)){
-      const rows=series[s.symbol]
-      if(rows?.length&&typeof stockData!=='undefined'&&stockData[s.symbol]){
-        // Probeer vijfminutendata te laden uit de globale stockData
-        const raw=stockData[s.symbol]
-        if(raw?.[0]?.length>5){
-          rows.length=0
-          rows.push(...raw.map(r=>({d:r[0],o:r[1],h:r[2],l:r[3],c:r[4],bars:r[5]})))
-        }
-      }
-    }
-    const stock=Voorstel.stock(selection,series,book,now)
-    // Turbo's: laad productdata
-    await loadTurbos()
-    const turbo=Voorstel.turbo(turboProducts,series,book,now)
-    return {stock,turbo}
-  }
-  // Verwerk een ja/nee beslissing
   function handleDecision(kind,yes){
     const q=proposals[kind]
-    if(!q||q.action==='Wachten')return
-    const now=Date.now()
+    if(!demo||!q||q.action==='Wachten')return
     try{
-      book=Demoboek.decide(book,q,yes,now)
-      save(book.input)
-      showUndo(q.key)
-      render()
-    }catch(e){
-      $('notice').textContent=e.message
-    }
-  }
-  // Toon "Ongedaan maken" knop
-  function showUndo(key){
-    clearTimeout(undoTimer)
-    const notice=$('notice')
-    notice.innerHTML='Beslissing opgeslagen. <button type="button" id="undoBtn">Ongedaan maken</button> (10 sec)'
-    const btn=$('undoBtn')
-    if(btn)btn.onclick=()=>{
-      try{
-        book=Demoboek.undo(book,key,Date.now())
-        save(book.input)
-        notice.textContent='Ongedaan gemaakt.'
-        clearTimeout(undoTimer)
+      book=Demoboek.decide(Demo.load(),q,yes,Date.now())
+      Demo.undoBar($('notice'),q,key=>{
+        book=Demoboek.undo(Demo.load(),key,Date.now())
+        Demo.save(book)
         render()
-      }catch(e){notice.textContent=e.message}
-    }
-    undoTimer=setTimeout(()=>{
-      notice.textContent=''
-    },10000)
+      },Demo.save(book))
+      render()
+    }catch(e){Demo.message($('notice'),e.message)}
   }
   function breakdown(t){
     return '<article class="panel ledger"><h2>Opbouw vermogen</h2>'+
@@ -142,7 +75,7 @@
       '<div class="growth '+tone(totals.net)+'">'+money(totals.net,true)+' · '+percent(totals.rate)+'</div>'+
       '<p>De munten tonen het saldo als deel van je doel. Op de groeigrafiek markeren blauwe punten wijzigingen in de netto-inleg. De schaal van de geldpot blijft gelijk tot je zelf het doel wijzigt. Bij 100% is de pot vol.</p>'+
       row('Vermogensdoel',book.input.goal?money(book.input.goal):'Niet ingesteld')+row('Bereikt',percent(totals.progress,false))+
-      '<button data-edit>Bedragen bewerken</button></article>'+breakdown(totals)+'</div>'+performance()+tradeForm()+journal()
+      '<button data-edit>Bedragen bewerken</button></article>'+breakdown(totals)+'</div>'+performance()+(demo?VoorstelUI.log(book):'')+tradeForm()+journal()
   }
   function tradeForm(){
     return info('Afgerond besluit registreren',[
@@ -161,7 +94,7 @@
       '<p>Nog geen afgeronde transacties geregistreerd.</p>')
   }
   function report(){
-    const m=Insights.performance(book.trades||[],book.history)
+    const m=Demoboek.performance(book)
     return info(demo?'Demobesluiten':'Handmatig vastgelegde besluiten',[
       'Succes is het aantal winstgevende besluiten gedeeld door alle winstgevende en verliesgevende besluiten. Een neutraal resultaat telt niet mee. De uitkomsten zijn na kosten. Het logboek staat los van de ingevoerde saldi.',
       'De maximale terugval is de grootste daling van het cumulatieve nettoresultaat vanaf een eerdere piek in de bewaarde standen. Stortingen en opnames tellen niet mee.'
@@ -316,8 +249,8 @@
       case 'tests':return info('Historische simulaties',['Vergelijk de uitkomsten van de verkoopregels met vasthouden. Een simulatie verandert je portefeuille niet.'],
         '<a class="link" href="aandelen/index.html#backtest">Aandelen testen →</a><br><a class="link" href="turbos/index.html#vergelijken">Turbo’s vergelijken →</a>')+retrospective()
       case 'analyse':return analyse(id)
-      case 'historie':return journal()+history()+retrospective()
-      case 'prestaties':return report()+performance()+retrospective()
+      case 'historie':return (demo?VoorstelUI.log(book):'')+journal()+history()+retrospective()
+      case 'prestaties':return report()+(demo?VoorstelUI.log(book):'')+performance()+retrospective()
       case 'strategie':return info('Drie aparte onderdelen',[
         'Aandelen volgen de bestaande trend- en herstelstrategie. De historische selectie combineert koersgedrag en bedrijfscijfers.',
         'Bij turbo’s beoordeel je het product afzonderlijk. Een gunstig aandeel kan nog steeds een turbo met een te krappe stop-loss hebben.',
@@ -339,6 +272,8 @@
   let expiry
   async function render(){
     clearTimeout(expiry)
+    clearTimeout(refreshTimer)
+    const revision=++generation
     let [page,id]=location.hash.slice(1).split('/')
     if(!Object.hasOwn(titles,page))page='overzicht'
     const last=turboCheck()
@@ -346,6 +281,21 @@
       const untilClose=Date.parse(Adyen.clock(last.at).day+'T'+Adyen.close(Adyen.clock(last.at).day)+'Z')-
         Date.parse(Adyen.stamp(last.at).replace(' ','T')+'Z')
       expiry=setTimeout(render,Math.max(1,last.at+Math.min(untilClose,1800000)-Date.now()+1))
+    }
+    if(demo&&(page==='overzicht'||Demoboek.list(book).length)){
+      try{
+        const next=await Demo.prepare(selection,book)
+        if(revision!==generation)return
+        if(next.book!==book)Demo.save(next.book)
+        book=next.book
+        proposals={stock:next.stock,turbo:next.turbo}
+        if(page==='overzicht'&&Adyen.clock(Date.now()).open)refreshTimer=setTimeout(render,60000)
+      }catch(e){
+        if(revision!==generation)return
+        console.error(e)
+        proposals={}
+        $('notice').textContent='Voorstellen tijdelijk niet beschikbaar.'
+      }
     }
     totals=calculate(book.input)
     document.title=titles[page]+' · Denkmachine'
@@ -356,8 +306,6 @@
     })
     const i=ids.indexOf(page)
     $('sourceState').textContent=demo?'Demogegevens · Geen live orders':'Eigen invoer · Geen live koppeling'
-    // Genereer voorstellen voor de demo
-    if(page==='overzicht'&&demo)proposals=await generateProposals()
     const content=page==='overzicht'?Dashboard.build({book,t:totals,money,percent,tone,sum,row,escape,demo,date,selection,cycles:phases(),turbo:turboCheck(),proposals}):i>=0?detail(i):more(page,Number(id)||0)
     $('screen').innerHTML=page==='overzicht'?content:
       '<div class="heading"><a class="back" href="#overzicht">← Overzicht</a><h1 tabindex="-1">'+titles[page]+'</h1></div>'+content
@@ -392,9 +340,9 @@
     }
     for(const button of document.querySelectorAll('[data-edit]'))button.onclick=edit
     // Event handlers voor voorstel ja/nee knoppen
-    for(const btn of document.querySelectorAll('.v-decision [data-choice]')){
+    for(const btn of document.querySelectorAll('.machine [data-choice]')){
       btn.onclick=()=>{
-        const kind=btn.closest('[data-kind]')?.dataset.kind||btn.closest('[data-machine]')?.dataset.machine
+        const kind=btn.closest('[data-kind]').dataset.kind
         handleDecision(kind,btn.dataset.choice==='ja')
       }
     }
@@ -427,16 +375,21 @@
     try{localStorage.setItem(key+'mode',demo?'voorbeeld':'eigen')}catch{}
     book=load()
     $('choose').close()
+    $('screen').replaceChildren()
     render()
   }
   $('demo').onclick=()=>switchMode(true)
   $('own').onclick=()=>switchMode(false)
-  window.addEventListener('pageshow',e=>{if(e.persisted)render()})
+  function reloadDemo(){
+    if(demo){book=load();render()}
+  }
+  window.addEventListener('pageshow',e=>{if(e.persisted)reloadDemo()})
+  window.addEventListener('storage',e=>{if(e.key===Demo.key)reloadDemo()})
   window.addEventListener('hashchange',()=>{
     $('notice').textContent=''
     render()
     window.scrollTo(0,0)
-    document.querySelector('h1').focus({preventScroll:true})
+    document.querySelector('h1')?.focus({preventScroll:true})
   })
   try{demo=localStorage.getItem(key+'mode')!=='eigen'}catch{}
   for(const a of document.querySelectorAll('main [data-icon]'))a.insertAdjacentHTML('afterbegin',Dashboard.glyph(a.dataset.icon))

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Turbo’s en sprinters · Simulator</title>
-<link rel="stylesheet" href="../style.css?v=10">
+<link rel="stylesheet" href="../style.css?v=11">
 </head>
 <body>
 <header data-section="turbos">
@@ -12,6 +12,18 @@
 </header>
 <script src="../assets/header.js"></script>
 <main>
+<section id="voorstel-demo" class="block" aria-live="polite">Voorstel laden…</section>
+<div id="demo-notice" role="status"></div>
+<details id="aanpassen" class="block">
+<summary>Aanpassen</summary>
+<form id="demo-limits">
+<div class="grid">
+<label>Maximaal verlies bij knock-out (% van demo)<input id="demo-limit" type="number" min="0.01" max="100" step="0.01" required></label>
+
+<button type="submit">Voorstel bijwerken</button>
+</div>
+<p>Deze grenzen bepalen het voorstel. Handmatig rekenen hieronder verandert je demoportefeuille niet.</p>
+</form>
 <div class="market-tools">
 <label class="picker">Aandeel<select id="stock" aria-label="Kies een aandeel"></select></label>
 <span id="venue"></span>
@@ -74,7 +86,7 @@
 </details>
 <p>De invoer is een voorbeeld. Productgegevens wijzigen dagelijks en verschillen per uitgever. Neem ze over van de productpagina. De spread kan bij de opening en bij beweeglijke koersen breder zijn.</p>
 </form>
-<section id="watch" class="block" hidden aria-label="Adyen-turbo’s vergelijken">
+<section id="watch" class="block" hidden aria-label="Adyen-turbo's vergelijken">
 <div class="over">Adyen &nbsp; / &nbsp; Handmatige invoer</div>
 <h2>Turbo’s toetsen</h2>
 <p>Neem richting, financieringsniveau, stop-loss, ratio en jaarrente hierboven over van de uitgever. Vul hieronder de koersen van hetzelfde moment in. De lijst blijft op dit apparaat tot je de pagina herlaadt.</p>
@@ -175,6 +187,12 @@
 </section>
 </div>
 </div>
+
+</div>
+</details>
+<details id="berekening" class="block">
+<summary>Hoe is dit berekend?</summary>
+<p id="demo-uitleg"></p>
 <details class="block">
 <summary>Spelregels, kosten en bronnen</summary>
 <p>De prijs is het verschil tussen koers en financieringsniveau, gedeeld door de ratio. Voor short is het verschil omgekeerd. Kopen gebeurt tegen de laatprijs, verkopen tegen de biedprijs. De spread is het verschil tussen beide. Break-even geldt direct na instap, inclusief twee orders.</p>
@@ -183,7 +201,7 @@
 <p>De vergelijking gebruikt fracties van het aandeel voor een gelijke inleg. Bij turbo’s blijven hele producten en eventueel ongebruikt geld over. Aandelen worden altijd long gehouden. De historische proef volgt één positie tot de knock-out of het slot van de periode. Belastingen, dividend, valutawissels en intradayhandel buiten de reguliere sessie zijn buiten beschouwing gelaten.</p>
 <p>Historische dagkoersen van <a id="source">Yahoo Finance</a>, uit dezelfde momentopname als de aandelensimulator. Alle bedragen volgen de noteringsvaluta. Bedragen worden alleen voor weergave afgerond.</p>
 </details>
-</div>
+</details>
 <p class="footnote">Signalen volgen vaste rekenregels op historische, vertraagde of handmatig ingevoerde koersen. Geen beleggingsadvies. Turbo’s kunnen waardeloos worden. <a href="https://marketdata.euronext.com/data-reporting-service/trades-file">Bron en voorwaarden van Euronext</a></p>
 </main>
 <script src="../signals.js"></script>
@@ -441,7 +459,7 @@ function sizing(){
 for(const form of document.forms)form.addEventListener('submit',e=>e.preventDefault())
 document.addEventListener('input',e=>{
   const id=e.target.id
-  if(id==='stock'||e.target.closest('#manual'))return
+  if(id==='stock'||e.target.closest('#manual,#demo-limits'))return
   if(id==='step')return dayView()
   if(id==='side')defaults()
   if(id==='size')sizing()
@@ -521,5 +539,12 @@ $('stock').addEventListener('change',loadSelection)
 switchTab(location.hash.slice(1))
 loadSelection()
 </script>
-</body>
-</html>
+<script src="../model.js?v=3"></script>
+<script src="../resultaat/portfolio.js"></script>
+<script src="../resultaat/insights.js"></script>
+<script src="../assets/voorstel.js"></script>
+<script src="../assets/kaart.js"></script>
+<script src="../assets/demoboek.js"></script>
+<script src="../data/top.js"></script>
+<script src="../assets/simulator.js"></script>
+</body></html>

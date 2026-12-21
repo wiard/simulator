@@ -25,12 +25,8 @@ const Dashboard=(()=>{
     const {book,t:totals,money,percent,tone,sum,row,escape,demo,date,selection,proposals}=env
     const {names}=Portfolio
     const ids=['aandelen','turbos','crypto']
-    // Gebruik eigen voorstellen als er keuzes zijn, anders de demo-statistieken
-    const hasOwnDecisions=Demoboek.list(book).some(r=>r.yes&&r.q.action==='Kopen'&&r.result)
-    const stats=hasOwnDecisions?
-      Insights.performance(Demoboek.stats(book,true).map(r=>({at:r.at,i:r.i,name:r.name,cost:r.cost,net:r.net})),book.history):
-      Insights.performance(book.trades||[],book.history)
-    const candidates=demo&&date?Insights.candidates(selection,env.cycles):[]
+    const stats=Demoboek.performance(book)
+    const picks=demo?[proposals?.stock,proposals?.turbo]:[null,null]
     const abs=Insights.contributions(totals.accounts)
     const rounded=Insights.roundedShares(abs)
     function origin(i){
@@ -42,27 +38,21 @@ const Dashboard=(()=>{
           <span class="track"><span class="${amount<0?'negative':''}" style="width:${Math.abs(abs[i])}%"></span></span>
         </span></a>`
     }
-    function entry({stock,i,risk,action}){
-      const image={'CVC.AS':'cvc.webp','SBMO.AS':'sbm.png'}[stock.symbol]
-      const mark=image?'<img alt="" src="assets/'+image+'">':escape(stock.symbol.split('.')[0].slice(0,4))
-      return `<a class="candidate" href="#analyse/${i}"><span class="stamp">${mark}</span>
-        <span class="pick"><b>${escape(stock.name)}</b><small>Aandeel · Risico ${risk.toLowerCase()}</small></span>
-        <strong class="up">${action}</strong>${glyph('next')}</a>`
+    function entry(q,i){
+      const active=demo&&q&&q.action!=='Wachten'
+      const name=active?escape(q.name):names[i]
+      const detail=active?VoorstelUI.eur(q.exit?.proceeds??q.debit)+' · '+escape(q.risk):
+        !demo?'Alleen in de demo':q?.short||(i?'Geen groene turbo':'Geen instapsignaal')
+      const summary=active?'Inleg of opbrengst '+VoorstelUI.eur(q.exit?.proceeds??q.debit)+' · Netto op doel '+VoorstelUI.eur(q.profit)+' · Maximaal verlies '+VoorstelUI.eur(q.loss):q?.why||detail
+      return `<a title="${escape(summary)}" class="candidate" href="${ids[i]}/"><span class="stamp m${i}">${glyph(types[i])}</span>
+        <span class="pick"><b>${name}</b><small>${detail}</small></span>
+        <strong class="${active?'up':''}">${active?q.action:'Wachten'}</strong>${glyph('next')}</a>`
     }
-    // Machine met ja/nee knoppen voor voorstellen
-    function machineWithProposal(i,proposal,href){
-      const hasProposal=proposal&&proposal.action!=='Wachten'
-      const action=hasProposal?proposal.action:(proposal?.action||'Wachten')
-      const detail=hasProposal?(proposal.kind==='turbo'?'Turbo · '+escape(proposal.name):escape(proposal.name)):
-        (proposal?.why||'Geen voorstel')
-      const buttons=hasProposal?
-        `<div class="v-decision" data-kind="${proposal.kind}">
-          <button type="button" class="v-yes" data-choice="ja">${action}</button>
-          <button type="button" class="v-no" data-choice="nee">Nee</button>
-        </div>`:
-        `<a href="${href}"><span>Wachten ${glyph('next')}</span></a>`
-      return `<div class="machine m${i}" data-machine="${proposal?.kind||['stock','turbo','crypto'][i]}">${glyph(types[i])}<b>${names[i]}</b>
-        <small>${detail.length>40?detail.slice(0,37)+'…':detail}</small>${buttons}</div>`
+    function proposal(i){
+      const q=picks[i]
+      if(!demo||!q||q.action==='Wachten')return machine(i,'Wachten',demo?'Toon waarom':'Alleen demo',ids[i]+'/')
+      return `<div class="machine m${i}" data-machine="${q.kind}">${glyph(types[i])}<b>${names[i]}</b>
+        <small>${escape(q.symbol)}</small>${VoorstelUI.choices(q,true)}</div>`
     }
     function machine(i,action,detail,href){
       return `<a class="machine m${i}" href="${href}">${glyph(types[i])}<b>${names[i]}</b><small>${detail}</small>
@@ -108,16 +98,14 @@ const Dashboard=(()=>{
       </div>
       <div class="decision-grid">
         <article class="panel chances">${heading('target','Actuele kansen')}
-          ${candidates.length?'<small>Historische proef · Alleen geldig op '+date+'</small>'+candidates.map(entry).join(''):
-            '<div class="quiet"><b>GEEN ACTIE NODIG</b><p>Geen actuele, bevestigde signalen.</p></div>'}
-          <a class="more" href="#aandelen">Bekijk selectie ${glyph('next')}</a>
+          <small>Alleen demo · Geen echte orders</small>
+          ${picks.map(entry).join('')}
+          <a class="more" href="aandelen/#topFive">Bekijk selectie ${glyph('next')}</a>
         </article>
         <article class="panel actions">${heading('target',demo?'Actie in de demo':'Actie vandaag')}
           <div class="machines">
-            ${demo&&proposals?.stock?machineWithProposal(0,proposals.stock,'aandelen/'):
-              machine(0,candidates.length?'Kopen':'Afwachten',candidates.length?candidates.length+' koopvoorstellen':'Geen bevestiging','#aandelen')}
-            ${demo&&proposals?.turbo?machineWithProposal(1,proposals.turbo,'turbos/'):
-              machine(1,env.turbo?.action||'Wachten',env.turbo?'Stop op '+percent(env.turbo.stop,false):'Knock-outrisico',env.turbo?'#turbos':'turbos/index.html#watch')}
+            ${proposal(0)}
+            ${proposal(1)}
             ${machine(2,CryptoTrial.status(book.paper),'Geen wallet','#crypto')}
           </div>
         </article>

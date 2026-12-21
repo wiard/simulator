@@ -52,6 +52,7 @@
     return panel
   }
   function choose(x){
+    document.getElementById('aanpassen').open=true
     picker.value=x.symbol
     updateTurboLinks()
     loadMarket(getMarket(x.symbol),true)

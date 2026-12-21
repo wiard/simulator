@@ -163,14 +163,29 @@ header noscript nav{display:flex;flex-wrap:wrap;gap:12px;padding:12px 0}
   .bar nav a{font-size:11px;padding-inline:3px}
 }
 
-/* Voorstel knoppen */
-.v-decision{display:flex;align-items:center;gap:6px;margin-top:auto;width:100%}
-.v-decision .v-yes{flex:1;display:flex;align-items:center;justify-content:center;gap:2px;border-radius:24px;padding:12px 0;background:var(--accent);color:var(--on-accent);font-size:clamp(12px,1vw,17px);font-weight:600;border:none;cursor:pointer;transition:filter .15s}
-.v-decision .v-no{flex:none;display:flex;align-items:center;justify-content:center;width:48px;padding:12px 0;border-radius:24px;background:transparent;color:var(--accent);font-size:clamp(11px,.9vw,15px);font-weight:600;border:1px solid var(--accent);cursor:pointer;transition:background .15s}
-.v-decision .v-yes:hover{filter:brightness(1.15)}
-.v-decision .v-no:hover{background:color-mix(in srgb,var(--accent) 15%,transparent)}
-.usd-note{display:block;color:var(--amber);font-size:13px;margin-bottom:8px}
+/* Keuzes in de bestaande actiekaarten en de simulator. */
+.v-buttons{display:flex;gap:8px;width:100%;margin-top:auto}
+.v-buttons button,.v-why,#demo-limits button,#undoBtn{
+  min-height:48px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:28px;background:transparent;border:1px solid var(--rule);
+  color:var(--ink);font-weight:600;cursor:pointer;padding:8px 16px
+}
+.v-buttons .v-yes,#demo-limits button{background:var(--accent,var(--green));color:var(--on-accent);border:none}
+.v-buttons .v-no{border-color:var(--sub)}
+.v-buttons button:hover,.v-why:hover,#undoBtn:hover{border-color:var(--green);filter:brightness(1.13)}
+.machine .v-buttons{gap:4px;max-width:180px}
+.machine .v-buttons button{padding:0 3px;font-size:clamp(12px,1vw,17px)}
+.machine .v-yes{flex:1}
+.machine .v-no{min-width:48px}
+.candidate .stamp svg{color:var(--accent);width:22px}
+.demo-toast:not(:empty){
+  position:fixed;inset:auto 0 16px;z-index:20;margin:auto;width:fit-content;
+  max-width:calc(100% - 24px);background:var(--panel);padding:10px 16px;
+  border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);text-align:center
+}
+#undoBtn{color:var(--green);margin-left:8px}
 @media(max-width:680px){
-  .v-decision .v-yes{font-size:12px;padding:10px 0}
-  .v-decision .v-no{font-size:11px;width:40px;padding:10px 0}
+  .machine .v-buttons{gap:2px}
+  .machine .v-buttons button{font-size:11px;padding:0 1px}
+  .machine:has(.v-buttons) small{min-height:22px;margin-bottom:12px}
 }
