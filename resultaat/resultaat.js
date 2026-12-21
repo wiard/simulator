@@ -17,7 +17,7 @@
   const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
   const selection=typeof stockSelection==='undefined'?{day:'',top:[]}:stockSelection
   const date=selection.day.split('-').reverse().join('-')
-  const symbols=selection.top
+  const symbols=selection.top.filter(s=>Universe.isStock(s.symbol))
   const key='denkmachine.resultaat.v1.'
   let demo=true,book,totals,priorLevel
   const memory={}
@@ -30,7 +30,7 @@
       if(data&&Array.isArray(data.history)){
         calculate(data.input)
         for(const entry of data.history)calculate(entry.input)
-        if(data.paper)Paper.simulate(data.paper.quotes)
+        if(data.solanaTrial)Paper.simulate(data.solanaTrial.quotes)
         return data
       }
     }catch{$('notice').textContent='Lokale gegevens konden niet worden gelezen.'}
@@ -146,34 +146,38 @@
       <a class="link" href="aandelen/index.html#topFive">Open de volledige selectie →</a></article>`
   }
   function turboCheck(){
-    try{return Insights.turbo(JSON.parse(sessionStorage.getItem('denkmachine.turbotoets')),Date.now(),Adyen)}
+    try{
+      const data=JSON.parse(sessionStorage.getItem('denkmachine.turbotoets'))
+      return Universe.isStock(data?.symbol)?Insights.turbo(data,Date.now(),Adyen):null
+    }
     catch{return null}
   }
   function productReport(){
     const t=turboCheck()
-    return info('Adyen · Handmatige producttoets',[
+    return info((instruments.find(m=>m.symbol===t?.symbol)?.name||'Turbo’s')+' · Handmatige producttoets',[
       'De producttoets vergelijkt de richting met de trend, de stopafstand met de beweeglijkheid en de spread en financieringskosten met de grenzen van de simulator. De spread geeft een indicatie van de verhandelbaarheid. Orderboekdiepte ontbreekt.',
       'De toets geldt in dit tabblad maximaal 30 minuten tijdens beursuren. De hefboom is ter informatie. Het volledige productbedrag kan verloren gaan.'
     ],t?row('Product',escape(t.id))+row('Toets',t.action)+row('Koers van',Adyen.stamp(t.at))+
       row('Stopafstand',percent(t.stop,false))+row('Hefboom',t.leverage.toLocaleString('nl-NL',{maximumFractionDigits:2})+'×'):
       'Wachten · Geen actuele producttoets.')
   }
+  let unmountChart
   function investment(){
-    const quotes=book.paper?.quotes||[]
-    return info('Bitcoin als belegging · Historische proef',[
-      'Deze vergelijking gebruikt de laatste tien ingevoerde dagsloten van je BTC-proef. Er is geen verbinding met een wallet. Bij minder dan tien dagen geldt afwachten.',
+    const quotes=book.solanaTrial?.quotes||[]
+    return info('Solana als belegging · Historische proef',[
+      'Deze vergelijking gebruikt de laatste tien ingevoerde dagsloten van je Solana-proef. Er is geen verbinding met een wallet. Bij minder dan tien dagen geldt afwachten.',
       'Zonder positie is het proefsignaal kopen bij een koers boven het vijfdaags gemiddelde dat ook boven het tiendaags gemiddelde ligt. Met positie geldt verkopen wanneer zowel de koers als het vijfdaags gemiddelde onder het tiendaags gemiddelde liggen. Anders geldt vasthouden.'
     ],row('Laatste proefdag',quotes.length?quotes.at(-1).day.split('-').reverse().join('-'):'Geen invoer')+
-      row('Zonder BTC',Paper.investment(quotes,false))+row('Met BTC',Paper.investment(quotes,true)))
+      row('Zonder Solana',Paper.investment(quotes,false))+row('Met Solana',Paper.investment(quotes,true)))
   }
   function detail(i){
     const a=totals.accounts[i]
     const links=[
       ['Aandelensimulator','aandelen/index.html#simulator','Test een verkoopdoel, terugkoop of langer aanhouden.'],
       ['Turbo toetsen','turbos/index.html#watch','Toets richting, spread, hefboom, financiering en de afstand tot de stop-loss. Bij knock-out kan de hele inzet verloren gaan.'],
-      ['Open cryptoproef','#handel','Belegging · Afwachten. Geen actuele cryptokoers of wallet gekoppeld. Aparte handelsproef · '+CryptoTrial.status(book.paper)+'.']
+      ['Open cryptoproef','#handel','Het laatste slot geldt per VanEck Solana ETN. Geen live koers of wallet gekoppeld. Aparte handelsproef · '+CryptoTrial.status(book.solanaTrial)+'.']
     ][i]
-    return `<div class="pair"><article class="panel module">${icon(i)}<div class="eyebrow">Vermogen in ${names[i]}</div>
+    return `${i===2?'<section id="solana-chart" aria-label="Solana"></section>':''}<div class="pair"><article class="panel module">${icon(i)}<div class="eyebrow">Vermogen in ${names[i]}</div>
        <div class="balance">${money(a.balance)}</div><div class="growth ${tone(a.net)}">${money(a.net,true)} · ${percent(a.rate)}</div>
        <p>${links[2]}</p><a class="link" href="${links[1]}">${links[0]} →</a></article>
        ${breakdown(a)}</div>${i===0?stocks():i===1?productReport():investment()}`
@@ -203,7 +207,7 @@
     ],'<div id="review">Nog geen vastgelegde proefbesluiten. <a class="link" href="#analyse">Open analyse →</a></div>')
   }
   async function review(){
-    const node=$('review'),records=book.records||[]
+    const node=$('review'),records=(book.records||[]).filter(r=>Universe.isStock(r.symbol))
     if(!node||!records.length)return
     node.textContent='Opgeslagen besluiten controleren…'
     const markets=new Set(instruments.map(m=>m.symbol))
@@ -254,7 +258,7 @@
       case 'strategie':return info('Drie aparte onderdelen',[
         'Aandelen volgen de bestaande trend- en herstelstrategie. De historische selectie combineert koersgedrag en bedrijfscijfers.',
         'Bij turbo’s beoordeel je het product afzonderlijk. Een gunstig aandeel kan nog steeds een turbo met een te krappe stop-loss hebben.',
-        'Voor crypto ontbreken actuele marktgegevens. Bij Cycli kun je zelf vier fasen invoeren voor de historische aandelenproef.'
+        'Solana volgt het laatst beschikbare slot van de VanEck-ETN. Bij Cycli kun je zelf vier fasen invoeren voor de historische aandelenproef.'
       ],'<a class="link" href="aandelen/index.html#backtest">Vergelijk historische strategieën →</a>')
       case 'risico':return info('Open resultaat en verlies',[
         'Het open resultaat kan nog veranderen. Een turbo kan bij een knock-out waardeloos worden. Crypto kan sterk in waarde schommelen.',
@@ -307,8 +311,11 @@
     const i=ids.indexOf(page)
     $('sourceState').textContent=demo?'Demogegevens · Geen live orders':'Eigen invoer · Geen live koppeling'
     const content=page==='overzicht'?Dashboard.build({book,t:totals,money,percent,tone,sum,row,escape,demo,date,selection,cycles:phases(),turbo:turboCheck(),proposals}):i>=0?detail(i):more(page,Number(id)||0)
+    unmountChart?.()
+    unmountChart=null
     $('screen').innerHTML=page==='overzicht'?content:
       '<div class="heading"><a class="back" href="#overzicht">← Overzicht</a><h1 tabindex="-1">'+titles[page]+'</h1></div>'+content
+    if(page==='crypto')unmountChart=LongTerm.mount($('solana-chart'),[Universe.crypto])
     if(page==='handel')CryptoTrial.bind(book,()=>{save(book.input);render()})
     for(const form of document.querySelectorAll('.cycle'))form.onsubmit=e=>{
       e.preventDefault()

@@ -106,7 +106,7 @@ const Dashboard=(()=>{
           <div class="machines">
             ${proposal(0)}
             ${proposal(1)}
-            ${machine(2,CryptoTrial.status(book.paper),'Geen wallet','#crypto')}
+            ${machine(2,CryptoTrial.status(book.solanaTrial),Universe.crypto.name,'#crypto')}
           </div>
         </article>
         <a class="panel score" href="#prestaties">

@@ -37,7 +37,7 @@ module.exports=async function checkOverview(p,base,width,out){
     await p.click('[data-paper=pause]')
     assert.equal(await p.locator('#quoteForm').count(),0)
     await p.click('[data-paper=start]')
-    await p.fill('#quoteForm [name=price]','94000')
+    await p.fill('#quoteForm [name=price]','3.76')
     await p.click('#quoteForm button')
     assert.match(await text('#screen'),/17-12-2026/)
     await p.click('[data-paper=stop]')
