@@ -46,7 +46,7 @@ const Voorstel=(()=>{
   }
   function stock(selection,series,book,now){
     const missing=why=>wait('stock',why)
-    if(!selection?.day||selection.day!==asOf(now))return missing('De top 5 is niet van de laatste afgesloten beursdag.')
+    if(!selection?.day||selection.day!==asOf(now))return {...missing('De top 5 is niet van de laatste afgesloten beursdag.'),short:'Selectie verouderd'}
     const notes=[]
     for(const s of selection.top.slice(0,5)){
       const rows=series[s.symbol]
@@ -58,33 +58,31 @@ const Voorstel=(()=>{
       if(phases?.day===selection.day&&phases.phases[s.symbol]?.includes('down')){
         notes.push(s.name+' · krimp in het gekozen scenario');continue
       }
-      const fxRate=s.us?book.limits?.fx:1
-      const hasRate=fxRate>0&&Number.isFinite(fxRate)
-      // Bij Amerikaanse aandelen zonder wisselkoers: toon in USD, tel niet mee in eurotekorten
-      const fx=hasRate?fxRate:1
+      const fx=s.us?book.limits?.fx:1
+      if(!Number.isFinite(fx)||fx<=0)return {...missing('Vul bij Aanpassen de dollarprijs van één euro in voor '+s.name+'.'),short:'Wisselkoers nodig'}
       const entry=rows.at(-1).c
       const fee=5,bps=5
-      // Bij USD zonder wisselkoers: gebruik een conservatief budget in dollars
-      const availableBudget=s.us&&!hasRate?budget(book,'stock'):budget(book,'stock')*fx
+      const availableBudget=budget(book,'stock')*fx
       const qty=Math.min(10000,Math.floor((availableBudget-fee)/(entry*(1+bps/10000))))
       if(qty<1)return missing('Het beschikbare demobedrag is te laag voor één aandeel '+s.name+' inclusief kosten.')
       const cfg=trial(rows,qty,fee,bps)
       if(!cfg)return missing('Geen vergelijkbare vijfminutenproef voor '+s.name+'.')
       const target=M.exitLevel(entry,cfg)
-      const cost=cents(M.costs(entry,qty,cfg))
-      const debit=cents(entry*qty)+cost
+      const cost=cents(M.costs(entry,qty,cfg)/fx)
+      const debit=cents(entry*qty/fx)+cost
       const currency=s.us?'USD':s.currency
-      const noFx=s.us&&!hasRate
+      if(debit>cents(budget(book,'stock')))return missing('De aankoop overschrijdt het demobedrag.')
       return {key:'stock:'+selection.day,kind:'stock',day:selection.day,symbol:s.symbol,name:s.name,
-        action:'Kopen',entry,qty,debit,cost,fx:noFx?null:fx,currency,stop:null,loss:debit,target,cfg,
-        profit:cents(M.net(entry,target,qty,cfg)),risk:I.risk(s.i.drop),score:s.total,trend:signal.trend,
+        action:'Kopen',entry,qty,debit,cost,fx,currency,stop:null,loss:debit,target,cfg,
+        profit:cents(target*qty/fx)-cents(M.costs(target,qty,cfg)/fx)-debit,risk:I.risk(s.i.drop),score:s.total,trend:signal.trend,
         window:s.us&&cfg.mode==='ny'?'Vanaf opening':windows[cfg.mode],rebuy:target*(1-cfg.dip/100),
-        noFx,testNote:cfg.testSessions?'Getoetst op de laatste '+cfg.testSessions+' sessies':null}
+        testNote:cfg.testSessions?'Getoetst op de laatste '+cfg.testSessions+' sessies':null}
     }
     return missing(notes.join(' · ')||'De selectie bevat geen kandidaten.')
   }
 
   function product(raw){
+    if(!raw||typeof raw.symbol!=='string')return null
     const at=typeof raw.at==='string'?Date.parse(raw.at):raw.at
     if(!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(raw.id)||!Number.isFinite(at)||
        !Number.isFinite(raw.rate)||typeof raw.linked!=='boolean'||!(raw.ask>=raw.bid&&raw.bid>0))return null
@@ -94,10 +92,17 @@ const Voorstel=(()=>{
   }
   function turbo(products,series,book,now){
     const missing=why=>wait('turbo',why)
-    if(!products.length)return missing('Geen productgegevens beschikbaar.')
+    if(!products.length)return {...missing('Geen productgegevens beschikbaar.'),short:'Geen productdata'}
     const clock=A.clock(now)
     if(!clock.open)return missing(clock.known?'De beurs is gesloten.':'De beurskalender ontbreekt.')
-    const current=products.map(product).filter(p=>p&&!A.freshness(p.at,now,T.criteria.maxAge))
+    // Eén actuele waarneming per ISIN. Een oude, groene quote mag een rode niet verdringen.
+    const latest=new Map()
+    for(const raw of products){
+      const p=product(raw)
+      if(!p||A.freshness(p.at,now,T.criteria.maxAge))continue
+      if(!latest.has(p.id)||latest.get(p.id).at<p.at)latest.set(p.id,p)
+    }
+    const current=[...latest.values()]
     if(!current.length)return missing('De productkoersen zijn ouder dan 30 minuten of ongeldig.')
     const signals=new Map(),green=[]
     for(const p of current){
@@ -108,7 +113,7 @@ const Voorstel=(()=>{
       }
       const signal=signals.get(p.symbol)
       const light=T.assess(p,signal)
-      if(light.color==='green')green.push({p,signal,distance:light.distance})
+      if(light.color==='green')green.push({p,signal,distance:light.distance/p.spot})
     }
     if(!green.length)return missing('Geen groen licht met de beschikbare trend en productkoersen.')
     const {p,signal}=green.sort((a,b)=>b.distance-a.distance)[0]

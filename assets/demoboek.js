@@ -5,6 +5,7 @@ const Demoboek=(()=>{
   const V=node?require('./voorstel'):Voorstel
   const P=node?require('../resultaat/portfolio'):Portfolio
   const A=node?require('../signals'):Adyen
+  const I=node?require('../resultaat/insights'):Insights
   const T=node?require('../turbos/turbo'):Turbo
   const M=node?require('../model'):{costs,sale}
   const cents=n=>Math.round(100*n)
@@ -33,6 +34,7 @@ const Demoboek=(()=>{
       throw Error('Dit voorstel is al verwerkt of vervallen.')
     if(q.kind==='turbo'&&A.freshness(q.at??q.p.at,now))throw Error('Productkoers verlopen.')
     if(q.kind==='stock'&&q.day!==V.asOf(now))throw Error('Dit dagsignaal is verlopen.')
+    if(q.kind==='stock'&&!(q.fx>0))throw Error('Er ontbreekt een wisselkoers.')
     const b=structuredClone(old),holding=open(b,q.kind)
     if(q.action==='Kopen'&&(holding||q.debit>cents(V.budget(old,q.kind))))throw Error('Controleer de beschikbare demoruimte.')
     if(q.action==='Verkopen'&&holding?.q.key!==q.source)throw Error('Geen bijbehorende positie.')
@@ -80,9 +82,11 @@ const Demoboek=(()=>{
   // Bepaal alleen een uitkomst uit waargenomen koersen ná de instap.
   function follow(q,series,products,now,skipped){
     const before=q.debit-q.cost
+    const last=V.asOf(now)
     if(q.kind==='stock'){
-      const rows=(series[q.symbol]||[]).filter(b=>b.d>q.day&&b.d<=V.asOf(now))
+      const rows=(series[q.symbol]||[]).filter(b=>b.d>q.day&&b.d<=last)
       if(!rows.length)return {}
+      if(!(q.fx>0))return {}
       const mark=cents(rows.at(-1).c*q.qty/q.fx)-before
       for(const row of skipped?rows:rows.slice(-1)){
         if(q.cfg.mode!=='whole'&&q.cfg.mode!=='auction'&&!row.bars)continue
@@ -94,21 +98,20 @@ const Demoboek=(()=>{
       return {mark}
     }
     const p=q.p
-    const rows=(series[q.symbol]||[]).filter(b=>b.d>q.day&&b.d<=V.asOf(now))
-    for(const row of rows){
-      const elapsed=(Date.parse(row.d)-Date.parse(q.day))/86400000
-      const hit=T.knockout(T.after(p,elapsed),row)
-      if(hit)return {exit:{day:row.d,price:hit.residual,fee:0,ko:true,proceeds:cents(hit.residual*q.qty)}}
-    }
-    const tick=products.map(V.product).filter(x=>x&&x.id===p.id&&x.symbol===q.symbol&&x.side===p.side&&
+    const rows=(series[q.symbol]||[]).filter(b=>b.d>q.day&&b.d<=last)
+    const ticks=products.map(V.product).filter(x=>x&&x.id===p.id&&x.symbol===q.symbol&&x.side===p.side&&
       x.at>p.at&&x.at<=now).sort((a,b)=>a.at-b.at)
+    const events=rows.map(bar=>({day:bar.d,bar})).concat(ticks.map(t=>({day:A.clock(t.at).day,t})))
+    // Bij onzekere volgorde op dezelfde dag heeft een knock-out voorrang.
+    events.sort((a,b)=>a.day.localeCompare(b.day))
     let mark
-    for(const t of tick){
-      const day=A.clock(t.at).day
-      const hit=T.knockout(t,{o:t.spot,h:t.spot,l:t.spot})
+    for(const {day,bar,t} of events){
+      const elapsed=(Date.parse(day)-Date.parse(q.day))/86400000
+      const hit=T.knockout(T.after(p,elapsed),bar||{o:t.spot,h:t.spot,l:t.spot})
       if(hit)return {exit:{day,price:hit.residual,fee:0,ko:true,proceeds:cents(hit.residual*q.qty)}}
+      if(!t)continue
       mark=cents(t.bid*q.qty)-before
-      if((skipped||t===tick.at(-1))&&(p.side==='long'?t.spot>=q.target:t.spot<=q.target)){
+      if((skipped||t===ticks.at(-1))&&(p.side==='long'?t.spot>=q.target:t.spot<=q.target)){
         const fee=cents(p.fee+t.bid*q.qty*p.pct)
         return {mark,exit:{day,at:t.at,price:t.bid,fee,proceeds:cents(t.bid*q.qty)-fee}}
       }
@@ -148,6 +151,24 @@ const Demoboek=(()=>{
     return list(b).filter(r=>r.yes===yes&&r.q.action==='Kopen'&&r.result)
       .map(r=>({...r.result,at:r.at,i:index(r.q),name:r.q.name}))
   }
-  return {list,open,decide,review,stats,undo}
+  function proposals(book,selection,series,products,now){
+    const checked=review(book,series,products,now)
+    function choose(kind){
+      if(checked.sales[kind])return checked.sales[kind]
+      const position=open(checked.book,kind)
+      if(position)return {...V.wait(kind,position.q.name+' is in portefeuille. Er is nog geen bevestigd verkoopsignaal.'),short:'In positie'}
+      const today=kind==='stock'?V.asOf(now):A.clock(now).day
+      const done=list(checked.book).find(r=>r.q.key===kind+':'+today||
+        (r.yes&&r.q.kind===kind&&r.q.action==='Verkopen'&&r.q.day===today))
+      if(done)return {...V.wait(kind,done.q.name+' is voor deze beursdag al verwerkt.'),short:done.yes?'Afgerond':'Overgeslagen'}
+      return kind==='stock'?V.stock(selection,series,checked.book,now):V.turbo(products,series,checked.book,now)
+    }
+    return {book:checked.book,stock:choose('stock'),turbo:choose('turbo')}
+  }
+  function performance(book){
+    const trades=list(book).length?stats(book,true):book.trades||[]
+    return I.performance(trades,book.history)
+  }
+  return {list,open,decide,review,stats,undo,proposals,performance}
 })()
 if(typeof module!=='undefined')module.exports=Demoboek
