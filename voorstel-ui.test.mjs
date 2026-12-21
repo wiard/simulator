@@ -8,7 +8,7 @@ const {raw,quote,now,symbol}=require('./scripts/proefdata.cjs')
 const out=process.env.SCREENSHOTS
 if(out)mkdirSync(out,{recursive:true})
 const top=readFileSync(new URL('./data/top.js',import.meta.url),'utf8')
-const fixture=top+'\nstockSelection.top=stockSelection.top.filter(s=>s.symbol==="ASML.AS");stockSelection.top[0].i.c=104;stockSelection.day="2026-12-18";'
+const fixture=top+'\nstockSelection.top=stockSelection.top.concat(stockSelection.below||[]).filter(s=>s.symbol==="INGA.AS");stockSelection.top[0].i.c=104;stockSelection.day="2026-12-18";'
 const key='denkmachine.resultaat.v1.voorbeeld'
 
 test('Voorstellen in Chrome',async t=>{
@@ -47,7 +47,7 @@ test('Voorstellen in Chrome',async t=>{
     }
     // Alle testsignalen blijven in dit geïsoleerde profiel.
     await p.route('**/data/top.js',route=>route.fulfill({contentType:'text/javascript',body:fixture}))
-    await p.route('**/prices/ASML.AS.js*',route=>route.fulfill({contentType:'text/javascript',body:'stockData["ASML.AS"]='+JSON.stringify(raw)}))
+    await p.route('**/prices/INGA.AS.js*',route=>route.fulfill({contentType:'text/javascript',body:'stockData["INGA.AS"]='+JSON.stringify(raw)}))
     await p.route('**/data/turbos-index.json',route=>route.fulfill({json:['turbos-test.json']}))
     await p.route('**/data/turbos-test.json',route=>route.fulfill({json:[quote]}))
     for(const [page,kind] of [['','stock'],['aandelen/','stock'],['turbos/','turbo']]){
@@ -57,7 +57,7 @@ test('Voorstellen in Chrome',async t=>{
       await yes.waitFor()
       if(page){
         assert.equal(await p.locator('#aanpassen').evaluate(e=>e.open),false)
-        await p.waitForFunction(()=>document.querySelector('#stock').value==='ASML.AS'&&!document.querySelector('#app').hidden)
+        await p.waitForFunction(()=>document.querySelector('#stock').value==='INGA.AS'&&!document.querySelector('#app').hidden)
         assert.equal(await p.inputValue(kind==='stock'?'#buy':'#fn'),kind==='stock'?'104':'78')
       }
       assert.ok((await yes.boundingBox()).height>=48)
