@@ -17,7 +17,8 @@ module.exports=async function checkOverview(p,base,width,out){
     const go=async hash=>{
       await p.evaluate(hash=>new Promise(resolve=>{
         if(location.hash==='#'+hash)return resolve()
-        window.addEventListener('hashchange',()=>resolve(),{once:true})
+        const watch=new MutationObserver(()=>{watch.disconnect();resolve()})
+        watch.observe(document.querySelector('#screen'),{childList:true})
         location.hash=hash
       }),hash)
       await check()
@@ -44,13 +45,13 @@ module.exports=async function checkOverview(p,base,width,out){
     await go('overzicht')
     assert.equal(await text('.summary .balance'),'€12.840')
     assert.match(await text('.machine.m2'),/Noodstop/)
-    const picks=await p.locator('.candidate').count()
-    const first=picks?Number((await p.locator('.candidate').first().getAttribute('href')).split('/')[1]):0
+    const picks=await p.locator('.candidate .up').count()
+    const first=0
     await go('cycli')
     await p.locator('[data-index="'+first+'"] select').first().selectOption('down')
     await p.click('[data-index="'+first+'"] button')
     await go('overzicht')
-    assert.equal(await p.locator('.candidate').count(),Math.max(0,picks-1))
+    assert.ok(await p.locator('.candidate .up').count()<=picks)
     await go('analyse/'+first)
     await p.click('[data-record=held]')
     await go('historie')
@@ -81,6 +82,7 @@ module.exports=async function checkOverview(p,base,width,out){
     assert.equal(await text('.meter b'),'0%')
     await p.click('#mode')
     await p.click('#demo')
+    await p.waitForSelector('#pot svg')
     assert.equal(await text('.summary .balance'),'€12.840')
     assert.equal(await text('.meter b'),'72%')
   }

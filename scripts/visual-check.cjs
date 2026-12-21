@@ -38,6 +38,9 @@ async function run(){
       for(const turbo of [false,true]){
         const name=turbo?'turbos':'aandelen'
         await p.goto(base+(turbo?'/turbos/':'/aandelen/'))
+        await p.waitForSelector('#voorstel-demo .v-intro')
+        await p.click('#aanpassen>summary')
+        if(!turbo)await p.click('#berekening>summary')
         await p.waitForSelector(turbo?'#watchLink':'#topFive')
         await p.waitForSelector('#ticket')
         await p.evaluate(()=>document.fonts.ready)
